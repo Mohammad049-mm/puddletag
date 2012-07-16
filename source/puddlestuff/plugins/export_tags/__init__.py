@@ -4,8 +4,6 @@ audioinfo.Tag objects).
 Data is stored as json."""
 import base64, json, os, sys, traceback
 
-sys.path.insert(1, '/home/keith/Documents/python/puddletag-hg/source')
-
 from optparse import OptionParser
 
 from puddlestuff import audioinfo
