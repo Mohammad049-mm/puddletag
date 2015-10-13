@@ -20,8 +20,8 @@ from puddlestuff.util import translate
 default_access_key = ""
 default_secret_key = ""
 
-access_key = 'AKIAJ3KBYRUYQN5PVQGA'
-secret_key = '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'
+access_key = default_access_key
+secret_key = default_secret_key
 
 
 SMALLIMAGE = '#smallimage'
