@@ -1,16 +1,16 @@
-.. |source_link| replace:: puddletag-2.0.0.tar.gz
-.. _source_link: https://github.com/keithgg/puddletag/releases/download/2.0.0/puddletag-2.0.0.tar.gz
+.. |source_link| replace:: puddletag-2.0.1.tar.gz
+.. _source_link: https://github.com/puddletag/puddletag/releases/download/2.0.1/puddletag-2.0.1.tar.gz
 
-.. |beta_source_link| replace:: puddletag-2.0.0.tar.gz
-.. _beta_source_link: https://github.com/keithgg/puddletag/releases/download/2.0.0/puddletag_beta-2.0.0.tar.gz
+.. |beta_source_link| replace:: puddletag-2.0.1.tar.gz
+.. _beta_source_link: https://github.com/puddletag/puddletag/releases/download/2.0.1/puddletag_beta-2.0.1.tar.gz
 
-.. |source_sha| replace:: 4abf836ce1dc3f214a418ab153d09ea6e1f25c59
-.. |beta_source_sha| replace:: 4abf836ce1dc3f214a418ab153d09ea6e1f25c59
+.. |source_sha| replace:: bf2e1b8bb76648bd8e1800870409f52204f5349a
+.. |beta_source_sha| replace:: bf2e1b8bb76648bd8e1800870409f52204f5349a
 
-.. |version| replace:: 2.0.0
+.. |version| replace:: 2.0.1
 .. |docs_html_link| replace:: HTML
-.. _docs_html_link: https://github.com/keithgg/puddletag/releases/download/2.0.0/puddletag-docs-html-2.0.0.tar.bz2
+.. _docs_html_link: https://github.com/puddletag/puddletag/releases/download/2.0.1/puddletag-docs-html-2.0.1.tar.bz2
 .. |docs_rst_link| replace:: ReStructuredText
-.. _docs_rst_link: https://github.com/keithgg/puddletag/releases/download/2.0.0/puddletag-docs-rst-2.0.0.tar.bz2
+.. _docs_rst_link: https://github.com/puddletag/puddletag/releases/download/2.0.1/puddletag-docs-rst-2.0.1.tar.bz2
 
 
