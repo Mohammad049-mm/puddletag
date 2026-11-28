@@ -1,0 +1,6 @@
+[info]
+name = MultiStream Tags
+author = Amer
+version = 1.0
+puddletag_version = 2.5.0
+description = Integrates YouTube Music, iTunes, Deezer, and LRCLIB as tag sources to download song metadata, cover art, and lyrics.
