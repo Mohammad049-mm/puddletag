@@ -18,3 +18,8 @@ MANIFEST
 
 # The docs site that make html builds from docs/
 /docs/_build/
+build-dir/
+repo/
+.flatpak-builder/
+*.flatpak
+
