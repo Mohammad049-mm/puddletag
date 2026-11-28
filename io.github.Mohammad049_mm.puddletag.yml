@@ -1,0 +1,51 @@
+app-id: io.github.Mohammad049_mm.puddletag
+runtime: org.kde.Platform
+runtime-version: '6.8'
+sdk: org.kde.Sdk
+command: puddletag
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/run/media
+
+modules:
+  - name: python-deps
+    buildsystem: simple
+    build-commands:
+      - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi
+    build-options:
+      build-args:
+        - --share=network
+
+  - name: puddletag
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/share/puddletag /app/bin /app/share/icons/hicolor/256x256/apps /app/share/applications
+      - cp -r puddletag puddlestuff puddletag.png /app/share/puddletag/
+      - cp puddletag.png /app/share/icons/hicolor/256x256/apps/io.github.Mohammad049_mm.puddletag.png
+      - |
+        cat << 'INNER' > /app/bin/puddletag
+        #!/bin/sh
+        export PYTHONPATH=/app/share/puddletag:$PYTHONPATH
+        exec python3 /app/share/puddletag/puddletag "$@"
+        INNER
+      - chmod +x /app/bin/puddletag
+      - |
+        cat << 'INNER' > /app/share/applications/io.github.Mohammad049_mm.puddletag.desktop
+        [Desktop Entry]
+        Name=puddletag
+        Comment=Audio tag editor
+        Exec=puddletag
+        Icon=io.github.Mohammad049_mm.puddletag
+        Terminal=false
+        Type=Application
+        Categories=AudioVideo;Audio;Qt;
+        INNER
+    sources:
+      - type: dir
+        path: .

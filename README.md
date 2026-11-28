@@ -1,5 +1,36 @@
 # puddletag
 
+A customized fork of [puddletag](https://github.com) featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
+
+## Installation (Flatpak — Recommended)
+Download the latest **`puddletag-2.5.0.flatpak`** package directly from the [Releases page](https://github.com) and install it with:
+
+```bash
+flatpak install --user -y puddletag-2.5.0.flatpak
+```
+
+## What's New in This Fork
+- **MultiStream Tags Plugin (`puddlestuff/plugins/multisource`):** Adds four keyless online tag sources directly to puddletag:
+  - **YouTube Music:** Search songs, artists, albums, and cover art without an API key.
+  - **iTunes / Apple Music:** Fetch high-resolution cover art and track metadata worldwide.
+  - **Deezer:** Retrieve song metadata, track numbers, and album covers.
+  - **LRCLIB:** Automatically search and embed plain/synced lyrics and metadata.
+- **Custom Branding & UI:** Updated application icons and disabled startup splash screen for faster launching.
+
+## Run from Source (Linux / Fedora)
+1. Install dependencies:
+   ```bash
+   sudo dnf install python3-mutagen python3-configobj python3-pyparsing python3-pyqt6 python3-unidecode python3-send2trash python3-lxml python3-pillow python3-requests
+   ```
+2. Run from source:
+   ```bash
+   python3 puddletag
+   ```
+3. Enable the plugin once under **Edit → Preferences → Plugins → MultiStream Tags** and restart.
+
+
+
+
 [![CI](https://img.shields.io/github/actions/workflow/status/puddletag/puddletag/publish-to-pypi.yml?branch=master&label=CI)](https://github.com/puddletag/puddletag/actions/workflows/publish-to-pypi.yml?query=branch%3Amaster)
 [![codecov](https://codecov.io/gh/puddletag/puddletag/graph/badge.svg)](https://codecov.io/gh/puddletag/puddletag)
 [![PyPI](https://img.shields.io/pypi/v/puddletag)](https://pypi.org/project/puddletag/)
