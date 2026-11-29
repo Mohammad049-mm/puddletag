@@ -13,15 +13,15 @@ finish-args:
   - --filesystem=/media
   - --filesystem=/run/media
   - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.portal.Settings
   - --talk-name=org.freedesktop.portal.FileChooser
-  - --env=QT_QPA_PLATFORMTHEME=xdgdesktopportal
+  - --env=QT_QPA_PLATFORMTHEME=gtk3
 
 modules:
   - name: python-deps
     buildsystem: simple
     build-commands:
       - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi
-      - PDIR=$(python3 -c "import PyQt6, os; print(os.path.join(os.path.dirname(PyQt6.__file__), 'Qt6/plugins/platformthemes'))") && mkdir -p "$PDIR" && ln -sf /usr/lib/x86_64-linux-gnu/qt6/plugins/platformthemes/libqxdgdesktopportal.so "$PDIR/"
     build-options:
       build-args:
         - --share=network
@@ -37,6 +37,18 @@ modules:
         cat << 'INNER' > /app/bin/puddletag
         #!/bin/sh
         export PYTHONPATH=/app/share/puddletag:$PYTHONPATH
+        if [ -z "$GTK_THEME" ]; then
+          SCHEME=$(dbus-send --session --print-reply=literal \
+            --dest=org.freedesktop.portal.Desktop \
+            /org/freedesktop/portal/desktop \
+            org.freedesktop.portal.Settings.Read \
+            string:org.freedesktop.appearance string:color-scheme 2>/dev/null)
+          if echo "$SCHEME" | grep -q "uint32 1"; then
+            export GTK_THEME=Adwaita:dark
+          else
+            export GTK_THEME=Adwaita
+          fi
+        fi
         exec python3 /app/share/puddletag/puddletag "$@"
         INNER
       - chmod +x /app/bin/puddletag
