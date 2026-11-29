@@ -6,6 +6,12 @@ import os
 import sys
 from optparse import OptionParser
 
+# Unter GNOME das XDG-Desktop-Portal für Qt6 aktivieren,
+# damit der System-Dunkelmodus automatisch erkannt wird.
+if "gnome" in os.environ.get("XDG_CURRENT_DESKTOP", "").lower():
+    os.environ.setdefault("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
+
+
 
 def _migrate_checkstates() -> None:
     """PyQt6 Migration: Change int-based tri-state to boolean"""
