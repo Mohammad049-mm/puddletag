@@ -347,6 +347,9 @@ class MainWin(QMainWindow):
 
         connect_actions(actions, controls)
         connect_action_shortcuts(all_actions)
+        for _act in actions:
+            if _act.shortcut().toString() == 'Ctrl+S' or _act.text() in ('&Save', translate('Menus', '&Save')):
+                _act.triggered.connect(self._writePreview)
         create_context_menus(controls, all_actions)
         # A key only works for an action that is on a widget.
         self.addActions([a for a in all_actions if not a.associatedObjects()])

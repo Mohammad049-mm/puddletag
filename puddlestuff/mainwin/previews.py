@@ -22,7 +22,8 @@ DISABLED = translate("Menus", 'Disabl&e Preview Mode')
 
 class PreviewAction(QAction):
     def setEnabled(self, value):
-        if status['previewmode'] and value:
+        has_prev = any(getattr(f, 'preview', None) for f in status['selectedfiles'])
+        if (status['previewmode'] or has_prev) and value:
             super(PreviewAction, self).setEnabled(True)
         else:
             super(PreviewAction, self).setEnabled(False)
@@ -43,9 +44,8 @@ def toggle_preview_display(action, preview_actions, value):
             p.setEnabled(False)
 
 
-def toggle_preview_mode():
-    action = QObject().sender()
-    if action.text() == ENABLED:
+def toggle_preview_mode(action):
+    if not status['previewmode']:
         emit('enable_preview_mode')
     else:
         emit('disable_preview_mode')
@@ -73,7 +73,7 @@ def clear_selected_cells():
 def create_actions(parent):
     enable_preview = QAction('Enabl&e Preview Mode', parent)
     enable_preview.setShortcut('Ctrl+Shift+P')
-    enable_preview.triggered.connect(toggle_preview_mode)
+    enable_preview.triggered.connect(partial(toggle_preview_mode, enable_preview))
 
     clear_selection = PreviewAction('Clear Selected &Files', parent)
     clear_selection.setShortcut('Ctrl+Shift+F')
