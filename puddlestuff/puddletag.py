@@ -425,7 +425,7 @@ class MainWin(QMainWindow):
         filename = str(QFileDialog.getExistingDirectory(self,
                                                         translate("Main Window", 'Import directory...'),
                                                         dirname,
-                                                        QFileDialog.Option.ShowDirsOnly | QFileDialog.Option.DontResolveSymlinks))
+                                                        QFileDialog.Option.ShowDirsOnly))
         return filename
 
     def appendDir(self, filename=None):

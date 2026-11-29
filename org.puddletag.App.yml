@@ -1,6 +1,6 @@
-app-id: io.github.Mohammad049_mm.puddletag
+app-id: org.puddletag.App
 runtime: org.kde.Platform
-runtime-version: '6.8'
+runtime-version: '6.11'
 sdk: org.kde.Sdk
 command: puddletag
 finish-args:
@@ -12,12 +12,16 @@ finish-args:
   - --filesystem=home
   - --filesystem=/media
   - --filesystem=/run/media
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.portal.FileChooser
+  - --env=QT_QPA_PLATFORMTHEME=xdgdesktopportal
 
 modules:
   - name: python-deps
     buildsystem: simple
     build-commands:
       - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi
+      - PDIR=$(python3 -c "import PyQt6, os; print(os.path.join(os.path.dirname(PyQt6.__file__), 'Qt6/plugins/platformthemes'))") && mkdir -p "$PDIR" && ln -sf /usr/lib/x86_64-linux-gnu/qt6/plugins/platformthemes/libqxdgdesktopportal.so "$PDIR/"
     build-options:
       build-args:
         - --share=network
@@ -27,7 +31,8 @@ modules:
     build-commands:
       - mkdir -p /app/share/puddletag /app/bin /app/share/icons/hicolor/256x256/apps /app/share/applications
       - cp -r puddletag puddlestuff puddletag.png /app/share/puddletag/
-      - cp puddletag.png /app/share/icons/hicolor/256x256/apps/io.github.Mohammad049_mm.puddletag.png
+      - cp puddletag.png /app/share/icons/hicolor/256x256/apps/org.puddletag.App.png
+      - gtk-update-icon-cache -f -t /app/share/icons/hicolor || true
       - |
         cat << 'INNER' > /app/bin/puddletag
         #!/bin/sh
@@ -36,15 +41,16 @@ modules:
         INNER
       - chmod +x /app/bin/puddletag
       - |
-        cat << 'INNER' > /app/share/applications/io.github.Mohammad049_mm.puddletag.desktop
+        cat << 'INNER' > /app/share/applications/org.puddletag.App.desktop
         [Desktop Entry]
         Name=puddletag
         Comment=Audio tag editor
         Exec=puddletag
-        Icon=io.github.Mohammad049_mm.puddletag
+        Icon=org.puddletag.App
         Terminal=false
         Type=Application
         Categories=AudioVideo;Audio;Qt;
+        StartupWMClass=puddletag
         INNER
     sources:
       - type: dir

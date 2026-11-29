@@ -241,6 +241,9 @@ if __name__ == '__main__':
 
     # Init.
     print_info()
+    from PyQt6.QtGui import QGuiApplication
+    QGuiApplication.setDesktopFileName("org.puddletag.App")
+    QGuiApplication.setApplicationName("org.puddletag.App")
     app = QApplication(sys.argv)
     errorhook.install(app)
     options, filenames = parse_cmd_options()
