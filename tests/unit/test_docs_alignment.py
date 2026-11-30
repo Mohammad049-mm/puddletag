@@ -12,9 +12,9 @@ from puddlestuff.functions import functions
 
 DOCS = Path(__file__).resolve().parents[2] / 'docs' / 'source'
 SCRIPTING = re.findall(r'^\.\. describe:: \$(\w+)\(',
-                       (DOCS / 'scripting.txt').read_text(encoding='utf-8'), re.M)
+                       (DOCS / 'scripting.txt').read_text(encoding='utf-8'), re.MULTILINE)
 SECTIONS = [title.strip() for title in re.findall(
-    r'^(.+)\n-{3,}$', (DOCS / 'function.txt').read_text(encoding='utf-8'), re.M)]
+    r'^(.+)\n-{3,}$', (DOCS / 'function.txt').read_text(encoding='utf-8'), re.MULTILINE)]
 DIALOG = {name: Function(name).funcname for name, func in functions.items()
           if func.__doc__ is not None and not func.__name__.startswith('__')}
 

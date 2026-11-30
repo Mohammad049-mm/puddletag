@@ -13,9 +13,9 @@ import subprocess
 import mutagen
 import mutagen.flac
 import pytest
+from test_covers import FRONT, write
 
 from puddlestuff import audioinfo
-from test_covers import FRONT, write
 
 VORBIS_FORMATS = ['flac', 'ogg', 'opus']
 

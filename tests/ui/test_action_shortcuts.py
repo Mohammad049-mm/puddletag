@@ -10,12 +10,27 @@ import shutil
 import pytest
 from PyQt6.QtCore import QEvent, Qt, QTimer, QTranslator
 from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QLabel, QLineEdit, QMenu,
-                             QPushButton, QStyle, QStyleOptionViewItem, QToolButton)
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QDialog,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QPushButton,
+    QStyle,
+    QStyleOptionViewItem,
+    QToolButton,
+)
 
 from puddlestuff import action_shortcuts, audioinfo, constants
-from puddlestuff.actiondlg import (ActionWindow, CreateAction, CreateFunction, ShortcutDialog,
-                                   ShortcutName)
+from puddlestuff.actiondlg import (
+    ActionWindow,
+    CreateAction,
+    CreateFunction,
+    ShortcutDialog,
+    ShortcutName,
+)
 from puddlestuff.puddleobjects import PuddleConfig
 
 pytestmark = pytest.mark.ui
@@ -368,7 +383,7 @@ def reopened(qtbot, win, user2, paths):
 def test_shortcut_kept_after_a_restart(loaded, qtbot, user, monkeypatch, restart):
     # The docs don't say; this is what puddletag does: the shortcut and its
     # key come back at the next start.
-    table, paths = loaded
+    _table, paths = loaded
     assigned(user, qtbot, monkeypatch)
 
     win, user2 = restarted(qtbot, user, restart)
@@ -386,7 +401,7 @@ def test_restarted_shortcut_needs_a_selection(loaded, qtbot, user, monkeypatch, 
     # The docs don't say; tut2.txt:50: actions "run previously defined
     # functions on the selected files". After a restart the shortcut is
     # greyed out until files are selected.
-    table, paths = loaded
+    _table, paths = loaded
     assigned(user, qtbot, monkeypatch)
     win, user2 = restarted(qtbot, user, restart)
     enabled = [user2.action('Case Conversion').isEnabled()]
@@ -405,7 +420,7 @@ def test_shortcut_without_a_key(loaded, qtbot, user, monkeypatch, mainwin):
     # The docs don't say; this is what puddletag does: "Don't assign
     # keyboard shortcut" makes a menu item with no key, which runs the
     # action.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, no_key(user))
@@ -420,7 +435,7 @@ def test_shortcut_without_a_key(loaded, qtbot, user, monkeypatch, mainwin):
 def test_taken_key_is_refused(loaded, qtbot, user, monkeypatch, mainwin):
     # The docs don't say; this is what puddletag does: a key another
     # command has (Save's Ctrl+S) is shown but OK stays disabled.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     refused = []
@@ -443,7 +458,7 @@ def test_taken_key_is_refused(loaded, qtbot, user, monkeypatch, mainwin):
 def test_taken_name_is_refused(loaded, qtbot, user, monkeypatch, mainwin):
     # The docs don't say; this is what puddletag does: the name another
     # action shortcut has leaves OK disabled, a new name enables it.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -469,7 +484,7 @@ def test_edit_shortcuts_changes_the_key(loaded, mainwin, user, qtbot, monkeypatc
     # The docs don't say; this is what puddletag does: Edit Shortcuts, "found
     # by pressing down on this button" (the button's tooltip), changes the
     # key of a shortcut, and only the new key runs it.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -495,7 +510,7 @@ def test_edit_shortcuts_removes_a_shortcut(loaded, mainwin, user, qtbot, monkeyp
     # The docs don't say; this is what puddletag does: removing a shortcut
     # in Edit Shortcuts takes its item off the Actions menu, its key stops
     # running it, and it stays gone at the next start.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -563,7 +578,7 @@ def test_editing_a_shortcut_keeps_its_key(loaded, mainwin, user, qtbot, monkeypa
     # The docs don't say; this is what puddletag should do: renaming a
     # shortcut in Edit Shortcuts, leaving its key field as it opened, keeps
     # its key.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -586,7 +601,7 @@ def test_removed_shortcut_key_stays_removed(loaded, mainwin, user, qtbot, monkey
     # The docs don't say; this is what puddletag should do: a shortcut
     # removed in Edit Shortcuts, then assigned again under the same name
     # with "Don't assign keyboard shortcut", has no key after a restart.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -607,7 +622,7 @@ def test_eleven_shortcuts_keep_their_keys(loaded, mainwin, user, qtbot, monkeypa
     # key.
     keys = [Key.Key_1, Key.Key_2, Key.Key_3, Key.Key_4, Key.Key_5, Key.Key_6, Key.Key_7,
             Key.Key_8, Key.Key_9, Key.Key_0, Key.Key_B]
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     for i, key in enumerate(keys, 1):
@@ -667,7 +682,7 @@ def test_add_by_double_click(loaded, mainwin, user, qtbot, monkeypatch):
     # (tut3.txt:100). The docs don't say how Edit Shortcuts' Add works; this
     # is what puddletag does: an action double-clicked in the list on the left
     # is added to the shortcut. The name and Ctrl+2 are synthetic.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     editor = edit_shortcuts(user, qtbot, window)
@@ -692,7 +707,7 @@ def test_add_by_double_click(loaded, mainwin, user, qtbot, monkeypatch):
 def test_add_by_the_add_button(loaded, mainwin, user, qtbot, monkeypatch):
     # As double-clicking (tut3.txt:100): the Add window's own Add button
     # adds the selected action. The name and Ctrl+2 are synthetic.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     editor = edit_shortcuts(user, qtbot, window)
@@ -718,7 +733,7 @@ def test_duplicate(loaded, mainwin, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: Duplicate opens the
     # selected shortcut's actions under its name, with no key, and OK stays
     # disabled until the name is a new one. The name and Ctrl+2 are synthetic.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -747,7 +762,7 @@ def test_duplicate(loaded, mainwin, user, qtbot, monkeypatch):
 def test_edit_with_nothing_selected_opens_nothing(loaded, mainwin, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: Edit with no shortcut
     # selected opens no window.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -765,7 +780,7 @@ def test_edit_with_nothing_selected_opens_nothing(loaded, mainwin, user, qtbot, 
 def test_ok_disabled_for_an_empty_or_taken_name(loaded, mainwin, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: OK stays disabled with
     # no name or a name another shortcut has, and a new name enables it.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -792,7 +807,7 @@ def test_offered_name_already_taken_is_refused(loaded, mainwin, user, qtbot, mon
     # The docs don't say; this is what puddletag should do: Add offers the
     # name "Name"; once a shortcut has it, the next Add offers it again with
     # OK disabled, as for any other name another shortcut has.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     editor = edit_shortcuts(user, qtbot, window)
@@ -813,7 +828,7 @@ def test_missing_actions_folder(loaded, mainwin, user, qtbot, monkeypatch):
     # deleted while it runs, Edit Shortcuts opens with no actions to pick, and
     # still adds a shortcut and saves it, which brings the folder back. The
     # name is synthetic.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     shutil.rmtree(constants.ACTIONDIR)
@@ -833,7 +848,7 @@ def test_edit_shortcuts_window_title_is_translated(loaded, mainwin, user, qtbot,
     # translate.txt: puddletag's texts can be translated. The translation is
     # synthetic. It is installed after the Actions window opens: the Assign
     # Shortcut menu's item has the same context and text.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     translator = SyntheticTranslation({('Actions', 'Edit Shortcuts'): 'Synthetic Edit Shortcuts'})
@@ -851,7 +866,7 @@ def test_edit_shortcuts_window_title_is_translated(loaded, mainwin, user, qtbot,
 def test_add_shortcut_window_strings_are_translated(loaded, mainwin, user, qtbot, monkeypatch):
     # translate.txt: puddletag's texts can be translated. The translations are
     # synthetic.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     editor = edit_shortcuts(user, qtbot, window)
@@ -876,7 +891,7 @@ def test_second_key_of_a_command_is_refused(loaded, qtbot, user, monkeypatch, ma
     # The docs don't say; this is what puddletag should do: a key another
     # command has (Paste's Shift+Ins, from data/shortcuts) is shown but OK
     # stays disabled, as for the command's first key.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     refused = []
@@ -898,7 +913,7 @@ def test_name_a_command_has_is_refused(loaded, qtbot, user, monkeypatch, mainwin
     # The docs don't say; this is what puddletag should do: the name of a
     # command (the Filter window's toggle, "Filter") leaves OK disabled, as
     # the name another action shortcut has does.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     offered = []
@@ -947,7 +962,7 @@ def test_clear_takes_the_key_off_a_shortcut(loaded, mainwin, user, qtbot, monkey
     # The docs don't say; this is what puddletag does: Clear in a shortcut's
     # Edit Shortcut window empties its key field, and the shortcut is left
     # with no key, which no longer runs the action.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -969,7 +984,7 @@ def test_key_without_a_modifier(loaded, mainwin, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: a key pressed with no
     # modifier, F9 (free in data/shortcuts), can be a shortcut's key, and it
     # runs the action.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_F9, Qt.KeyboardModifier.NoModifier))
@@ -1001,7 +1016,7 @@ def test_key_text_names_modifiers_as_the_menus_do(loaded, qtbot, user, monkeypat
     # The editor refuses a key a menu command has, as in test_taken_key_is_refused.
     # All the keys in one test: the order today is random per process, so one key
     # would pass about half the time.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     seen = []
@@ -1026,7 +1041,7 @@ def test_second_key_replaces_the_first(loaded, qtbot, user, monkeypatch, mainwin
     # The docs don't say; this is what puddletag does: a second key pressed in
     # Assign Shortcut's key window replaces the first, and OK saves the second.
     # Ctrl+2 and Ctrl+3 are synthetic.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     seen = []
@@ -1050,7 +1065,7 @@ def test_modifier_alone_disables_ok(loaded, qtbot, user, monkeypatch, mainwin):
     # The docs don't say; this is what puddletag does: a modifier pressed alone
     # is not a key, so OK is disabled until a key comes with it. Ctrl+2 is
     # synthetic.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     enabled = []
@@ -1080,7 +1095,7 @@ def test_unusual_keys_are_keys(loaded, qtbot, user, monkeypatch, mainwin, key, m
     # The docs don't say; this is what puddletag does: the keypad's 5, Backspace,
     # Esc and Return pressed alone are keys, shown by their name, that OK saves;
     # the window stays open.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     seen = []
@@ -1102,7 +1117,7 @@ def test_unusual_keys_are_keys(loaded, qtbot, user, monkeypatch, mainwin, key, m
 def test_tab_moves_to_the_buttons(loaded, qtbot, user, monkeypatch, mainwin):
     # The docs don't say; this is what puddletag does: Tab in Assign
     # Shortcut's key window records no key and moves the focus to a button.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     seen = []
@@ -1123,7 +1138,7 @@ def test_cancel_keeps_the_key(loaded, mainwin, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: Cancel in Edit Shortcut
     # throws away a key typed in its field; the shortcut keeps its own and
     # still runs the action. Ctrl+2 is synthetic.
-    table, paths = loaded
+    _table, paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -1144,7 +1159,7 @@ def test_cancel_keeps_the_key(loaded, mainwin, user, qtbot, monkeypatch):
 def test_esc_in_the_key_field_is_a_key(loaded, mainwin, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: Esc pressed in Edit
     # Shortcut's key field is the shortcut's key, not a way to close the window.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -1165,7 +1180,7 @@ def test_alt_letter_of_a_button_runs_the_button(loaded, qtbot, user, monkeypatch
     # The docs don't say; this is what puddletag does: Alt+D in Assign
     # Shortcut's key window is the mnemonic of "Don't assign keyboard
     # shortcut", which closes the window with no key instead of being the key.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
 
@@ -1185,7 +1200,7 @@ def test_f8_is_a_key_in_the_modal_windows(loaded, qtbot, user, monkeypatch, main
     # does: Qt doesn't run an application-wide key while a modal window is open,
     # so F8 pressed in Assign Shortcut's key window reaches the field and is
     # recorded as the shortcut's key.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     seen = []
@@ -1207,7 +1222,7 @@ def test_f8_in_edit_shortcut_is_a_key(loaded, mainwin, user, qtbot, monkeypatch)
     # "Pressing F8 switches focus between it and the file-view." (tut3.txt:36).
     # The docs don't say more; this is what puddletag does: Edit Shortcut is
     # modal too, so F8 pressed in its key field is recorded, with no message.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -1228,7 +1243,7 @@ def test_alt_c_in_edit_shortcut_clears_the_key(loaded, mainwin, user, qtbot, mon
     # The docs don't say; this is what puddletag does: Alt+C pressed in Edit
     # Shortcut's key field is the mnemonic of its Clear button, which empties
     # the field instead of being the key.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -1249,7 +1264,7 @@ def test_held_modifiers_show_in_qt_order(loaded, qtbot, user, monkeypatch, mainw
     # The docs don't say; this is what puddletag does: modifiers held in
     # Assign Shortcut's key window are shown as they come, in Qt's order, and
     # stay shown after they are let go (a second later too); OK stays disabled.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     seen = []
@@ -1277,7 +1292,7 @@ def test_modifier_alone_is_invalid_until_cleared(loaded, mainwin, user, qtbot, m
     # Edit Shortcut's key field is shown with the message "Invalid shortcut
     # sequence.", also after it is let go, until Clear empties the field;
     # Cancel then leaves the shortcut its key.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -1304,7 +1319,7 @@ def test_modifier_alone_is_invalid_until_cleared(loaded, mainwin, user, qtbot, m
 def test_duplicate_with_nothing_selected_opens_nothing(loaded, mainwin, user, qtbot, monkeypatch):
     # The docs don't say; this is what puddletag does: Duplicate with no shortcut
     # selected opens no window, as Edit does.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))
@@ -1326,7 +1341,7 @@ def test_removed_action_leaves_its_shortcut_doing_nothing(loaded, mainwin, user,
     # docs don't say; this is what puddletag does: removing, in the Actions window,
     # the action a shortcut runs leaves the shortcut on the Actions menu, and its key
     # then runs nothing.
-    table, paths = loaded
+    _table, paths = loaded
     assigned(user, qtbot, monkeypatch)
     shortcut = menu_item(mainwin, 'Case Conversion')
     assert len(shortcut.funcs) == 1
@@ -1350,7 +1365,7 @@ def test_preferences_ok_after_a_shortcut_removed_meanwhile(loaded, mainwin, user
     # puddletag does: a shortcut removed in Edit Shortcuts while Preferences is open
     # stays removed when Preferences' OK saves the key typed on its Shortcuts page.
     # Ctrl+1 and Ctrl+L are synthetic.
-    table, paths = loaded
+    _table, _paths = loaded
     assigned(user, qtbot, monkeypatch)
     prefs = user.open_preferences('Shortcuts')
     keys = prefs.stack.currentWidget().actionTable
@@ -1383,7 +1398,7 @@ def test_key_edit_shortcut_cant_save_turns_ok_off(how, loaded, mainwin, user, qt
     # (test_modifier_alone_disables_ok); Edit Shortcut does the same, and a free
     # key turns it on again. Save's Ctrl+S is from data/shortcuts; Ctrl+2 is
     # synthetic.
-    table, paths = loaded
+    _table, _paths = loaded
     window = open_actions(user, qtbot)
     check(user, window, 'Case Conversion')
     assign(user, monkeypatch, window, pressing(user, Key.Key_1))

@@ -26,24 +26,39 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 from __future__ import annotations
-from .__meta__ import __version__, __version_info__  # noqa: F401
-from . import css_parser as cp
-from . import css_match as cm
-from . import css_types as ct
-from .util import DEBUG, NOCACHE, NOSTRICT, SelectorSyntaxError  # noqa: F401
+
+from collections.abc import Iterable, Iterator, Mapping
+from typing import Any, cast
+
 import bs4
-from typing import Any, Mapping, Iterator, Iterable, cast
+
+from . import css_match as cm
+from . import css_parser as cp
+from . import css_types as ct
+from .__meta__ import __version__, __version_info__  # noqa: F401
+from .util import DEBUG, NOCACHE, NOSTRICT, SelectorSyntaxError
 
 __all__ = (
-    'DEBUG', 'NOCACHE', 'NOSTRICT', 'SelectorSyntaxError', 'CustomSelectors', 'SoupSieve',
-    'closest', 'compile', 'filter', 'iselect', 'match', 'select', 'select_one'
+    'DEBUG',
+    'NOCACHE',
+    'NOSTRICT',
+    'CustomSelectors',
+    'SelectorSyntaxError',
+    'SoupSieve',
+    'closest',
+    'compile',
+    'filter',
+    'iselect',
+    'match',
+    'select',
+    'select_one'
 )
 
 SoupSieve = cm.SoupSieve
 CustomSelectors = ct.CustomSelectors
 
 
-def compile(  # noqa: A001
+def compile(
     pattern: str,
     namespaces: dict[str, str] | None = None,
     flags: int = 0,
@@ -130,7 +145,7 @@ def match(
     ).match(tag)
 
 
-def filter(  # noqa: A001
+def filter(
     select: str,
     iterable: Iterable[bs4.Tag],
     namespaces: dict[str, str] | None = None,

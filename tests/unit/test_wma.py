@@ -6,9 +6,10 @@ import copy
 import mutagen.asf
 import pytest
 from mutagen.asf import ASFBoolAttribute, ASFDWordAttribute
+from test_covers import FRONT, write
+from test_covers import stored as cover_stored
 
 from puddlestuff import audioinfo
-from test_covers import FRONT, stored as cover_stored, write
 
 
 def save(path, fields):
@@ -28,7 +29,7 @@ def test_save_keeps_attributes_puddletag_does_not_show(make_audio):
     audio['WM/Provider'] = ['A store']
     audio['WM/SharedUserRating'] = [ASFDWordAttribute(99)]
     audio.save()
-    attributes, tag = save(path, {'title': ['After']})
+    attributes, _tag = save(path, {'title': ['After']})
     assert {key: [value.value for value in values] for key, values in attributes.items()} == {
         'IsVBR': [True], 'Title': ['After'], 'WM/Provider': ['A store'], 'WM/SharedUserRating': [99]}
 
@@ -151,7 +152,7 @@ def test_name_it_cant_store(make_audio):
 def test_clearing_a_field_the_file_lacks(make_audio):
     # Clearing a field leaves the file without it, whether it had it or not;
     # before, a field the file lacked raised KeyError.
-    attributes, tag = save(make_audio('song.wma', title='Song'), {'myfield': [], 'title': []})
+    attributes, _tag = save(make_audio('song.wma', title='Song'), {'myfield': [], 'title': []})
     assert stored(attributes) == {}
 
 

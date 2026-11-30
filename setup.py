@@ -1,6 +1,6 @@
-# -*- coding: utf-8 -*-
 
 from setuptools import setup
+
 
 def _runtime_dependencies():
     """ Read the runtime dependencies from the requirements file """

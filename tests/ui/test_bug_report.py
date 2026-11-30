@@ -9,11 +9,21 @@ import types
 import urllib.parse
 
 import pytest
-from PyQt6.QtCore import PYQT_VERSION_STR, Qt, QUrl
-from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton
+from PyQt6.QtCore import Qt, QUrl
+from PyQt6.QtWidgets import (
+    QApplication,
+    QMessageBox,
+    QPushButton,
+)
 
 from puddlestuff import changeset, version_string
-from puddlestuff.bugreport import MAX_URL_LENGTH, STEPS_HEADER, ReviewWindow, drop_oldest_step, trim_traceback
+from puddlestuff.bugreport import (
+    MAX_URL_LENGTH,
+    STEPS_HEADER,
+    ReviewWindow,
+    drop_oldest_step,
+    trim_traceback,
+)
 
 pytestmark = pytest.mark.ui
 
@@ -155,8 +165,8 @@ def test_report_too_long_for_the_address_goes_through_the_clipboard(mainwin, qtb
     assert 'x' * 8000 in QApplication.clipboard().text()
     [(name, args, _)] = dialogs.calls
     assert (name, args[1:]) == ('QMessageBox.information',
-                                ('puddletag', 'The report is too long to send in the address, so puddletag put '
-                                              'it on the clipboard: paste it into the issue.'))
+                                ('puddletag', ('The report is too long to send in the address, so puddletag put '
+                                              'it on the clipboard: paste it into the issue.')))
 
 
 def load(mainwin, qtbot, user, paths):

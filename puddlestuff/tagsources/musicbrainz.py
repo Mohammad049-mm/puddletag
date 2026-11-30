@@ -6,14 +6,18 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from itertools import chain
+from xml.dom import Node, minidom
 from xml.sax.saxutils import escape
-
-from xml.dom import minidom, Node
 
 from puddlestuff.audioinfo import IMAGETYPES, get_mime, strlength
 from puddlestuff.constants import CHECKBOX, COMBO
-from puddlestuff.tagsources import (find_id, write_log, RetrievalError,
-                          urlopen, parse_searchstring)
+from puddlestuff.tagsources import (
+    RetrievalError,
+    find_id,
+    parse_searchstring,
+    urlopen,
+    write_log,
+)
 from puddlestuff.util import isempty, translate
 
 SERVER = 'https://musicbrainz.org/ws/2/'
@@ -82,8 +86,8 @@ def children_to_text(node):
 
 
 def convert_dict(d, fm):
-    return dict((fm.get(k, k), v) for k, v in d.items() if
-                not isempty(v))
+    return {fm.get(k, k): v for k, v in d.items() if
+                not isempty(v)}
 
 
 def istext(node):
@@ -157,7 +161,7 @@ def parse_artist_credit(node):
 
 
 def parse_artist_relation(relations):
-    ret = defaultdict(lambda: [])
+    ret = defaultdict(list)
     for r in to_list(relations['relation']):
         field = r['type']
         desc = ''
@@ -221,7 +225,7 @@ def parse_node(node, header_tag, sub_tag, check_tag):
 
 
 def parse_recording_relation(relations):
-    info = defaultdict(lambda: [])
+    info = defaultdict(list)
 
     for relation in to_list(relations['relation']):
         recording = relation['recording']
@@ -293,9 +297,7 @@ def parse_track_list(node):
             track['mbrainz_artist_id'] = [z['artist']['id'] for z in feat]
 
         for k, v in list(track.items()):
-            if not isinstance(track[k], (str, list)):
-                del (track[k])
-            elif isinstance(v, list) and not isinstance(v[0], str):
+            if not isinstance(track[k], (str, list)) or isinstance(v, list) and not isinstance(v[0], str):
                 del (track[k])
 
         if 'length' in track:
@@ -448,7 +450,7 @@ def to_list(v, arg=None):
         return [v, arg] if arg is not None else [v]
 
 
-class MusicBrainz(object):
+class MusicBrainz:
     name = 'MusicBrainz'
 
     group_by = ['album', 'artist']
@@ -461,7 +463,7 @@ class MusicBrainz(object):
         <li>Anything else is searched as an album title.</li></ul>""")
 
     def __init__(self):
-        super(MusicBrainz, self).__init__()
+        super().__init__()
         self.__image_size = ORIG
         self.__num_images = 0
         self.__get_images = True

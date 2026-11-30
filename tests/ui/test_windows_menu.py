@@ -225,7 +225,7 @@ def test_log_line_shows_in_the_logs_window(mainwin, user, qtbot):
     # menus.txt: "Logs: Shows/Hides the Logs dialog. Currently shows debugging
     # information for Tag Sources." The lines are synthetic, sent through the
     # call tag sources make.
-    dock, logs = show_logs(mainwin, user, qtbot)
+    _dock, logs = show_logs(mainwin, user, qtbot)
     write_log('Synthetic line one')
     write_log('Synthetic line two')
     qtbot.waitUntil(lambda: logs.toPlainText() == 'Synthetic line one\nSynthetic line two')
@@ -392,7 +392,7 @@ def test_wheel_over_a_tag_panel_field_keeps_its_value(mainwin, make_audio, tmp_p
 def test_wheel_over_a_clicked_tag_panel_field_changes_its_value(mainwin, make_audio, tmp_path, qtbot, user):
     # tut3.txt: "pick one to give it to all of them." Once the user has
     # clicked a field, it takes the wheel.
-    paths, combo = title_field(mainwin, make_audio, tmp_path, qtbot, user)
+    _paths, combo = title_field(mainwin, make_audio, tmp_path, qtbot, user)
     user.click(combo.lineEdit())
     wheel(combo, 1)
     assert combo.currentText() == '<blank>'

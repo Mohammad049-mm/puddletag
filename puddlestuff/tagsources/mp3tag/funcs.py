@@ -1,10 +1,9 @@
 import re
-
 from html.parser import HTMLParser
 
 from puddlestuff.functions import replace_regex
 
-conditionals = set(['if', 'ifnot'])
+conditionals = {'if', 'ifnot'}
 
 
 def debug(cursor, flag, filename=None, maxsize=None):
@@ -13,7 +12,6 @@ def debug(cursor, flag, filename=None, maxsize=None):
         cursor.debug_file = filename
     else:
         cursor.debug = False
-    return
 
 
 def do(cursor):
@@ -189,7 +187,7 @@ def killtag(cursor, tag, repl=' '):
         cursor.line = text
         return
     else:
-        regexp = re.compile(r'</?%s(\s[^>]*)?>' % re.escape(tag), re.I)
+        regexp = re.compile(r'</?%s(\s[^>]*)?>' % re.escape(tag), re.IGNORECASE)
         cursor.line = regexp.sub(lambda m: repl, cursor.line)
 
 

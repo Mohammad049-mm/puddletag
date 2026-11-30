@@ -1,14 +1,13 @@
+from copy import deepcopy
 from functools import partial
 
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenu
 
-from ..puddleobjects import PuddleConfig
-
-from copy import deepcopy
 from ..constants import FILESSELECTED
 from ..plugins import connect_shortcut
+from ..puddleobjects import PuddleConfig
 from ..translations import translate
 
 status = {}
@@ -24,9 +23,9 @@ class PreviewAction(QAction):
     def setEnabled(self, value):
         has_prev = any(getattr(f, 'preview', None) for f in status['selectedfiles'])
         if (status['previewmode'] or has_prev) and value:
-            super(PreviewAction, self).setEnabled(True)
+            super().setEnabled(True)
         else:
-            super(PreviewAction, self).setEnabled(False)
+            super().setEnabled(False)
 
 
 def toggle_preview_display(action, preview_actions, value):
@@ -53,7 +52,7 @@ def toggle_preview_mode(action):
 
 def clear_selected():
     files = status['selectedfiles']
-    _previews.append(dict([(f, deepcopy(f.preview)) for f in files]))
+    _previews.append({f: deepcopy(f.preview) for f in files})
     emit('setpreview', [{} for f in files])
 
 
@@ -61,12 +60,12 @@ def clear_selected_cells():
     files = status['selectedfiles']
     selected = status['selectedtags']
 
-    _previews.append(dict([(f, f.preview) for f in files]))
+    _previews.append({f: f.preview for f in files})
 
     ret = []
     for fields, f in zip(selected, files):
-        ret.append(dict([(k, v) for k, v in f.preview.items()
-                         if k not in fields]))
+        ret.append({k: v for k, v in f.preview.items()
+                         if k not in fields})
     emit('setpreview', ret)
 
 

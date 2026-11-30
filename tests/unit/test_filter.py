@@ -6,10 +6,10 @@ synthetic, the docs' own example values where they give them. On a fresh
 profile, the fields the filter knows are audioinfo's default field list.
 """
 import pytest
+from test_covers import FRONT, write
 
 from puddlestuff import audioinfo
 from puddlestuff.audio_filter import parse
-from test_covers import FRONT, write
 
 # The docs' example artist and title.
 BONGO = {'artist': 'Bongo Maffin', 'title': 'Monster', 'tracknumber': '05', 'genre': 'Kwaito'}

@@ -1,6 +1,8 @@
 from __future__ import annotations
-from typing import Callable, Dict, Iterable, Optional, Set, Tuple, TYPE_CHECKING, Union
-from typing_extensions import TypeAlias
+
+from collections.abc import Callable, Iterable
+from typing import TYPE_CHECKING, TypeAlias, Union
+
 from bs4.dammit import EntitySubstitution
 
 if TYPE_CHECKING:
@@ -47,14 +49,14 @@ class Formatter(EntitySubstitution):
 
     #: Default values for the various constructor options when the
     #: markup language is HTML.
-    HTML_DEFAULTS: Dict[str, Set[str]] = dict(
+    HTML_DEFAULTS: dict[str, set[str]] = dict(
         cdata_containing_tags=set(["script", "style"]),
     )
 
-    language: Optional[str]  #: :meta private:
-    entity_substitution: Optional[_EntitySubstitutionFunction]  #: :meta private:
+    language: str | None  #: :meta private:
+    entity_substitution: _EntitySubstitutionFunction | None  #: :meta private:
     void_element_close_prefix: str  #: :meta private:
-    cdata_containing_tags: Set[str]  #: :meta private:
+    cdata_containing_tags: set[str]  #: :meta private:
     indent: str  #: :meta private:
 
     #: If this is set to true by the constructor, then attributes whose
@@ -64,8 +66,8 @@ class Formatter(EntitySubstitution):
     empty_attributes_are_booleans: bool
 
     def _default(
-        self, language: str, value: Optional[Set[str]], kwarg: str
-    ) -> Set[str]:
+        self, language: str, value: set[str] | None, kwarg: str
+    ) -> set[str]:
         if value is not None:
             return value
         if language == self.XML:
@@ -78,12 +80,12 @@ class Formatter(EntitySubstitution):
 
     def __init__(
         self,
-        language: Optional[str] = None,
-        entity_substitution: Optional[_EntitySubstitutionFunction] = None,
+        language: str | None = None,
+        entity_substitution: _EntitySubstitutionFunction | None = None,
         void_element_close_prefix: str = "/",
-        cdata_containing_tags: Optional[Set[str]] = None,
+        cdata_containing_tags: set[str] | None = None,
         empty_attributes_are_booleans: bool = False,
-        indent: Union[int,str] = 1,
+        indent: int | str = 1,
     ):
         r"""Constructor.
 
@@ -126,8 +128,7 @@ class Formatter(EntitySubstitution):
             indent = 0
         indent_str: str
         if isinstance(indent, int):
-            if indent < 0:
-                indent = 0
+            indent = max(indent, 0)
             indent_str = " " * indent
         elif isinstance(indent, str):
             indent_str = indent
@@ -169,7 +170,7 @@ class Formatter(EntitySubstitution):
 
     def attributes(
         self, tag: bs4.element.Tag # type:ignore
-    ) -> Iterable[Tuple[str, Optional[_AttributeValue]]]:
+    ) -> Iterable[tuple[str, _AttributeValue | None]]:
         """Reorder a tag's attributes however you want.
 
         By default, attributes are sorted alphabetically. This makes
@@ -183,7 +184,7 @@ class Formatter(EntitySubstitution):
         if tag.attrs is None:
             return []
 
-        items: Iterable[Tuple[str, _AttributeValue]] = list(tag.attrs.items())
+        items: Iterable[tuple[str, _AttributeValue]] = list(tag.attrs.items())
         return sorted(
             (k, (None if self.empty_attributes_are_booleans and v == "" else v))
             for k, v in items
@@ -193,17 +194,17 @@ class Formatter(EntitySubstitution):
 class HTMLFormatter(Formatter):
     """A generic Formatter for HTML."""
 
-    REGISTRY: Dict[Optional[str], HTMLFormatter] = {}
+    REGISTRY: dict[str | None, HTMLFormatter] = {}
 
     def __init__(
         self,
-        entity_substitution: Optional[_EntitySubstitutionFunction] = None,
+        entity_substitution: _EntitySubstitutionFunction | None = None,
         void_element_close_prefix: str = "/",
-        cdata_containing_tags: Optional[Set[str]] = None,
+        cdata_containing_tags: set[str] | None = None,
         empty_attributes_are_booleans: bool = False,
-        indent: Union[int,str] = 1,
+        indent: int | str = 1,
     ):
-        super(HTMLFormatter, self).__init__(
+        super().__init__(
             self.HTML,
             entity_substitution,
             void_element_close_prefix,
@@ -216,17 +217,17 @@ class HTMLFormatter(Formatter):
 class XMLFormatter(Formatter):
     """A generic Formatter for XML."""
 
-    REGISTRY: Dict[Optional[str], XMLFormatter] = {}
+    REGISTRY: dict[str | None, XMLFormatter] = {}
 
     def __init__(
         self,
-        entity_substitution: Optional[_EntitySubstitutionFunction] = None,
+        entity_substitution: _EntitySubstitutionFunction | None = None,
         void_element_close_prefix: str = "/",
-        cdata_containing_tags: Optional[Set[str]] = None,
+        cdata_containing_tags: set[str] | None = None,
         empty_attributes_are_booleans: bool = False,
-        indent: Union[int,str] = 1,
+        indent: int | str = 1,
     ):
-        super(XMLFormatter, self).__init__(
+        super().__init__(
             self.XML,
             entity_substitution,
             void_element_close_prefix,

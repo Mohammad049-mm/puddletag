@@ -46,10 +46,10 @@ TIMEOUT = 30
 
 def get_encoding(page, decode=False, default=None):
     encoding = None
-    match = re.search(r'<\?xml(.+?)\?>', page, re.S)
+    match = re.search(r'<\?xml(.+?)\?>', page, re.DOTALL)
     if match:
         enc = re.search(r'''encoding(?:\s*)=(?:\s*)["'](.+?)['"]''',
-                        match.group(), re.I)
+                        match.group(), re.IGNORECASE)
         if enc:
             encoding = enc.groups()[0]
 
@@ -140,8 +140,6 @@ def write_log(text):
 tagsources = []
 for source in ('acoust_id', 'discogs', 'freedb', 'musicbrainz'):
     try:
-        tagsources.append(getattr(
-            import_module('puddlestuff.tagsources.' + source),
-            'info'))
+        tagsources.append(import_module('puddlestuff.tagsources.' + source).info)
     except ImportError as ie:
         logging.debug(f"error loading source '{source}: error={ie}")

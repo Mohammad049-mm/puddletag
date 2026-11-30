@@ -5,7 +5,13 @@ the files and in the table. Synthetic files and tags.
 """
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox, QStyle, QStyleOptionButton
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDialogButtonBox,
+    QMessageBox,
+    QStyle,
+    QStyleOptionButton,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.helperwin import AutonumberDialog
@@ -248,8 +254,8 @@ def test_file_field_refused(user, four, qtbot, dialogs):
     user.click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Ok))
     user.activate(dialog)
     assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.critical', ('Invalid field...', 'The output field specified was invalid. Please check '
-                                                      'your values.'))]
+        ('QMessageBox.critical', ('Invalid field...', ('The output field specified was invalid. Please check '
+                                                      'your values.')))]
     assert dialog.isVisible()
     assert sorted(p.name for p in paths[0].parent.iterdir()) == ['01.mp3', '02.mp3', '03.mp3', '04.mp3']
     assert [audio.filepath for audio in table.model().taginfo] == [str(p) for p in paths]
@@ -389,7 +395,7 @@ def test_disc_total(user, folders, qtbot):
 def test_remembers_its_settings(user, folders, qtbot):
     # The docs don't say; this is what puddletag does: the next time the
     # wizard opens it has the values of the last run.
-    table, paths = folders
+    _table, _paths = folders
     select_all(user)
     dialog = wizard(user, qtbot)
     retype(user, dialog._start, '3')
@@ -474,8 +480,8 @@ def test_empty_pattern(user, four, qtbot, dialogs):
     retype(user, dialog.grouping, '')
     run(user, dialog)
     assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.critical', ('Field empty...', 'The field specified to use as a directory splitter was '
-                                                    'invalid. Please check your values.'))]
+        ('QMessageBox.critical', ('Field empty...', ('The field specified to use as a directory splitter was '
+                                                    'invalid. Please check your values.')))]
     assert in_files(paths, 'track') == [['9']] * 4
     assert in_table(table, paths, 'track') == [['9']] * 4
 
@@ -491,8 +497,8 @@ def test_empty_output_field(user, four, qtbot, dialogs):
     retype(user, dialog.output_field.lineEdit(), '')
     run(user, dialog)
     assert [(name, args[1:]) for name, args, kwargs in dialogs.calls] == [
-        ('QMessageBox.critical', ('Field empty...', 'The output field specified was invalid. Please check your '
-                                                    'values.'))]
+        ('QMessageBox.critical', ('Field empty...', ('The output field specified was invalid. Please check your '
+                                                    'values.')))]
     assert in_files(paths, 'track') == [['9']] * 4
     assert in_table(table, paths, 'track') == [['9']] * 4
 

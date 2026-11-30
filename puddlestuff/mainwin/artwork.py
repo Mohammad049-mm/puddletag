@@ -1,15 +1,13 @@
-# -*- coding: utf-8 -*-
 import tempfile
 from copy import deepcopy
 
 from PyQt6.QtCore import QRect, Qt
-from PyQt6.QtGui import QFont, QFontMetrics, QPainter, QBrush
+from PyQt6.QtGui import QBrush, QFont, QFontMetrics, QPainter
 from PyQt6.QtSvg import QSvgGenerator
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from ..audioinfo.util import commonimages
-from ..constants import KEEP, BLANK
-from ..constants import RIGHTDOCK, SELECTIONCHANGED
+from ..constants import BLANK, KEEP, RIGHTDOCK, SELECTIONCHANGED
 from ..puddleobjects import PicWidget
 
 

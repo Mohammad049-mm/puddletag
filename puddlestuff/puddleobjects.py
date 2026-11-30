@@ -9,28 +9,80 @@ import re
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
+from collections.abc import Callable, Generator
 from copy import copy
 from functools import partial, total_ordering
 from glob import glob
 from io import StringIO
 from itertools import groupby  # for unique function.
-from typing import Any, Callable, Generator, List, Optional, Tuple, Union
+from typing import Any
 
-from PyQt6.QtCore import QBuffer, QByteArray, QCollator, QDir, QEvent, QKeyCombination, QLocale, QMimeData, QObject, \
-    QRectF, QSettings, QSize, QThread, QTimer, Qt, pyqtSignal
-from PyQt6.QtCore import QFile, QIODevice
-from PyQt6.QtGui import QAction, QIcon, QBrush, QPixmap, QImage, \
-    QKeySequence
+from PyQt6.QtCore import (
+    QBuffer,
+    QByteArray,
+    QCollator,
+    QDir,
+    QEvent,
+    QFile,
+    QIODevice,
+    QKeyCombination,
+    QLocale,
+    QMimeData,
+    QObject,
+    QRectF,
+    QSettings,
+    QSize,
+    Qt,
+    QThread,
+    QTimer,
+    pyqtSignal,
+)
+from PyQt6.QtGui import QAction, QBrush, QIcon, QImage, QKeySequence, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
-from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, \
-    QDockWidget, QFileDialog, QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, \
-    QHeaderView, QKeySequenceEdit, QLabel, QLayout, QLineEdit, QListWidget, QMenu, QMessageBox, QProgressBar, \
-    QPushButton, QScrollArea, QSizePolicy, QTextEdit, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemDelegate,
+    QAbstractItemView,
+    QApplication,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDockWidget,
+    QFileDialog,
+    QFrame,
+    QGraphicsPixmapItem,
+    QGraphicsScene,
+    QGraphicsView,
+    QGridLayout,
+    QHBoxLayout,
+    QHeaderView,
+    QKeySequenceEdit,
+    QLabel,
+    QLayout,
+    QLineEdit,
+    QListWidget,
+    QMenu,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from . import audioinfo
-from .audioinfo import (IMAGETYPES, DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER,
-                        INFOTAGS, get_mime)
+from .audioinfo import (
+    DATA,
+    DEFAULT_COVER,
+    DESCRIPTION,
+    IMAGETYPE,
+    IMAGETYPES,
+    INFOTAGS,
+    get_mime,
+)
 from .constants import ACTIONDIR, CONFIGDIR
 from .translations import translate
 
@@ -134,7 +186,7 @@ class CoverButton(QPushButton):
         return self._index
 
 
-class PuddleConfig(object):
+class PuddleConfig:
     """Module that allows you to values from INI config files, similar to
     Qt's Settings module (Created it because PyQt5.4.3 has problems with
     saving and loading lists.
@@ -182,7 +234,7 @@ class PuddleConfig(object):
         self.save()
 
     def reload(self):
-        self.data = defaultdict(lambda: {})
+        self.data = defaultdict(dict)
         if os.path.exists(self.filename):
             try:
                 with open(self.filename, 'r', encoding='utf-8') as config_file:
@@ -254,7 +306,7 @@ def winsettings(name, dialog, settings=_getSettings()):
         else:
             cevent(event)
 
-    setattr(dialog, 'closeEvent', closeEvent)
+    dialog.closeEvent = closeEvent
     if isinstance(dialog, QDialog):
         # Esc and accept() hide a dialog without a close event.
         dialog.finished.connect(lambda *args: savewinsize(name, dialog))
@@ -385,7 +437,7 @@ HORIZONTAL = 1
 VERTICAL = 0
 
 
-def get_icon(name: Optional[str] = None, fallback: Optional[str] = None) -> QIcon:
+def get_icon(name: str | None = None, fallback: str | None = None) -> QIcon:
     """Return the icon with the given name from the current icon theme.
 
     If the theme does not contain such icon, fallback to built-in png of
@@ -550,7 +602,7 @@ class NaturalSortKey:
     with text. Digit runs compare by value, text through the collator.
     (QCollatorSortKey can't be used in a tuple: it has no ==.)"""
 
-    def __init__(self, parts: List[Union[str, int]], collator: QCollator):
+    def __init__(self, parts: list[str | int], collator: QCollator):
         self.parts = parts
         self.collator = collator
 
@@ -577,7 +629,7 @@ class NaturalSortKey:
     __hash__ = None
 
 
-def natural_sort_key(s: Union[str, List[str]], case_insensitive=True) -> NaturalSortKey:
+def natural_sort_key(s: str | list[str], case_insensitive=True) -> NaturalSortKey:
     """Return a sort-key for natural sorting the given string.
 
     Case-insensitive means uppercase- and lowercase-characters are treated equally.
@@ -596,7 +648,7 @@ def natural_sort_key(s: Union[str, List[str]], case_insensitive=True) -> Natural
     return NaturalSortKey([int(part) if i % 2 else part for i, part in enumerate(parts)], collator)
 
 
-def getfiles(files: Union[str, List[str]], subfolders: bool = False) -> Generator[str, None, None]:
+def getfiles(files: str | list[str], subfolders: bool = False) -> Generator[str, None, None]:
     """For the given path(s), yield all the files.
 
     If path does not exist, ignore it.
@@ -681,7 +733,7 @@ def fnmatch(pattern, files, matchcase=False):
     if matchcase:
         match = re.compile(regexp).match
     else:
-        match = re.compile(regexp, re.I).match
+        match = re.compile(regexp, re.IGNORECASE).match
     return list(filter(match, files))
 
 
@@ -689,9 +741,9 @@ def gettaglist():
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
     try:
-        lines = sorted(set([z.strip()
-                            for z in open(filename, 'rt').read().split('\n')]))
-    except (IOError, OSError):
+        lines = sorted({z.strip()
+                            for z in open(filename, 'rt').read().split('\n')})
+    except OSError:
         lines = audioinfo.FIELDS[::]
     return lines
 
@@ -753,9 +805,9 @@ def open_resourcefile(filename):
     return StringIO(str(f.readAll().data(), encoding='utf-8'))
 
 
-def progress(func: Callable[..., Generator[Optional[Tuple[str, int]], None, None]],
-             pstring: str, maximum: int, threadfin: Optional[Callable[[], None]] = None,
-             on_cancel: Optional[Callable[[], None]] = None) -> Callable[..., None]:
+def progress(func: Callable[..., Generator[tuple[str, int] | None, None, None]],
+             pstring: str, maximum: int, threadfin: Callable[[], None] | None = None,
+             on_cancel: Callable[[], None] | None = None) -> Callable[..., None]:
     """To be used for functions that need a threaded progressbar.
 
     Note that this function will only (and is meant to) work on dialogs.
@@ -1260,9 +1312,9 @@ class ListButtons(QVBoxLayout):
             l.append('movedown')
         if duplicate:
             l.append('duplicate')
-        connections = dict([(z, v) for z, v in zip(l,
+        connections = {z: v for z, v in zip(l,
                                                    [add, edit, remove, moveup, movedown,
-                                                    duplicate]) if v])
+                                                    duplicate]) if v}
         connect = lambda a: getattr(self, a).connect(
             connections[a] if a in connections else getattr(widget, a))
         list(map(connect, l))
@@ -1272,7 +1324,7 @@ class ListButtons(QVBoxLayout):
 
     def setEnabled(self, value):
         [w.setEnabled(value) for w in self.widgets]
-        super(ListButtons, self).setEnabled(value)
+        super().setEnabled(value)
 
     def removeClicked(self):
         self.removeSignal.emit()
@@ -1425,7 +1477,7 @@ class ArtworkLabel(QGraphicsView):
     clicked = pyqtSignal(name='clicked')
 
     def __init__(self, *args, **kwargs):
-        super(ArtworkLabel, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         pal = self.palette()
         pal.setBrush(self.backgroundRole(), QBrush(pal.window()))
@@ -1462,16 +1514,16 @@ class ArtworkLabel(QGraphicsView):
         if mime.hasUrls():
             filenames = [str(z.toString()) for z in mime.urls()]
             self.newImages.emit(filenames)
-        super(ArtworkLabel, self).dropEvent(event)
+        super().dropEvent(event)
 
     def mousePressEvent(self, event):
-        super(ArtworkLabel, self).mousePressEvent(event)
+        super().mousePressEvent(event)
         if event.buttons() == Qt.MouseButton.LeftButton:
             self.clicked.emit()
 
     def resizeEvent(self, event=None):
         if event is not None:
-            super(ArtworkLabel, self).resizeEvent(event)
+            super().resizeEvent(event)
         if self._svg.isVisible():
             item = self._svg
         else:
@@ -1887,10 +1939,7 @@ class PicWidget(QWidget):
                 self.setNone()
                 return
 
-            if isinstance(data, bytes) and data.startswith(b'<?xml'):
-                image = data
-                break
-            elif isinstance(data, str) and data.startswith('<?xml'):
+            if isinstance(data, bytes) and data.startswith(b'<?xml') or isinstance(data, str) and data.startswith('<?xml'):
                 image = data
                 break
             else:
@@ -1985,7 +2034,7 @@ class PicWidget(QWidget):
             try:
                 with open(filename, 'wb') as f:
                     f.write(self.images[self.currentImage]['data'])
-            except EnvironmentError:
+            except OSError:
                 QMessageBox.critical(self,
                                      translate('Defaults', "Error"),
                                      translate('Artwork', "Writing to <b>{}</b> failed.").format(filename)
@@ -2042,7 +2091,7 @@ class PicWidget(QWidget):
             except (ValueError, RetrievalError):
                 try:
                     data = open(filename, 'rb').read()
-                except EnvironmentError:
+                except OSError:
                     continue
 
             if image.loadFromData(data):
@@ -2126,7 +2175,7 @@ class PicWin(QDialog):
 class ProgressWin(QDialog):
     canceled = pyqtSignal(name='canceled')
 
-    def __init__(self, parent: Optional[QObject] = None, maximum: int = 100, progresstext: str = '',
+    def __init__(self, parent: QObject | None = None, maximum: int = 100, progresstext: str = '',
                  showcancel: bool = True) -> None:
         QDialog.__init__(self, parent)
         self._infunc = False
@@ -2206,7 +2255,7 @@ class ProgressWin(QDialog):
     def closeEvent(self, event):
         if hasattr(self, '_timer'):
             self._timer.stop()
-        super(ProgressWin, self).closeEvent(event)
+        super().closeEvent(event)
 
     @property
     def value(self) -> int:
@@ -2314,7 +2363,7 @@ class PuddleDock(QDockWidget):
 
 class PuddleHeader(QHeaderView):
     def __init__(self, orientation=Qt.Orientation.Horizontal, parent=None):
-        super(PuddleHeader, self).__init__(orientation, parent)
+        super().__init__(orientation, parent)
 
         self.setSortIndicatorShown(True)
         self.setSortIndicator(0, Qt.SortOrder.AscendingOrder)
@@ -2357,7 +2406,7 @@ class PuddleHeader(QHeaderView):
         menu.exec(event.globalPos())
 
 
-class PuddleStatus(object):
+class PuddleStatus:
     _status = {}
 
     def __init__(self):
@@ -2386,7 +2435,7 @@ class PuddleThread(QThread):
     error = pyqtSignal([str, int], name='error')
     win = pyqtSignal(int, name='win')
 
-    def __init__(self, command: Callable[[], Any], parent: Optional[QObject] = None) -> None:
+    def __init__(self, command: Callable[[], Any], parent: QObject | None = None) -> None:
         QThread.__init__(self, parent)
         self.finished.connect(self._finish)
         self.command = command

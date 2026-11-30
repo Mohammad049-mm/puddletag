@@ -3,11 +3,10 @@ import os
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
-from .. import status
-from ... import audioinfo
+from ... import audioinfo, puddletag
 from ...puddleobjects import progress
-from ... import puddletag
 from ...translations import translate
+from .. import status
 
 
 def init(parent=None):
@@ -38,7 +37,7 @@ def add_seconds(parent=None):
             try:
                 stat = os.stat(f.filepath)
                 os.utime(f.filepath, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = str(QApplication.translate('Defaults',
                                                "An error occurred while setting the modification time of <b>{}</b>. ({})"

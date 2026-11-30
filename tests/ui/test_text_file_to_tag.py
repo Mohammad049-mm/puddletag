@@ -208,7 +208,7 @@ def test_preview_mode(user, loaded, qtbot, dialogs, tmp_path):
 def test_commands_need_a_selection(user, loaded):
     # tut2.txt: "Clicking OK will write the tags to the selected files."
     # Both commands are enabled by the selection. Synthetic files.
-    table, paths = loaded
+    table, _paths = loaded
     user.click_cell(user.cell(0, 'title'))
     assert user.action('&Text File->Tag').isEnabled()
     assert user.action('&Clipboard->Tag').isEnabled()
@@ -264,7 +264,7 @@ def test_line_without_tags_leaves_its_file(loaded, tmp_path, qtbot, user, dialog
 def test_cancel_the_file_dialog(loaded, qtbot, user, dialogs):
     # Not in the docs; synthetic files and text. Cancelling the file dialog
     # opens no window and writes nothing.
-    table, paths = loaded
+    _table, paths = loaded
     user.press(Key.Key_A, Ctrl)
     dialogs.answer('QFileDialog.getOpenFileName', ('', ''))
     user.click_menu('&Text File->Tag')
@@ -277,7 +277,7 @@ def test_cancel_the_file_dialog(loaded, qtbot, user, dialogs):
 def test_pattern_is_remembered(loaded, tmp_path, qtbot, user, dialogs):
     # Not in the docs; synthetic files and text. The window opens on the
     # pattern used the last time OK was clicked.
-    table, paths = loaded
+    _table, paths = loaded
     user.press(Key.Key_A, Ctrl)
     path = text_file(tmp_path, LINES)
     window = open_text_file(user, qtbot, dialogs, path)
@@ -327,7 +327,7 @@ def test_text_file_that_is_not_utf8(user, loaded, qtbot, dialogs, tmp_path):
     # menus.txt: "Asks you to open a Text File". The program's own message
     # for a file it can't load is "The file <b>...</b> couldn't be
     # loaded.<br /> Do you want to choose another?". Synthetic Latin-1 file.
-    table, paths = loaded
+    _table, paths = loaded
     path = tmp_path / 'latin1.txt'
     path.write_bytes(b'Caf\xe9 - Song\n')
     user.press(Key.Key_A, Ctrl)
@@ -356,7 +356,7 @@ COMMANDS = {
 def test_window_is_modal(user, loaded, qtbot, dialogs, tmp_path, command):
     # Not in the docs; synthetic files and text. The window blocks the main
     # window while it's open, so the selection it writes to can't change.
-    table, paths = loaded
+    _table, _paths = loaded
     run, answer = command
     answer(dialogs, text_file(tmp_path, LINES))
     user.press(Key.Key_A, Ctrl)

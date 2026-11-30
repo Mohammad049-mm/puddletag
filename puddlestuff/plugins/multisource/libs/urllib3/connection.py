@@ -11,9 +11,8 @@ import threading
 import typing
 import warnings
 from http.client import HTTPConnection as _HTTPConnection
-from http.client import HTTPException as HTTPException  # noqa: F401
+from http.client import HTTPException as HTTPException
 from http.client import ResponseNotReady
-from socket import timeout as SocketTimeout
 
 if typing.TYPE_CHECKING:
     from .response import HTTPResponse
@@ -244,7 +243,7 @@ class HTTPConnection(_HTTPConnection):
             )
         except socket.gaierror as e:
             raise NameResolutionError(self.host, self, e) from e
-        except SocketTimeout as e:
+        except TimeoutError as e:
             raise ConnectTimeoutError(
                 self,
                 f"Connection to {self.host} timed out. (connect timeout={self.timeout})",
@@ -349,7 +348,7 @@ class HTTPConnection(_HTTPConnection):
             # `_tunnel` copied from 3.12.13 backporting
             # https://github.com/python/cpython/commit/23aef575c7629abcd4aaf028ebd226fb41a4b3c8
             # plus a fix from https://github.com/python/cpython/commit/c00c386faa579ad71196d33408644478488e43ec
-            def _tunnel(self) -> None:  # noqa: F811
+            def _tunnel(self) -> None:
                 if self._contains_disallowed_url_pchar_re.search(self._tunnel_host):  # type: ignore[arg-type]
                     raise ValueError(
                         "Tunnel host can't contain control characters %r"
@@ -1188,7 +1187,7 @@ class DummyConnection:
 
 
 if not ssl:
-    HTTPSConnection = DummyConnection  # type: ignore[misc, assignment] # noqa: F811
+    HTTPSConnection = DummyConnection  # type: ignore[misc, assignment]
 
 
 VerifiedHTTPSConnection = HTTPSConnection

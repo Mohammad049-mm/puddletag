@@ -103,7 +103,7 @@ def test_enter_applies_the_filter(user, loaded, mainwin):
 
 def test_go_button_applies_the_filter(user, loaded, mainwin):
     # filter.txt: "field HAS expr ... Eg. artist HAS Jon".
-    table, paths = loaded
+    table, _paths = loaded
     user.click(filter_box(mainwin).lineEdit())
     type_text(user, 'artist HAS Jon')
     [view] = mainwin.findChildren(FilterView)
@@ -119,7 +119,7 @@ def test_go_button_applies_the_filter(user, loaded, mainwin):
 def test_case_is_ignored(user, loaded, mainwin, expression, expected):
     # filter.txt: "Comparisons ignore case, except GREATER and LESS between
     # texts." and the example "title IS Monster".
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, expression)
     assert shown(table) == expected
 
@@ -127,7 +127,7 @@ def test_case_is_ignored(user, loaded, mainwin, expression, expected):
 def test_a_new_filter_sees_every_file(user, loaded, mainwin):
     # filter.txt: "The filter expression will be evaluated for each file
     # loaded."
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'Maffin')
     assert shown(table) == ['01.mp3', '03.mp3']
     enter_filter(user, mainwin, 'artist HAS Jon')
@@ -137,7 +137,7 @@ def test_a_new_filter_sees_every_file(user, loaded, mainwin):
 def test_clearing_shows_every_file(user, loaded, mainwin):
     # The docs don't speak of an empty filter; every file shows, as with no
     # filter. The order has its own test.
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'Maffin')
     enter_filter(user, mainwin, '')
     assert sorted(shown(table)) == ['01.mp3', '02.mp3', '03.mp3']
@@ -156,7 +156,7 @@ def test_panel_shown_and_hidden(user, loaded, mainwin, qtbot, toggle):
     # filter.txt: "They can be entered into the Filter Panel (Windows->Filter
     # or F3)." CHANGELOG.md, 0.2.5: "A filter like in Mp3tag. F3
     # shows/hides it."
-    table, paths = loaded
+    table, _paths = loaded
     [view] = mainwin.findChildren(FilterView)
     action = user.action('Filter')
     assert view.isVisible() and action.isChecked()
@@ -203,7 +203,7 @@ def test_non_ascii_text(mainwin, loaded_non_ascii, user, expression, expected):
     # field"; "field IS expr: Evaluates to True if field=expr";
     # "Comparisons ignore case"; "string: Evaluates to True if a contains
     # string in any of it's fields."
-    table, paths = loaded_non_ascii
+    table, _paths = loaded_non_ascii
     enter_filter(user, mainwin, expression)
     assert shown(table) == expected
 
@@ -232,7 +232,7 @@ def test_format_reaches_only_shown_files(loaded, mainwin, qtbot, user):
     # menus.txt: "Applies the Format Value function to the selected files
     # using the pattern in the Pattern Combo." Beyond it, the selected
     # files are the ones shown: the hidden file isn't formatted.
-    table, paths = loaded
+    _table, paths = loaded
     enter_filter(user, mainwin, 'Maffin')
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(1, 'title'), Shift)
@@ -274,7 +274,7 @@ def test_filter_stays_while_the_panel_is_hidden(loaded, mainwin, qtbot, user):
     # CHANGELOG.md, 0.2.5: "A filter like in Mp3tag. F3 shows/hides it."
     # Beyond it, hiding the panel doesn't clear the filter: the files stay
     # hidden.
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'Maffin')
     table.setFocus()
     user.press(Key.Key_F3)
@@ -289,7 +289,7 @@ def test_invalid_expression_shows_no_file(loaded, mainwin, user):
     # be shown." Beyond it, an expression that can't be evaluated (a regex
     # missing its ")", synthetic) shows no file, with no message, and the
     # next expression works.
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'title MATCHES "("')
     assert shown(table) == []
 
@@ -302,7 +302,7 @@ def test_nested_comparison_shows_no_file(user, loaded, mainwin):
     # be shown. Otherwise, puddletag will hide it." Beyond it, an
     # expression that can't be evaluated shows no file, and no file shows
     # twice afterwards.
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'Maffin')
     assert shown(table) == ['01.mp3', '03.mp3']
 
@@ -317,7 +317,7 @@ def test_nested_comparison_shows_no_file(user, loaded, mainwin):
 def test_a_failing_filter_keeps_each_file_once(user, loaded, mainwin, qtbot, monkeypatch):
     # The docs are silent: after a filter fails (a puddletag function
     # replaced by one that raises, synthetic), each file shows once.
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'Maffin')
 
     def raising(audio, pattern):
@@ -337,7 +337,7 @@ def test_picking_from_the_list_applies_it(loaded, mainwin, qtbot, user):
     # menus.txt: "Allows you to Filter the main-view using any Filter
     # Expressions". Beyond it, an expression typed before is kept in the
     # box's list, and picking it from there applies it.
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'Maffin')
     enter_filter(user, mainwin, 'artist HAS Jon')
     box = filter_box(mainwin)
@@ -357,7 +357,7 @@ def test_picking_from_the_list_applies_it(loaded, mainwin, qtbot, user):
 def test_clearing_keeps_the_order(mainwin, loaded, user):
     # The docs are silent on the order. The files come back in the File-View's
     # sort order, the one they were loaded in.
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'artist HAS Jon')
     enter_filter(user, mainwin, '')
     assert shown(table) == ['01.mp3', '02.mp3', '03.mp3']
@@ -371,7 +371,7 @@ def test_loaded_files_are_filtered(mainwin, loaded, make_audio, tmp_path, qtbot,
     # filter.txt: "The filter expression will be evaluated for each file
     # loaded. If it evaluates to True for a file, then that file will be
     # shown. Otherwise, puddletag will hide it."
-    table, paths = loaded
+    table, _paths = loaded
     enter_filter(user, mainwin, 'Maffin')
     more = tmp_path / 'more'
     make_audio('04.mp3', more, artist='Bongo Maffin', title='Uhuru')
@@ -462,7 +462,7 @@ def test_refresh_selected_asks_about_hidden_previews(mainwin, loaded, qtbot, use
     # menus.txt, Preview Mode: "If some files have previews that haven't
     # been written, disabling Preview Mode first asks whether to discard
     # them." Refresh Selected asks the same before it discards them.
-    table, paths = loaded
+    table, _paths = loaded
     preview_titles(qtbot, user, table, 1, 1)
     enter_filter(user, mainwin, 'Maffin')
     user.click_cell(user.cell(0, 'title'))
@@ -495,7 +495,7 @@ def test_discarded_hidden_preview_stays_discarded(mainwin, loaded, qtbot, user, 
     # menus.txt, Preview Mode: "If some files have previews that haven't
     # been written, disabling Preview Mode first asks whether to discard
     # them."
-    table, paths = loaded
+    table, _paths = loaded
     preview_titles(qtbot, user, table, 0, 2)
     enter_filter(user, mainwin, 'Maffin')
     table.setFocus()

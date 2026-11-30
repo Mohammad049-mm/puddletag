@@ -5,13 +5,12 @@ from PyQt6.QtCore import QObject
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
-from .. import connect_shortcut, status
-from ... import audioinfo
+from ... import audioinfo, puddletag
 from ...constants import FILESSELECTED
 from ...puddleobjects import progress
-from ... import puddletag
 from ...translations import translate
 from ...util import separator
+from .. import connect_shortcut, status
 
 obj = QObject()
 id3_tag = audioinfo.id3.Tag
@@ -43,7 +42,7 @@ def to_utf8(parent=None):
                     _save(lambda: f.to_encoding(3))
                     f.link(f.filepath)
                 yield None
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = str(QApplication.translate('Defaults',
                                                "An error occurred while converting <b>{}</b>. ({})"
@@ -74,7 +73,7 @@ def update_to_24(parent=None):
                     _save(lambda: f.save(v1=1, v2=4))
                     f.link(f.filepath)
                 yield None
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = str(QApplication.translate('Defaults',
                                                "An error occurred while updating <b>{}</b>. ({})"

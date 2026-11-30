@@ -3,15 +3,30 @@ import re
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QDir, QDirIterator, QItemSelectionModel, QMutex, QSettings, QUrl, Qt, pyqtSignal
+from PyQt6.QtCore import (
+    QDir,
+    QDirIterator,
+    QItemSelectionModel,
+    QMutex,
+    QSettings,
+    Qt,
+    QUrl,
+    pyqtSignal,
+)
 from PyQt6.QtGui import QAction, QDesktopServices, QFileSystemModel
-from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QHeaderView, QMenu, QTreeView, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QHeaderView,
+    QMenu,
+    QTreeView,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..constants import LEFTDOCK, QT_CONFIG
-from ..puddleobjects import (PuddleConfig, PuddleThread,
-                             PuddleHeader, issubfolder)
-from ..puddlesettings import (load_gen_settings,
-                              save_gen_settings)
+from ..puddleobjects import PuddleConfig, PuddleHeader, PuddleThread, issubfolder
+from ..puddlesettings import load_gen_settings, save_gen_settings
 from ..tagmodel import has_previews
 from ..translations import translate
 
@@ -201,7 +216,7 @@ class DirView(QTreeView):
         menu.addAction(open_dir)
 
         menu.exec(event.globalPos())
-        super(DirView, self).contextMenuEvent(event)
+        super().contextMenuEvent(event)
 
     def refreshFolder(self, index):
         """Lists the folder again. Qt has no call that reads a listed folder
@@ -271,7 +286,7 @@ class DirView(QTreeView):
         getindex = model.index
         exists = os.path.exists
 
-        parents = set([os.path.dirname(z[0]) for z in dirs])
+        parents = {os.path.dirname(z[0]) for z in dirs}
 
         def get_str(f):
             return model.filePath(f)
@@ -329,7 +344,7 @@ class DirView(QTreeView):
         if event.buttons() == Qt.MouseButton.RightButton:
             return
         else:
-            super(DirView, self).mousePressEvent(event)
+            super().mousePressEvent(event)
 
     def openExtern(self, index):
         if index.isValid():
@@ -422,10 +437,10 @@ class DirView(QTreeView):
             return
 
         getfilename = self.model().filePath
-        dirs = list(set([getfilename(i) for
-                         i in selected.indexes()]))
-        old = list(set([getfilename(i) for
-                        i in deselected.indexes()]))
+        dirs = list({getfilename(i) for
+                         i in selected.indexes()})
+        old = list({getfilename(i) for
+                        i in deselected.indexes()})
         if self._lastselection:
             if len(old) == self._lastselection:
                 append = False
@@ -467,7 +482,7 @@ class DirViewWidget(QWidget):
     removeFolders = pyqtSignal(list, bool, name='removeFolders')
 
     def __init__(self, parent=None, subfolders=False, status=None):
-        super(DirViewWidget, self).__init__(parent)
+        super().__init__(parent)
         self._status = status
 
         self.dirview = DirView(self, subfolders, status)

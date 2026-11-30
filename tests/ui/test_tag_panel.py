@@ -7,7 +7,13 @@ import os
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QLineEdit, QStyle, QStyleOptionComboBox, QToolButton
+from PyQt6.QtWidgets import (
+    QApplication,
+    QLineEdit,
+    QStyle,
+    QStyleOptionComboBox,
+    QToolButton,
+)
 
 from puddlestuff import audioinfo, constants
 from puddlestuff.mainwin import tagpanel
@@ -83,7 +89,7 @@ def focused_field(panel):
 # field one file lacks differs too.
 
 def test_shown_values(loaded):
-    panel, paths = loaded
+    panel, _paths = loaded
     assert shown(panel) == {'album': '<keep>', 'artist': 'Same', 'comment': '', 'genre': '',
                             'title': '<keep>', 'track': '', 'year': ''}
 
@@ -162,7 +168,7 @@ def test_multiple_values(user, loaded, qtbot):
 def test_genre_list(loaded):
     # "The list of genres as used in the Tag Panel" (preferences.txt): a
     # fresh profile's, ID3's genres, before the selected files' values.
-    panel, paths = loaded
+    panel, _paths = loaded
     assert listed(panel.combos['genre']) == ['<keep>', '<blank>'] + audioinfo.GENRES + ['']
 
 
@@ -181,7 +187,7 @@ MENUS = {'A': '&Actions', 'C': '&Convert', 'G': 'Ta&g Tools', 'T': '&Tools'}
 
 @pytest.mark.parametrize('letter, field', LETTERS.items())
 def test_alt_letter(user, loaded, letter, field):
-    panel, paths = loaded
+    panel, _paths = loaded
     user.click_cell(user.cell(0, 'title'))
     user.press(getattr(Key, 'Key_' + letter), Alt)
     assert focused_field(panel) == field
@@ -196,7 +202,7 @@ def again(letter, field):
 
 @pytest.mark.parametrize('letter, field', [again(*item) for item in LETTERS.items()])
 def test_alt_letter_again(user, loaded, letter, field):
-    panel, paths = loaded
+    panel, _paths = loaded
     key = getattr(Key, 'Key_' + letter)
     user.click_cell(user.cell(0, 'title'))
     user.press(key, Alt)
@@ -212,7 +218,7 @@ def test_alt_letter_again(user, loaded, letter, field):
 def test_tab_through_the_fields(user, loaded):
     # "I usually just switch to the first (Artist) and TAB through
     # everything." (tut3.txt)
-    panel, paths = loaded
+    panel, _paths = loaded
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_A, Alt)
     order = [focused_field(panel)]
@@ -276,7 +282,7 @@ def test_pick_from_the_list(user, loaded, qtbot):
 def test_unchanged_save_writes_nothing(user, loaded, qtbot):
     # The docs don't say; this is what puddletag does: nothing is saved,
     # and there's nothing to undo.
-    panel, paths = loaded
+    _panel, paths = loaded
     for path in paths:
         os.utime(path, (1000000000, 1000000000))
     user.press(Key.Key_S, Ctrl)
@@ -317,7 +323,7 @@ def test_new_genre_joins_the_list(mainwin, user, loaded, qtbot):
 
 def test_nothing_selected(user, loaded):
     # The docs don't say; this is what puddletag does.
-    panel, paths = loaded
+    panel, _paths = loaded
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(0, 'title'), Ctrl)
     assert user.table.selectedRows == []
@@ -502,7 +508,7 @@ def test_settings_buttons_greyed_out_without_rows(mainwin, user):
 
 def test_ok_keeps_the_selected_files_in_the_panel(mainwin, user, loaded):
     # The docs don't say; the panel shows the selected files.
-    panel, paths = loaded
+    panel, _paths = loaded
     before = shown(panel)
     window = user.open_preferences('General')
     user.close_preferences(window)
@@ -512,7 +518,7 @@ def test_ok_keeps_the_selected_files_in_the_panel(mainwin, user, loaded):
 
 def test_ok_with_a_new_layout_shows_the_selected_files(mainwin, user, loaded):
     # The docs don't say; the panel shows the selected files.
-    panel, paths = loaded
+    panel, _paths = loaded
     window, page = settings_page(user)
     click_row(user, page, 0)
     user.click(page_button(page, 'Edit'))
@@ -540,7 +546,7 @@ def test_blank_in_preview_mode_removes_the_field(user, loaded, qtbot):
 def test_keep_in_preview_mode_keeps_each_files_value(user, loaded, qtbot):
     # "<keep>, signifying that upon saving that field will remain unchanged
     # for each file" (tut1.txt)
-    panel, paths = loaded
+    panel, _paths = loaded
     preview(user)
     pick(user, qtbot, panel, 'album', 'A1')
     pick(user, qtbot, panel, 'album', '<keep>')
@@ -562,7 +568,7 @@ def test_keep_typed_before_any_folder_is_loaded(mainwin, user):
 
 def test_preview_mode_toggled_connects_the_fields_once(user, loaded, qtbot):
     # The docs don't say; one pick is one change.
-    panel, paths = loaded
+    panel, _paths = loaded
     seen = []
     panel.onetomanypreview.connect(seen.append)
     for i in range(5):

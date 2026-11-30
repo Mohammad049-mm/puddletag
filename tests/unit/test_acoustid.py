@@ -261,7 +261,7 @@ def test_recording_keeps_its_first_artist(acoust_id):
     # The docs don't say; this is what puddletag does. Synthetic recording.
     artists = [{'id': BEATLES, 'joinphrase': ' feat. ', 'name': 'The Beatles'},
                {'id': 'b', 'name': 'Billy Preston'}]
-    albums, track = acoust_id.parse_recording_data(dict(recording(releases=[]), artists=artists))
+    _albums, track = acoust_id.parse_recording_data(dict(recording(releases=[]), artists=artists))
     assert track['artist'] == 'The Beatles'
     assert track['mbrainz_artist_id'] == BEATLES
 
@@ -459,7 +459,7 @@ def test_no_title_matching_leaves_the_release_alone(source, acoustid_service, ma
     # The docs don't say. Synthetic: a recording the release doesn't hold.
     path = make_audio('a.flac')
     answer(acoustid_service, reply(recording('Not On This Release', 'unknown-recording')))
-    [(album, tracks)] = list(source.search('', tags(path)))
+    [(_album, tracks)] = list(source.search('', tags(path)))
     assert len(tracks) == 18
     assert tracks[16]['title'] == 'Her Majesty'
     assert '#exact' not in tracks[16]
@@ -472,7 +472,7 @@ def test_two_files_of_one_recording_each_get_a_row(source, acoustid_service, mak
     paths = [make_audio('a.flac'), make_audio('b.flac')]
     answer(acoustid_service, reply(recording()))
     files = tags(*paths)
-    [(album, tracks)] = list(source.search('', files))
+    [(_album, tracks)] = list(source.search('', files))
     assert sorted(t['#exact'].filepath for t in exact(tracks)) == sorted(str(p) for p in paths)
     assert len(tracks) == 18
 
@@ -481,7 +481,7 @@ def test_recording_is_found_by_its_id(source, acoustid_service, make_audio):
     # The docs don't say. Synthetic: the recording's title differs from the release's.
     path = make_audio('a.flac')
     answer(acoustid_service, reply(recording('Come Together (Remastered)')))
-    [(album, tracks)] = list(source.search('', tags(path)))
+    [(_album, tracks)] = list(source.search('', tags(path)))
     assert len(tracks) == 17
     assert tracks[0]['title'] == 'Come Together'
     assert '#exact' in tracks[0]
@@ -955,7 +955,7 @@ def test_recording_is_found_by_its_title(source, acoustid_service, make_audio):
     # title is a track's.
     path = make_audio('a.flac')
     answer(acoustid_service, reply(recording('Come Together', 'synthetic-recording-id')))
-    [(album, tracks)] = list(source.search('', tags(path)))
+    [(_album, tracks)] = list(source.search('', tags(path)))
     assert len(tracks) == 17
     assert tracks[0]['title'] == 'Come Together'
     assert '#exact' in tracks[0]
@@ -966,5 +966,5 @@ def test_retrieve_adds_nothing_to_a_search(source, acoustid_service, make_audio)
     # AcoustID's search already gave its tracks.
     path = make_audio('a.flac')
     answer(acoustid_service, reply(recording()))
-    [(album, tracks)] = list(source.search('', tags(path)))
+    [(album, _tracks)] = list(source.search('', tags(path)))
     assert source.retrieve(album) is None

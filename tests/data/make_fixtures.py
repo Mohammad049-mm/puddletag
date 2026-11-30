@@ -26,21 +26,21 @@ SOURCES = [
     ('musopen-canon.mp3', CANON + 'mp3', 'md5', 'dc0da3cf414d8872f77952d6eaf0a41f'),
     ('musopen-canon.ogg', CANON + 'ogg', 'md5', '4b61554772b53d5f170f36865747337c'),
     ('musopen-goldberg-aria.flac',
-     'https://archive.org/download/MusopenCollectionAsFlac/Bach_GoldbergVariations/'
-     'JohannSebastianBach-01-GoldbergVariationsBwv.988-Aria.flac',
+     ('https://archive.org/download/MusopenCollectionAsFlac/Bach_GoldbergVariations/'
+     'JohannSebastianBach-01-GoldbergVariationsBwv.988-Aria.flac'),
      'md5', '853f9f9396946c3842ccbbcecf55a73d'),
     ('marine-band-maple-leaf-rag.ogg',
-     'https://upload.wikimedia.org/wikipedia/commons/3/3a/'
-     '1906_-_Scott_Joplin%27s_Maple_Leaf_Rag_%281899%29_played_by_the_United_States_Marine_Band.ogg',
+     ('https://upload.wikimedia.org/wikipedia/commons/3/3a/'
+     '1906_-_Scott_Joplin%27s_Maple_Leaf_Rag_%281899%29_played_by_the_United_States_Marine_Band.ogg'),
      'sha1', 'b76a36d2811a6aede6b3fe3c58c314ba501c4716'),
     # 'git-blob' is the hash GitHub publishes for a file.
     ('mp3tag/iTunes#Spain.src',
-     'https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
-     '598812c26e88924e8bf3c72fe57d7ddd9b196f76/v0.2/iTunes%23Spain.src',
+     ('https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
+     '598812c26e88924e8bf3c72fe57d7ddd9b196f76/v0.2/iTunes%23Spain.src'),
      'git-blob', '69d56cd7fe2b94d4958bc82ce6ae419fb937acd2'),
     ('mp3tag/LICENSE',
-     'https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
-     '598812c26e88924e8bf3c72fe57d7ddd9b196f76/LICENSE',
+     ('https://raw.githubusercontent.com/jonaaa20/itunes-web-sources/'
+     '598812c26e88924e8bf3c72fe57d7ddd9b196f76/LICENSE'),
      'git-blob', '261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64'),
 ]
 

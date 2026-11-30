@@ -177,7 +177,7 @@ def test_replace_needs_a_selection(loaded, user):
     # tut3.txt: "Having __selected as the field will apply the selected
     # function to the selected cells." The command is enabled by
     # filesselected. Synthetic files.
-    table, paths = loaded
+    table, _paths = loaded
     user.click_cell(user.cell(0, 'title'))
     assert user.action('Replace...').isEnabled()
     user.click_cell(user.cell(0, 'title'), Ctrl)
@@ -240,7 +240,7 @@ def test_window_opens_on_the_selected_text(loaded, qtbot, user):
     # function to the selected cells." Not in the docs: the Replace and With
     # boxes start with the selected cell's text, and neither check box is
     # ticked. Synthetic files.
-    table, paths = loaded
+    _table, paths = loaded
     user.click_cell(user.cell(0, 'title'))
     window, function = open_replace(user, qtbot)
     assert function.controls[0].combo.currentText() == function.controls[1].combo.currentText() == 'Song song 1'

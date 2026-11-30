@@ -1,14 +1,35 @@
 import struct
 
-from mutagen.asf import ASF, ASFBoolAttribute, ASFByteArrayAttribute, ASFUnicodeAttribute
+from mutagen.asf import (
+    ASF,
+    ASFBoolAttribute,
+    ASFByteArrayAttribute,
+    ASFUnicodeAttribute,
+)
 
-from . import tag_versions
-from . import util
-from .util import (usertags, PATH,
-                   FILENAME, isempty, getdeco, setdeco, str_filesize, fn_hash, cover_info,
-                   get_mime, unicode_list, CaselessDict, keys_deco,
-                   del_deco, get_total, set_total, info_to_dict, parse_image, FieldNameError,
-                   LYRICS_PREFIX)
+from . import tag_versions, util
+from .util import (
+    FILENAME,
+    LYRICS_PREFIX,
+    PATH,
+    CaselessDict,
+    FieldNameError,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
+    get_total,
+    getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
+    set_total,
+    setdeco,
+    str_filesize,
+    unicode_list,
+    usertags,
+)
 
 ATTRIBUTES = ('frequency', 'length', 'bitrate', 'accessed', 'size', 'created',
               'modified', 'filetype')
@@ -133,7 +154,7 @@ class Tag(util.MockTag):
         'wwwsource': 'WM/AudioSourceURL',
         'year': 'WM/Year',
     }
-    __translate = dict([(v, k) for k, v in __rtranslate.items()])
+    __translate = {v: k for k, v in __rtranslate.items()}
 
     def __init__(self, filename=None):
         self.__images = []

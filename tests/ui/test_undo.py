@@ -170,7 +170,7 @@ def test_undo(user, loaded, qtbot, undo):
 
 
 def test_edits_undone_in_reverse_order(user, loaded, qtbot):
-    table, paths = loaded
+    _table, paths = loaded
     edit(user, qtbot, 0, 'First', paths[0])
     edit(user, qtbot, 0, 'Second', paths[0])
     edit(user, qtbot, 1, 'Other', paths[1])
@@ -202,7 +202,7 @@ def set_pattern(user, pattern):
 # back.
 
 def test_format_undone_in_one_step(user, loaded, qtbot):
-    table, paths = loaded
+    _table, paths = loaded
     select_all(user, paths)
     set_pattern(user, '%artist% - %title%')
     user.click_toolbar('&Format')
@@ -229,7 +229,7 @@ def test_tag_to_file_undone_in_one_step(user, loaded, qtbot):
 
 def test_action_undone_in_one_step(user, loaded, qtbot):
     # The default action Case Conversion, run from Actions → Actions.
-    table, paths = loaded
+    _table, paths = loaded
     edit_all(user, qtbot, 'lower case', paths)
     user.click_menu('&Actions')
     qtbot.waitUntil(lambda: QApplication.activeModalWidget() is not None)
@@ -262,7 +262,7 @@ def test_open_folder_clears_the_history(user, loaded, qtbot, dialogs):
 
 
 def test_refresh_clears_the_history(user, loaded, qtbot):
-    table, paths = loaded
+    _table, paths = loaded
     edit(user, qtbot, 0, 'New', paths[0])
     user.press(Key.Key_F5)
     qtbot.waitUntil(lambda: not user.action('&Undo').isEnabled())
@@ -375,7 +375,7 @@ def test_yes_to_all_stops_asking(user, loaded, qtbot, dialogs):
     read_only(paths[0], paths[1])
     dialogs.answer('QMessageBox.exec', QMessageBox.StandardButton.YesToAll)
     user.press(Key.Key_Z, Ctrl)
-    [(kind, text)] = asked(dialogs)
+    [(_kind, text)] = asked(dialogs)
     assert str(paths[0]) in text
     assert [in_file(p)['title'] for p in paths] == [['Same'], ['Same'], ['Title 3']]
     assert [titles(table)[str(p)] for p in paths] == [['Same'], ['Same'], ['Title 3']]

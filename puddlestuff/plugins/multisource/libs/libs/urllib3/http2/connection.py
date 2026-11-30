@@ -61,8 +61,8 @@ class _LockedObject(typing.Generic[T]):
     """
 
     __slots__ = (
-        "lock",
         "_obj",
+        "lock",
     )
 
     def __init__(self, obj: T):
@@ -146,12 +146,12 @@ class HTTP2Connection(HTTPSConnection):
         header = header.encode() if isinstance(header, str) else header
         header = header.lower()  # A lot of upstream code uses capitalized headers.
         if not _is_legal_header_name(header):
-            raise ValueError(f"Illegal header name {str(header)}")
+            raise ValueError(f"Illegal header name {header!s}")
 
         for value in values:
             value = value.encode() if isinstance(value, str) else value
             if _is_illegal_header_value(value):
-                raise ValueError(f"Illegal header value {str(value)}")
+                raise ValueError(f"Illegal header value {value!s}")
             self._headers.append((header, value))
 
     def endheaders(self, message_body: typing.Any = None) -> None:  # type: ignore[override]

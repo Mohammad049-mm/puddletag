@@ -24,7 +24,7 @@ try:
 except ImportError:
     app_name = 'puddletag'
 
-from stat import ST_SIZE, ST_MTIME, ST_CTIME, ST_ATIME
+from stat import ST_ATIME, ST_CTIME, ST_MTIME, ST_SIZE
 
 FS_ENC = sys.getfilesystemencoding()
 
@@ -486,7 +486,7 @@ def parse_image(image, keys=None):
     """Get default values for the image if they don't exist."""
     if keys is None:
         keys = [DATA, MIMETYPE, DESCRIPTION, IMAGETYPE]
-    return dict((k, _image_defaults[k](image)) for k in keys)
+    return {k: _image_defaults[k](image) for k in keys}
 
 
 def setdeco(func):
@@ -638,7 +638,7 @@ def tag_to_json(audio, fields=None):
         return
     try:
         if fields:
-            tags = dict((k, audio[k]) for k in fields if k in audio)
+            tags = {k: audio[k] for k in fields if k in audio}
         else:
             fields = []
             tags = audio.tags.copy()
@@ -675,8 +675,8 @@ def to_string(value, errors='strict'):
 
 def usertags(tag):
     """Return dictionary of all editable key, value pairs found in tag."""
-    ret = dict((z, v) for z, v in tag.items() if isinstance(z, str)
-               and not z.startswith('__'))
+    ret = {z: v for z, v in tag.items() if isinstance(z, str)
+               and not z.startswith('__')}
     return ret
 
 
@@ -690,9 +690,7 @@ def unicode_list(value):
     """
     if not value:
         return []
-    if isinstance(value, str):
-        return [str(value)]
-    elif isinstance(value, int):
+    if isinstance(value, str) or isinstance(value, int):
         return [str(value)]
     else:
         return [to_string(v, 'replace') for v in value if v]
@@ -765,7 +763,7 @@ class CaselessDict(dict):
             self[k] = v
 
 
-class MockTag(object):
+class MockTag:
     """Use as base for all tag classes."""
 
     def __init__(self, filename=None):
@@ -873,7 +871,7 @@ class MockTag(object):
 
     def save(self):
         if not path.exists(self.filepath):
-            raise IOError(ENOENT, os.strerror(ENOENT), self.filepath)
+            raise OSError(ENOENT, os.strerror(ENOENT), self.filepath)
 
     def set_attrs(self, attrs, tags=None):
         if tags is None:

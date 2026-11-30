@@ -130,11 +130,11 @@ if sys.platform == "win32":
             test = test.replace(".", r"\.")  # mask dots
             test = test.replace("*", r".*")  # change glob sequence
             test = test.replace("?", r".")  # change glob char
-            if re.match(test, host, re.I):
+            if re.match(test, host, re.IGNORECASE):
                 return True
         return False
 
-    def proxy_bypass(host: str) -> bool:  # noqa
+    def proxy_bypass(host: str) -> bool:
         """Return True, if the host should be bypassed.
 
         Checks proxy settings gathered from the environment, if specified,
@@ -533,8 +533,8 @@ def get_encodings_from_content(content: str) -> list[str]:
         DeprecationWarning,
     )
 
-    charset_re = re.compile(r'<meta.*?charset=["\']*(.+?)["\'>]', flags=re.I)
-    pragma_re = re.compile(r'<meta.*?content=["\']*;?charset=(.+?)["\'>]', flags=re.I)
+    charset_re = re.compile(r'<meta.*?charset=["\']*(.+?)["\'>]', flags=re.IGNORECASE)
+    pragma_re = re.compile(r'<meta.*?content=["\']*;?charset=(.+?)["\'>]', flags=re.IGNORECASE)
     xml_re = re.compile(r'^<\?xml.*?encoding=["\']*(.+?)["\'>]')
 
     return (

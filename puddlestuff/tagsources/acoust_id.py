@@ -6,9 +6,13 @@ from itertools import chain, product, starmap
 import acoustid
 
 from puddlestuff import audioinfo, tagsources
-
 from puddlestuff.constants import SPINBOX, TEXT
-from puddlestuff.tagsources import set_status, write_log, RetrievalError, SubmissionError
+from puddlestuff.tagsources import (
+    RetrievalError,
+    SubmissionError,
+    set_status,
+    write_log,
+)
 from puddlestuff.tagsources.musicbrainz import retrieve_album
 from puddlestuff.translations import translate
 from puddlestuff.util import escape_html, isempty, to_string
@@ -56,7 +60,7 @@ def best_match(albums, tracks):
     ret = []
 
     for key in sorted(hashed, key=lambda i: hashed[i][1], reverse=True):
-        album, count, tracks = hashed[key]
+        album, _count, tracks = hashed[key]
         new_tracks = []
 
         for t in tracks:
@@ -162,7 +166,7 @@ def parse_release_data(rel):
     if 'mediums' in rel:
         info['track'] = str(
             rel['mediums'][0]['tracks'][0].get('position', ""))
-    return dict((k, v) for k, v in info.items() if not isempty(v))
+    return {k: v for k, v in info.items() if not isempty(v)}
 
 
 def parse_lookup_result(data, albums=False, fp=None):
@@ -215,7 +219,7 @@ def parse_recording_data(data, info=None):
     else:
         album_info = []
 
-    track = dict((k, v) for k, v in track.items() if not isempty(v))
+    track = {k: v for k, v in track.items() if not isempty(v)}
 
     if 'artist' in track:
         for album in album_info:
@@ -260,7 +264,7 @@ def retrieve_album_info(album, tracks):
     return info, new_tracks
 
 
-class AcoustID(object):
+class AcoustID:
     name = 'AcoustID'
     group_by = ['album', None]
 

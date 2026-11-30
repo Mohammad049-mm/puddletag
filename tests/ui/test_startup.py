@@ -93,7 +93,7 @@ def test_action_whose_command_is_unknown_does_nothing(unknown_command, mainwin, 
 def test_ascii_filesystem_warns_at_startup(ascii_filesystem, mainwin, dialogs):
     # The docs are silent: when the filesystem's encoding is ASCII, puddletag
     # warns at startup that non-ASCII names can't be handled.
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
 
     assert name == 'QMessageBox.warning'
     assert args[0] is mainwin

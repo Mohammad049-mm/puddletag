@@ -9,8 +9,14 @@ import json
 
 import pytest
 from PyQt6.QtCore import QPoint, Qt
-from PyQt6.QtWidgets import (QApplication, QPushButton, QStyle, QStyleOptionComboBox, QToolBar,
-                             QToolButton)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QPushButton,
+    QStyle,
+    QStyleOptionComboBox,
+    QToolBar,
+    QToolButton,
+)
 
 from puddlestuff import audioinfo, constants
 from puddlestuff.mainwin.patterncombo import PatternCombo
@@ -88,7 +94,7 @@ def test_f8_switches_focus_between_the_combo_and_the_file_view(loaded, user):
     # tut3.txt: "Pressing F8 switches focus between it and the file-view."
     # The docs don't say the text is selected; this is what puddletag does,
     # so that typing replaces the pattern.
-    combo, path = loaded
+    combo, _path = loaded
     user.press(Key.Key_F8)
     assert QApplication.focusWidget() is combo
     assert combo.lineEdit().selectedText() == combo.currentText()
@@ -98,7 +104,7 @@ def test_f8_switches_focus_between_the_combo_and_the_file_view(loaded, user):
 
 def test_f8_after_clicking_into_the_combo(loaded, user):
     # tut3.txt: "Pressing F8 switches focus between it and the file-view."
-    combo, path = loaded
+    combo, _path = loaded
     user.click(combo.lineEdit())
     assert QApplication.focusWidget() is combo
     user.press(Key.Key_F8)
@@ -109,7 +115,7 @@ def test_enter_adds_the_pattern(loaded, user):
     # tut3.txt: "Just press Enter and whatever's currently there will be
     # added to the list." The docs don't say where; this is what puddletag
     # does: at the bottom, and the text stays.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     type_into_combo(user, '%title% - %album%')
     user.press(Key.Key_Return)
@@ -121,7 +127,7 @@ def test_typed_pattern_is_not_added(loaded, user):
     # tut3.txt: "Patterns aren't saved by default. Just press Enter and
     # whatever's currently there will be added to the list." Without Enter
     # nothing is added; the typed pattern is still the one the commands use.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     type_into_combo(user, '%title% - %album%')
     user.press(Key.Key_F8)
@@ -132,7 +138,7 @@ def test_typed_pattern_is_not_added(loaded, user):
 def test_entered_pattern_is_kept_after_a_restart(loaded, user, restart):
     # tut3.txt: "Patterns aren't saved by default. Just press Enter and
     # whatever's currently there will be added to the list."
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     type_into_combo(user, '%title% - %album%')
     user.press(Key.Key_Return)
@@ -147,7 +153,7 @@ def test_typed_pattern_is_lost_after_a_restart(loaded, user, restart):
     # tut3.txt: "Patterns aren't saved by default. Just press Enter and
     # whatever's currently there will be added to the list." #421 asked why
     # typed patterns were gone: this is why.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     type_into_combo(user, '%title% - %album%')
     user.press(Key.Key_F8)
@@ -161,7 +167,7 @@ def test_typed_pattern_is_lost_after_a_restart(loaded, user, restart):
 def test_picked_pattern_is_current_after_a_restart(loaded, user, qtbot, restart):
     # The docs don't say; this is what puddletag does: the pattern picked
     # from the list is the current one again at the next start.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     pick(user, qtbot, combo, '%artist% - %album%')
     assert combo.currentText() == '%artist% - %album%'
@@ -175,7 +181,7 @@ def test_enter_on_a_listed_pattern_adds_nothing(loaded, user):
     # the list isn't added again, its first item becomes current. Delete
     # drops any completion; here there is none, since the typed text is an
     # exact item.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     type_into_combo(user, '%artist% - %title%')
     user.press(Key.Key_Delete)
@@ -187,7 +193,7 @@ def test_enter_on_a_listed_pattern_adds_nothing(loaded, user):
 def test_enter_on_an_empty_combo_adds_nothing(loaded, user):
     # The docs don't say; this is what puddletag does: an empty text isn't
     # added.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     user.press(Key.Key_F8)
     user.press(Key.Key_Backspace)  # F8 selected the whole text
@@ -199,7 +205,7 @@ def test_enter_on_an_empty_combo_adds_nothing(loaded, user):
 def test_typing_completes_to_a_listed_pattern(loaded, user):
     # tut3.txt: "Typing completes to the first saved pattern that starts the
     # same way; press Delete to keep just what you typed."
-    combo, path = loaded
+    combo, _path = loaded
     type_into_combo(user, '%artist% - %album%')
     assert combo.currentText() == '%artist% - %album% - $num(%track%,2) - %title%'
     assert combo.lineEdit().selectedText() == ' - $num(%track%,2) - %title%'
@@ -212,7 +218,7 @@ def test_typing_completes_to_a_listed_pattern(loaded, user):
 def test_fresh_profile_patterns(loaded):
     # The docs don't list the default patterns; this is what puddletag
     # starts with, each pattern once.
-    combo, path = loaded
+    combo, _path = loaded
     assert listed(combo) == ['%artist% - $num(%track%,2) - %title%',
                              '%artist% - %album% - $num(%track%,2) - %title%',
                              '%artist% - %title%', '%artist% - %album%',
@@ -224,7 +230,7 @@ def test_page_lists_the_combo_patterns(loaded, user, qtbot):
     # preferences.txt (Patterns): "Modify the patterns listed in the pattern
     # combo here." (tut3.txt names the Tag Panel page for this: the page is
     # called Patterns.)
-    combo, path = loaded
+    combo, _path = loaded
     dialog = user.open_preferences('Patterns')
     page = dialog.stack.currentWidget()
     assert on_page(page) == listed(combo)
@@ -234,7 +240,7 @@ def test_page_lists_the_combo_patterns(loaded, user, qtbot):
 def test_add_a_pattern(loaded, user, qtbot, dialogs):
     # preferences.txt (Patterns): "Modify the patterns listed in the pattern
     # combo here."
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     dialog = user.open_preferences('Patterns')
     page = dialog.stack.currentWidget()
@@ -248,7 +254,7 @@ def test_add_a_pattern(loaded, user, qtbot, dialogs):
 def test_remove_a_pattern(loaded, user, qtbot):
     # preferences.txt (Patterns): "Modify the patterns listed in the pattern
     # combo here."
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     dialog = user.open_preferences('Patterns')
     page = dialog.stack.currentWidget()
@@ -269,7 +275,7 @@ MOVES = {
 def test_move_a_pattern(loaded, user, qtbot, name):
     # preferences.txt (Patterns): "Modify the patterns listed in the pattern
     # combo here."
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     row, expected = MOVES[name]
     dialog = user.open_preferences('Patterns')
@@ -292,7 +298,7 @@ EDIT = {
 def test_edit_a_pattern(loaded, user, qtbot, dialogs, way):
     # preferences.txt (Patterns): "Modify the patterns listed in the pattern
     # combo here."
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     dialog = user.open_preferences('Patterns')
     page = dialog.stack.currentWidget()
@@ -306,7 +312,7 @@ def test_edit_a_pattern(loaded, user, qtbot, dialogs, way):
 def test_cancel_changes_nothing(loaded, user, qtbot):
     # The docs don't say; this is what puddletag does: Cancel leaves the
     # combo's list as it was.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     dialog = user.open_preferences('Patterns')
     page = dialog.stack.currentWidget()
@@ -320,7 +326,7 @@ def test_cancel_changes_nothing(loaded, user, qtbot):
 def test_sort(loaded, user, qtbot):
     # The docs don't say; this is what puddletag does: the first click on
     # Sort sorts Z to A, the second A to Z.
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     dialog = user.open_preferences('Patterns')
     page = dialog.stack.currentWidget()
@@ -335,7 +341,7 @@ def test_sort(loaded, user, qtbot):
 def test_edited_list_is_kept_after_a_restart(loaded, user, qtbot, dialogs, restart):
     # preferences.txt (Patterns): "Modify the patterns listed in the pattern
     # combo here."
-    combo, path = loaded
+    combo, _path = loaded
     before = listed(combo)
     dialog = user.open_preferences('Patterns')
     page = dialog.stack.currentWidget()
@@ -350,7 +356,7 @@ def test_edited_list_is_kept_after_a_restart(loaded, user, qtbot, dialogs, resta
 def test_preferences_ok_keeps_a_typed_pattern(loaded, user, qtbot):
     # The docs don't say; a pattern being used shouldn't be lost by saving
     # preferences. OK on the General page, Patterns never opened.
-    combo, path = loaded
+    combo, _path = loaded
     type_into_combo(user, '%title% - %album%')
     user.press(Key.Key_F8)
     dialog = user.open_preferences()
@@ -361,7 +367,7 @@ def test_preferences_ok_keeps_a_typed_pattern(loaded, user, qtbot):
 def test_preferences_ok_keeps_a_picked_pattern(loaded, user, qtbot):
     # The docs don't say; a pattern being used shouldn't be lost by saving
     # preferences.
-    combo, path = loaded
+    combo, _path = loaded
     pick(user, qtbot, combo, '%artist% - %album%')
     dialog = user.open_preferences()
     user.close_preferences(dialog, 'OK')
@@ -384,7 +390,7 @@ def test_picked_pattern_feeds_format(user, loaded, qtbot):
 def test_typed_pattern_previews_in_the_status_bar(mainwin, user, loaded, qtbot):
     # The docs don't say; this is what puddletag does: the pointer over
     # Tag->File shows the name the typed pattern would give.
-    combo, path = loaded
+    _combo, path = loaded
     type_into_combo(user, '%title% x')
     user.press(Key.Key_F8)
     action = user.action('&Tag->File')

@@ -1,29 +1,14 @@
 from __future__ import annotations
-from collections import defaultdict
+
 import re
-from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Iterator,
-    Iterable,
-    List,
-    Optional,
-    Sequence,
-    Type,
-    Union,
-)
 import warnings
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from typing import (
+    cast,
+)
 
 from bs4._deprecation import _deprecated
-from bs4.element import (
-    AttributeDict,
-    NavigableString,
-    PageElement,
-    ResultSet,
-    Tag,
-)
 from bs4._typing import (
     _AtMostOneElement,
     _AttributeValue,
@@ -39,9 +24,16 @@ from bs4._typing import (
     _StringMatchFunction,
     _TagMatchFunction,
 )
+from bs4.element import (
+    AttributeDict,
+    NavigableString,
+    PageElement,
+    ResultSet,
+    Tag,
+)
 
 
-class ElementFilter(object):
+class ElementFilter:
     """`ElementFilter` encapsulates the logic necessary to decide:
 
     1. whether a `PageElement` (a `Tag` or a `NavigableString`) matches a
@@ -68,9 +60,9 @@ class ElementFilter(object):
     `ElementFilter.filter()`.
     """
 
-    match_function: Optional[_PageElementMatchFunction]
+    match_function: _PageElementMatchFunction | None
 
-    def __init__(self, match_function: Optional[_PageElementMatchFunction] = None):
+    def __init__(self, match_function: _PageElementMatchFunction | None = None):
         """Pass in a match function to easily customize the behavior of
         `ElementFilter.match` without needing to subclass.
 
@@ -161,7 +153,7 @@ class ElementFilter(object):
         return None
 
     def find_all(
-        self, generator: Iterator[PageElement], limit: Optional[int] = None
+        self, generator: Iterator[PageElement], limit: int | None = None
     ) -> _QueryResults:
         """A lower-level equivalent of :py:meth:`Tag.find_all`.
 
@@ -182,7 +174,7 @@ class ElementFilter(object):
         return ResultSet(self, results)
 
     def allow_tag_creation(
-        self, nsprefix: Optional[str], name: str, attrs: Optional[_RawAttributeValues]
+        self, nsprefix: str | None, name: str, attrs: _RawAttributeValues | None
     ) -> bool:
         """Based on the name and attributes of a tag, see whether this
         `ElementFilter` will allow a `Tag` object to even be created.
@@ -208,26 +200,26 @@ class ElementFilter(object):
         return True
 
 
-class MatchRule(object):
+class MatchRule:
     """Each MatchRule encapsulates the logic behind a single argument
     passed in to one of the Beautiful Soup find* methods.
     """
 
-    string: Optional[str]
-    pattern: Optional[_RegularExpressionProtocol]
-    present: Optional[bool]
-    exclude_everything: Optional[bool]
+    string: str | None
+    pattern: _RegularExpressionProtocol | None
+    present: bool | None
+    exclude_everything: bool | None
     # TODO-TYPING: All MatchRule objects also have an attribute
     # ``function``, but the type of the function depends on the
     # subclass.
 
     def __init__(
         self,
-        string: Optional[Union[str, bytes]] = None,
-        pattern: Optional[_RegularExpressionProtocol] = None,
-        function: Optional[Callable] = None,
-        present: Optional[bool] = None,
-        exclude_everything: Optional[bool] = None
+        string: str | bytes | None = None,
+        pattern: _RegularExpressionProtocol | None = None,
+        function: Callable | None = None,
+        present: bool | None = None,
+        exclude_everything: bool | None = None
     ):
         if isinstance(string, bytes):
             string = string.decode("utf8")
@@ -256,7 +248,7 @@ class MatchRule(object):
                 "At most one of string, pattern, function, present, and exclude_everything must be provided."
             )
 
-    def _base_match(self, string: Optional[str]) -> Optional[bool]:
+    def _base_match(self, string: str | None) -> bool | None:
         """Run the 'cheap' portion of a match, trying to get an answer without
         calling a potentially expensive custom function.
 
@@ -289,7 +281,7 @@ class MatchRule(object):
 
         return None
 
-    def matches_string(self, string: Optional[str]) -> bool:
+    def matches_string(self, string: str | None) -> bool:
         _base_result = self._base_match(string)
         if _base_result is not None:
             # No need to invoke the test function.
@@ -303,7 +295,7 @@ class MatchRule(object):
         cls = type(self).__name__
         return f"<{cls} string={self.string} pattern={self.pattern} function={self.function} present={self.present}>"
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, MatchRule)
             and self.string == other.string
@@ -316,7 +308,7 @@ class MatchRule(object):
 class TagNameMatchRule(MatchRule):
     """A MatchRule implementing the rules for matches against tag name."""
 
-    function: Optional[_TagMatchFunction]
+    function: _TagMatchFunction | None
 
     def matches_tag(self, tag: Tag) -> bool:
         base_value = self._base_match(tag.name)
@@ -334,13 +326,13 @@ class TagNameMatchRule(MatchRule):
 class AttributeValueMatchRule(MatchRule):
     """A MatchRule implementing the rules for matches against attribute value."""
 
-    function: Optional[_NullableStringMatchFunction]
+    function: _NullableStringMatchFunction | None
 
 
 class StringMatchRule(MatchRule):
     """A MatchRule implementing the rules for matches against a NavigableString."""
 
-    function: Optional[_StringMatchFunction]
+    function: _StringMatchFunction | None
 
 
 class SoupStrainer(ElementFilter):
@@ -371,19 +363,19 @@ class SoupStrainer(ElementFilter):
 
     """
 
-    name_rules: List[TagNameMatchRule]
-    attribute_rules: Dict[str, List[AttributeValueMatchRule]]
-    string_rules: List[StringMatchRule]
+    name_rules: list[TagNameMatchRule]
+    attribute_rules: dict[str, list[AttributeValueMatchRule]]
+    string_rules: list[StringMatchRule]
 
     def __init__(
         self,
-        name: Optional[_StrainableElement] = None,
-        attrs: Optional[Dict[str, _StrainableAttribute]] = None,
-        string: Optional[_StrainableString] = None,
+        name: _StrainableElement | None = None,
+        attrs: dict[str, _StrainableAttribute] | None = None,
+        string: _StrainableString | None = None,
         **kwargs: _StrainableAttribute,
     ):
         if string is None and "text" in kwargs:
-            string = cast(Optional[_StrainableString], kwargs.pop("text"))
+            string = cast(_StrainableString | None, kwargs.pop("text"))
             warnings.warn(
                 "As of version 4.11.0, the 'text' argument to the SoupStrainer constructor is deprecated. Use 'string' instead.",
                 DeprecationWarning,
@@ -397,7 +389,7 @@ class SoupStrainer(ElementFilter):
             self.name_rules = [TagNameMatchRule(present=True)]
         else:
             self.name_rules = cast(
-                List[TagNameMatchRule], list(self._make_match_rules(name, TagNameMatchRule))
+                list[TagNameMatchRule], list(self._make_match_rules(name, TagNameMatchRule))
             )
         self.attribute_rules = defaultdict(list)
 
@@ -427,7 +419,7 @@ class SoupStrainer(ElementFilter):
                     )
 
         self.string_rules = cast(
-            List[StringMatchRule], list(self._make_match_rules(string, StringMatchRule))
+            list[StringMatchRule], list(self._make_match_rules(string, StringMatchRule))
         )
 
         #: DEPRECATED 4.13.0: You shouldn't need to check this under
@@ -467,7 +459,7 @@ class SoupStrainer(ElementFilter):
         return False
 
     @property
-    def string(self) -> Optional[_StrainableString]:
+    def string(self) -> _StrainableString | None:
         ":meta private:"
         warnings.warn(
             "Access to deprecated property string. (Look at .string_rules instead) -- Deprecated since version 4.13.0.",
@@ -477,7 +469,7 @@ class SoupStrainer(ElementFilter):
         return self.__string
 
     @property
-    def text(self) -> Optional[_StrainableString]:
+    def text(self) -> _StrainableString | None:
         ":meta private:"
         warnings.warn(
             "Access to deprecated property text. (Look at .string_rules instead) -- Deprecated since version 4.13.0.",
@@ -492,8 +484,8 @@ class SoupStrainer(ElementFilter):
     @classmethod
     def _make_match_rules(
         cls,
-        obj: Optional[Union[_StrainableElement, _StrainableAttribute]],
-        rule_class: Type[MatchRule],
+        obj: _StrainableElement | _StrainableAttribute | None,
+        rule_class: type[MatchRule],
     ) -> Iterator[MatchRule]:
         """Convert a vaguely-specific 'object' into one or more well-defined
         `MatchRule` objects.
@@ -617,16 +609,16 @@ class SoupStrainer(ElementFilter):
 
     def _attribute_match(
         self,
-        attr_value: Optional[_AttributeValue],
+        attr_value: _AttributeValue | None,
         rules: Iterable[AttributeValueMatchRule],
     ) -> bool:
-        attr_values: Sequence[Optional[str]]
+        attr_values: Sequence[str | None]
         if isinstance(attr_value, list):
             attr_values = attr_value
         else:
             attr_values = [cast(str, attr_value)]
 
-        def _match_attribute_value_helper(attr_values: Sequence[Optional[str]]) -> bool:
+        def _match_attribute_value_helper(attr_values: Sequence[str | None]) -> bool:
             for rule in rules:
                 for attr_value in attr_values:
                     if rule.matches_string(attr_value):
@@ -654,7 +646,7 @@ class SoupStrainer(ElementFilter):
         return this_attr_match
 
     def allow_tag_creation(
-        self, nsprefix: Optional[str], name: str, attrs: Optional[_RawAttributeValues]
+        self, nsprefix: str | None, name: str, attrs: _RawAttributeValues | None
     ) -> bool:
         """Based on the name and attributes of a tag, see whether this
         `SoupStrainer` will allow a `Tag` object to even be created.
@@ -750,13 +742,13 @@ class SoupStrainer(ElementFilter):
         return False
 
     @_deprecated("allow_tag_creation", "4.13.0")
-    def search_tag(self, name: str, attrs: Optional[_RawAttributeValues]) -> bool:
+    def search_tag(self, name: str, attrs: _RawAttributeValues | None) -> bool:
         """A less elegant version of `allow_tag_creation`. Deprecated as of 4.13.0"""
         ":meta private:"
         return self.allow_tag_creation(None, name, attrs)
 
     @_deprecated("match", "4.13.0")
-    def search(self, element: PageElement) -> Optional[PageElement]:
+    def search(self, element: PageElement) -> PageElement | None:
         """A less elegant version of match(). Deprecated as of 4.13.0.
 
         :meta private:

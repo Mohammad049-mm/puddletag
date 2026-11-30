@@ -5,7 +5,19 @@ import mutagen
 import mutagen.id3
 import mutagen.mp4
 import pytest
-from mutagen.id3 import CHAP, CTOC, CTOCFlags, Encoding, GEOB, GRP1, MCDI, PRIV, PictureType, SYLT, TIT2
+from mutagen.id3 import (
+    CHAP,
+    CTOC,
+    GEOB,
+    GRP1,
+    MCDI,
+    PRIV,
+    SYLT,
+    TIT2,
+    CTOCFlags,
+    Encoding,
+    PictureType,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.audioinfo.util import to_string
@@ -252,7 +264,7 @@ def test_id3v23_frames_saved_as_id3v23(id3_file):
     # time together as year (TDRC, eg. 2001-12-05 12:30:00), originalyear as
     # originalreleasetime (TDOR), and recordingdates and audiosize not at all".
     path = id3_file
-    frames, tag = save(path, ID3V23_ONLY, v2=3)
+    _frames, tag = save(path, ID3V23_ONLY, v2=3)
     v23 = id3_frames(path, translate=False)
     assert {f: v23[f].text for f in ('TDAT', 'TIME', 'TORY', 'TRDA', 'TSIZ', 'TYER')} == {
         'TDAT': ['0512'], 'TIME': ['1230'], 'TORY': ['1999'], 'TRDA': ['December 5'], 'TSIZ': ['1000'],
@@ -263,7 +275,7 @@ def test_id3v23_frames_saved_as_id3v23(id3_file):
 def test_id3v23_frames_saved_as_id3v24(id3_file):
     # "Saving as ID3v2.4 writes year to TDRC and originalyear to TDOR, and
     # leaves out date, time, recordingdates and audiosize."
-    frames, tag = save(id3_file, ID3V23_ONLY)
+    frames, _tag = save(id3_file, ID3V23_ONLY)
     assert {f: [str(t) for t in frames[f].text] for f in frames} == {'TDRC': ['2001'], 'TDOR': ['1999']}
 
 
@@ -515,7 +527,7 @@ def test_bad_value_keeps_the_frame(make_audio, ext):
     path = make_audio('song.' + ext, title='Song')
     add_frames(path, mutagen.id3.POPM(email='a@b', rating=5, count=2),
                mutagen.id3.RVA2(desc='track', channel=1, gain=-1.0, peak=0.5))
-    frames, tag = save(path, {'popularimeter': ['zzz'], 'rgain:track': ['y']})
+    frames, _tag = save(path, {'popularimeter': ['zzz'], 'rgain:track': ['y']})
     assert [(p.email, p.rating, p.count) for p in frames.getall('POPM')] == [('a@b', 5, 2)]
     assert (frames['RVA2:track'].channel, frames['RVA2:track'].gain) == (1, -1.0)
 
@@ -557,7 +569,7 @@ def test_cover_without_a_mime_type(id3_file):
     # tags.txt, Cover Art: "Cover art can be accessed using the __image
     # field". Synthetic image data: a PNG's signature.
     png = b'\x89PNG\r\n\x1a\n' + b'\0' * 8
-    frames, tag = save(id3_file, {'__image': [{'data': png}]})
+    frames, _tag = save(id3_file, {'__image': [{'data': png}]})
     assert [(a.mime, a.type, a.desc) for a in frames.getall('APIC')] == [
         ('image/png', PictureType.COVER_FRONT, '')]
 
@@ -609,14 +621,14 @@ def test_comments_in_two_languages_are_kept(make_audio, ext):
     path = make_audio('song.' + ext, title='Song')
     add_frames(path, mutagen.id3.COMM(encoding=3, lang='eng', desc='x', text='English'),
                mutagen.id3.COMM(encoding=3, lang='fra', desc='x', text='French'))
-    frames, tag = save(path, {'title': ['After']})
+    frames, _tag = save(path, {'title': ['After']})
     assert sorted((c.lang, c.text) for c in frames.getall('COMM:x')) == [('eng', ['English']), ('fra', ['French'])]
 
 
 def test_replaygain_value_is_a_list(id3_file):
     # A field maps to a list of strings (audioinfo's contract). Synthetic
     # value.
-    frames, tag = save(id3_file, {'rgain:track': ['1:-6.5:0.5']})
+    _frames, tag = save(id3_file, {'rgain:track': ['1:-6.5:0.5']})
     assert isinstance(tag['rgain:track'], list)
 
 

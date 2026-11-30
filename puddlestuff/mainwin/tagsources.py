@@ -4,22 +4,50 @@ import os
 import traceback
 from copy import deepcopy
 
-from PyQt6.QtCore import Qt, pyqtRemoveInputHook, pyqtSignal
-from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QDialog, QGroupBox, QHBoxLayout, \
-    QInputDialog, QLabel, QLineEdit, QPushButton, QSpinBox, QTextEdit, QToolButton, QVBoxLayout, \
-    QWidget
+from PyQt6.QtCore import pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QGroupBox,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .. import audioinfo
-from ..constants import (TEXT, COMBO, SPINBOX,
-                        CHECKBOX, RIGHTDOCK, CONFIGDIR)
+from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
 from ..findfunc import FuncError
 from ..functions import replace_regex
-from ..puddleobjects import (create_buddy, get_icon, winsettings,
-                            ListBox, ListButtons, OKCancel, PuddleConfig, PuddleThread)
-from ..tagsources import (DEFAULT_USERAGENT, tagsources, status_obj, set_useragent,
-                         write_log, RetrievalError, mp3tag, SubmissionError)
-from ..util import (split_by_field, to_string, translate)
-
+from ..puddleobjects import (
+    ListBox,
+    ListButtons,
+    OKCancel,
+    PuddleConfig,
+    PuddleThread,
+    create_buddy,
+    get_icon,
+    winsettings,
+)
+from ..tagsources import (
+    DEFAULT_USERAGENT,
+    RetrievalError,
+    SubmissionError,
+    mp3tag,
+    set_useragent,
+    status_obj,
+    tagsources,
+    write_log,
+)
+from ..util import split_by_field, to_string, translate
 from .releasewidget import ReleaseWidget, default_albumpattern
 
 pyqtRemoveInputHook()
@@ -103,8 +131,8 @@ def strip(audio, field_list, reverse=False, leave_exact=False):
     Any fields starting with '#' will be removed.
     '''
     if not field_list:
-        ret = dict([(key, audio[key]) for key in audio if
-                    not key.startswith('#')])
+        ret = {key: audio[key] for key in audio if
+                    not key.startswith('#')}
         if leave_exact and '#exact' in audio:
             ret['#exact'] = audio['#exact']
         return ret
@@ -115,11 +143,11 @@ def strip(audio, field_list, reverse=False, leave_exact=False):
     else:
         reverse = False
     if reverse:
-        ret = dict([(key, audio[key]) for key in audio if key not in
-                    tags and not key.startswith('#')])
+        ret = {key: audio[key] for key in audio if key not in
+                    tags and not key.startswith('#')}
     else:
-        ret = dict([(key, audio[key]) for key in field_list
-                    if not key.startswith('#') and key in audio])
+        ret = {key: audio[key] for key in field_list
+                    if not key.startswith('#') and key in audio}
 
     if leave_exact and '#exact' in audio:
         ret['#exact'] = audio['#exact']
@@ -300,8 +328,7 @@ class SortOptionEditor(QDialog):
         l = self.listbox.item
         patterns = [str(l(z).text()) for z in range(self.listbox.count())]
         row = self.listbox.currentRow()
-        if row < 0:
-            row = 0
+        row = max(row, 0)
         (text, ok) = QInputDialog().getItem(self, translate("Tag Sources",
                                                             'Add sort option'),
                                             translate("Tag Sources",

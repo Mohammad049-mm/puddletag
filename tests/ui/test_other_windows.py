@@ -8,8 +8,15 @@ import os
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QDockWidget, QPushButton, QStyle,
-                             QStyleOptionButton, QStyleOptionViewItem)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QDockWidget,
+    QPushButton,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import ActionWindow

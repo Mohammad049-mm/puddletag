@@ -1,14 +1,14 @@
 import os
+import pickle
 import traceback
 
 import mutagen
-import pickle
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QFileDialog
 
-from .. import status
 from ... import puddletag
 from ...translations import translate
+from .. import status
 
 last_fn = {'fn': '~'}
 
@@ -20,7 +20,6 @@ def save_tags(files, fn):
             tags.append(mutagen.File(f))
         except:
             traceback.print_exc()
-            pass
     output = open(fn, 'wb')
     pickle.dump(tags, output)
     output.close()

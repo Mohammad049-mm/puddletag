@@ -1,16 +1,49 @@
 import os
 
-from PyQt6.QtCore import QAbstractListModel, QItemSelection, QItemSelectionModel, QModelIndex, Qt, pyqtSignal
+from PyQt6.QtCore import (
+    QAbstractListModel,
+    QItemSelection,
+    QItemSelectionModel,
+    QModelIndex,
+    Qt,
+    pyqtSignal,
+)
 from PyQt6.QtGui import QBrush, QColor, QPalette
-from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QColorDialog, QComboBox, QDialog, QFrame, \
-    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListView, QMessageBox, QPushButton, QRadioButton, \
-    QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QColorDialog,
+    QComboBox,
+    QDialog,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListView,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QStackedWidget,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
-from . import genres, confirmations, audioinfo
+from . import audioinfo, confirmations, genres
 from .constants import TRANSDIR
 from .pluginloader import PluginConfig
-from .puddleobjects import (ListButtons, OKCancel, PuddleConfig, savewinsize, winsettings, get_languages,
-                            create_buddy)
+from .puddleobjects import (
+    ListButtons,
+    OKCancel,
+    PuddleConfig,
+    create_buddy,
+    get_languages,
+    savewinsize,
+    winsettings,
+)
 from .shortcutsettings import ActionEditorDialog
 from .translations import translate
 

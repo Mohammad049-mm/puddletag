@@ -1,6 +1,5 @@
 """Exceptions defined by Beautiful Soup itself."""
 
-from typing import Union
 
 
 class StopParsing(Exception):
@@ -18,11 +17,11 @@ class ParserRejectedMarkup(Exception):
     refuses to parse the given markup.
     """
 
-    def __init__(self, message_or_exception: Union[str, Exception]):
+    def __init__(self, message_or_exception: str | Exception):
         """Explain why the parser rejected the given markup, either
         with a textual explanation or another exception.
         """
         if isinstance(message_or_exception, Exception):
             e = message_or_exception
             message_or_exception = "%s: %s" % (e.__class__.__name__, str(e))
-        super(ParserRejectedMarkup, self).__init__(message_or_exception)
+        super().__init__(message_or_exception)

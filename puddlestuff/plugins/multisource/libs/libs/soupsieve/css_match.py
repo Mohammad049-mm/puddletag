@@ -1,27 +1,24 @@
 """CSS matcher."""
 from __future__ import annotations
+
+import re
 from bisect import bisect_right
+from collections.abc import Callable, Generator, Hashable, Iterable, Iterator, Sequence
 from datetime import datetime
 from math import isfinite
-from collections.abc import Hashable
-from . import bidi
-from . import util
-import re
-from . import css_types as ct
-import bs4
 from typing import (
-    Generator,
-    Iterator,
-    Iterable,
+    TYPE_CHECKING,
     Any,
-    Callable,
-    Sequence,
-    overload,
     Literal,
     NamedTuple,
     cast,
-    TYPE_CHECKING
-)  # noqa: F401, F811
+    overload,
+)
+
+import bs4
+
+from . import bidi, util
+from . import css_types as ct
 
 # Empty tag pattern (whitespace okay)
 RE_NOT_EMPTY = re.compile('[^ \t\r\n\f]')
@@ -108,7 +105,7 @@ DAYS_IN_WEEK = 7
 class NthState:
     """Lazily built positions of the siblings counted by an `nth` selector under one parent."""
 
-    __slots__ = ('pos', 'count', 'positions', 'counts')
+    __slots__ = ('count', 'counts', 'pos', 'positions')
 
     def __init__(
         self,
@@ -293,7 +290,7 @@ class _DocumentNav:
         el: bs4.Tag | None,
         start: int | None = None,
         reverse: bool = False,
-        tags: Literal[True] | Literal[False] = False,
+        tags: Literal[True, False] = False,
         template_contents: bool = False
     ) -> Iterator[bs4.element.PageElement]:
         """Get children."""
@@ -1016,13 +1013,7 @@ class CSSMatch(_DocumentNav):
         default_namespace = self.namespaces.get('')
         tag_ns = '' if tag.prefix is None else self.namespaces.get(tag.prefix)
         # We must match the default namespace if one is not provided
-        if tag.prefix is None and (default_namespace is not None and namespace != default_namespace):
-            match = False
-        # If we specified `|tag`, we must not have a namespace.
-        elif (tag.prefix is not None and tag.prefix == '' and namespace):
-            match = False
-        # Verify prefix matches
-        elif (
+        if tag.prefix is None and (default_namespace is not None and namespace != default_namespace) or (tag.prefix is not None and tag.prefix == '' and namespace) or (
             tag.prefix and
             tag.prefix != '*' and (tag_ns is None or namespace != tag_ns)
         ):
@@ -1501,10 +1492,7 @@ class CSSMatch(_DocumentNav):
         is_empty = True
         child: Any
         for child in self.get_children(el):
-            if self.is_tag(child):
-                is_empty = False
-                break
-            elif self.is_content_string(child) and RE_NOT_EMPTY.search(child):
+            if self.is_tag(child) or self.is_content_string(child) and RE_NOT_EMPTY.search(child):
                 is_empty = False
                 break
         return is_empty
@@ -2396,7 +2384,7 @@ class CSSMatch(_DocumentNav):
                 current = self.get_parent(current)
         return closest
 
-    def filter(self) -> list[bs4.Tag]:  # noqa A001
+    def filter(self) -> list[bs4.Tag]:
         """Filter tag's children."""
 
         return [
@@ -2419,7 +2407,7 @@ class SoupSieve(ct.Immutable):
     custom: dict[str, str]
     flags: int
 
-    __slots__ = ("pattern", "selectors", "namespaces", "custom", "flags", "_hash")
+    __slots__ = ("_hash", "custom", "flags", "namespaces", "pattern", "selectors")
 
     def __init__(
         self,
@@ -2449,7 +2437,7 @@ class SoupSieve(ct.Immutable):
 
         return CSSMatch(self.selectors, tag, self.namespaces, self.flags).closest()
 
-    def filter(self, iterable: Iterable[bs4.Tag]) -> list[bs4.Tag]:  # noqa A001
+    def filter(self, iterable: Iterable[bs4.Tag]) -> list[bs4.Tag]:
         """
         Filter.
 

@@ -12,7 +12,6 @@ import zlib
 from contextlib import contextmanager
 from http.client import HTTPMessage as _HttplibHTTPMessage
 from http.client import HTTPResponse as _HttplibHTTPResponse
-from socket import timeout as SocketTimeout
 
 if typing.TYPE_CHECKING:
     from ._base_connection import BaseHTTPConnection
@@ -217,9 +216,9 @@ if brotli is not None:
         def __init__(self) -> None:
             self._obj = brotli.Decompressor()
             if hasattr(self._obj, "decompress"):
-                setattr(self, "_decompress", self._obj.decompress)
+                self._decompress = self._obj.decompress
             else:
-                setattr(self, "_decompress", self._obj.process)
+                self._decompress = self._obj.process
 
         # Requires Brotli >= 1.2.0 for `output_buffer_limit`.
         def _decompress(self, data: bytes, output_buffer_limit: int = -1) -> bytes:
@@ -402,7 +401,7 @@ class BytesQueueBuffer:
     """
 
     def __init__(self) -> None:
-        self.buffer: typing.Deque[bytes | memoryview[bytes]] = collections.deque()
+        self.buffer: collections.deque[bytes | memoryview[bytes]] = collections.deque()
         self._size: int = 0
 
     def __len__(self) -> int:
@@ -809,7 +808,7 @@ class HTTPResponse(BaseHTTPResponse):
 
     def release_conn(self) -> None:
         if not self._pool or not self._connection:
-            return None
+            return
 
         self._pool._put_conn(self._connection)
         self._connection = None
@@ -928,7 +927,7 @@ class HTTPResponse(BaseHTTPResponse):
             try:
                 yield
 
-            except SocketTimeout as e:
+            except TimeoutError as e:
                 # FIXME: Ideally we'd like to include the url in the ReadTimeoutError but
                 # there is yet no clean way to get at it from this context.
                 raise ReadTimeoutError(self._pool, None, "Read timed out.") from e  # type: ignore[arg-type]
@@ -1363,7 +1362,7 @@ class HTTPResponse(BaseHTTPResponse):
         # First, we'll figure out length of a chunk and then
         # we'll try to read it from socket.
         if self.chunk_left is not None:
-            return None
+            return
         line = self._fp.fp.readline(_MAX_CHUNK_LINE_LENGTH + 1)  # type: ignore[union-attr]
         if len(line) > _MAX_CHUNK_LINE_LENGTH:
             self.close()

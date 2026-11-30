@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from encodings.aliases import aliases
 from re import sub
-from typing import Any, Iterator, List, Tuple
+from typing import Any
 
 from .constant import RE_POSSIBLE_ENCODING_INDICATION, TOO_BIG_SEQUENCE
 from .utils import iana_name, is_multi_byte_encoding, unicode_range
@@ -101,9 +102,7 @@ class CharsetMatch:
     def add_submatch(self, other: CharsetMatch) -> None:
         if not isinstance(other, CharsetMatch) or other == self:
             raise ValueError(
-                "Unable to add instance <{}> as a submatch of a CharsetMatch".format(
-                    other.__class__
-                )
+                f"Unable to add instance <{other.__class__}> as a submatch of a CharsetMatch"
             )
 
         other._string = None  # Unload RAM usage; dirty trick.
@@ -305,9 +304,7 @@ class CharsetMatches:
         """
         if not isinstance(item, CharsetMatch):
             raise ValueError(
-                "Cannot append instance '{}' to CharsetMatches".format(
-                    str(item.__class__)
-                )
+                f"Cannot append instance '{item.__class__!s}' to CharsetMatches"
             )
         # We should disable the submatch factoring when the input file is too heavy (conserve RAM usage)
         if len(item.raw) < TOO_BIG_SEQUENCE:
@@ -334,8 +331,8 @@ class CharsetMatches:
         return self.best()
 
 
-CoherenceMatch = Tuple[str, float]
-CoherenceMatches = List[CoherenceMatch]
+CoherenceMatch = tuple[str, float]
+CoherenceMatches = list[CoherenceMatch]
 
 
 class CliDetectionResult:

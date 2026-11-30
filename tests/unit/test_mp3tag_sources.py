@@ -358,7 +358,7 @@ def test_retrieve_requests_album_url_with_the_result_url_appended(folder, server
     # Mp3tag's reference, [AlbumUrl]: "Result base URL (URL result from first
     # search pass will be appended)". The "&entity=song&limit=200" twice is
     # the script's own: its index parser says it and so does its [AlbumUrl].
-    info, tracks = retrieve_itunes_album(folder, server)
+    info, _tracks = retrieve_itunes_album(folder, server)
 
     assert requested(server)[1:] == [
         ('/lookup', 'country=ES&entity=song&limit=200&id=101&entity=song&limit=200')]
@@ -370,7 +370,7 @@ def test_retrieve_gives_the_album_page_fields(folder, server):
     # explicitness and currenturl are left out (the commands' tests cover
     # them). The year is the script's: it reads releaseDate up to the next
     # key.
-    info, tracks = retrieve_itunes_album(folder, server)
+    info, _tracks = retrieve_itunes_album(folder, server)
 
     assert {'#cover-url': f'{server.url}/cover.jpg', 'album': 'First Light',
             'albumartist': 'Synthétique Band', 'albumsort': 'First Light',
@@ -383,7 +383,7 @@ def test_retrieve_gives_the_album_page_fields(folder, server):
 def test_retrieve_gives_one_entry_per_track(folder, server):
     # Mp3tag's reference: "Mp3tag expects the output buffer to contain the
     # individual values separated and finalized by the pipe character".
-    info, tracks = retrieve_itunes_album(folder, server)
+    _info, tracks = retrieve_itunes_album(folder, server)
 
     assert [(t['title'], t['__length'], t['itunescatalogid']) for t in tracks] == [
         ('Dawn', '200001', '1001'), ('Dusk', '200002', '1002')]
@@ -394,7 +394,7 @@ def test_retrieve_downloads_the_cover(folder, server):
     # default.
     server.add('/cover.jpg', b'synthetic cover', content_type='image/jpeg')
 
-    info, tracks = retrieve_itunes_album(folder, server, covers=True)
+    info, _tracks = retrieve_itunes_album(folder, server, covers=True)
 
     assert info['__image'] == [{'data': b'synthetic cover'}]
     assert requested(server)[-1] == ('/cover.jpg', '')
@@ -703,7 +703,7 @@ def test_cover_that_cannot_be_downloaded_leaves_the_album(folder, server, monkey
     monkeypatch.setattr(mp3tag, 'write_log', lines.append)
     server.add('/cover.jpg', 'Synthetic error page', status=404)
 
-    info, tracks = retrieve_itunes_album(folder, server, covers=True)
+    info, _tracks = retrieve_itunes_album(folder, server, covers=True)
 
     assert info['album'] == 'First Light'
     assert '__image' not in info
@@ -1147,7 +1147,7 @@ def test_several_cover_addresses_give_every_cover(folder, server):
     server.add('/b.jpg', b'cover b', content_type='image/jpeg')
     parser = f'outputto "coverurl"\nsay "{server.url}/a.jpg|{server.url}/b.jpg|"'
 
-    info, tracks = retrieve_page(folder, server, parser)
+    info, _tracks = retrieve_page(folder, server, parser)
 
     assert info['__image'] == [{'data': b'cover a'}, {'data': b'cover b'}]
 
@@ -1160,7 +1160,7 @@ def test_page_naming_its_charset_in_html_is_read_in_it(folder, server, meta):
     # its charset in a meta tag is read in it. Synthetic: a Latin-1 page.
     server.add('/album', f'<html><head>{meta}</head>\nCafé\n'.encode('latin-1'))
 
-    info, tracks = retrieve_page(folder, server, 'outputto "album"\nfindline "Caf"\nsayrest')
+    info, _tracks = retrieve_page(folder, server, 'outputto "album"\nfindline "Caf"\nsayrest')
 
     assert info['album'] == 'Café'
 
@@ -1177,8 +1177,8 @@ def test_script_with_a_command_puddletag_lacks_says_which(folder, caplog, comman
     # puddletag's log". The command names are Mp3tag's reference's.
     path = write(folder, script(album=f'outputto "album"\n{command} "x"\nsayrest\n'))
     assert loaded(folder) == []
-    assert errors(caplog) == [f"Couldn't load Mp3tag Tag Source {path}: "
-                              f"line 6 uses a command puddletag doesn't have: {command}"]
+    assert errors(caplog) == [(f"Couldn't load Mp3tag Tag Source {path}: "
+                              f"line 6 uses a command puddletag doesn't have: {command}")]
 
 
 def test_commands_are_read_in_any_case(folder):
@@ -1347,7 +1347,7 @@ def test_sayoutput_says_another_field(folder):
 def test_sayoutput_currenturl_says_the_page_address(folder, server):
     # Mp3tag's reference, SayOutput: "The output CurrentUrl is always
     # generated at runtime."
-    info, tracks = retrieve(folder, server, 'outputto "album"\nsayoutput "CurrentUrl"')
+    info, _tracks = retrieve(folder, server, 'outputto "album"\nsayoutput "CurrentUrl"')
 
     assert info['album'] == f'{server.url}/album?id=u1'
 
@@ -1405,7 +1405,7 @@ def test_itunes_tracks_read_the_scripts_replacements(folder, server):
     source.applyPrefs([False])
     [(result, _)] = source.keyword_search('First Light')
 
-    info, tracks = source.retrieve(result)
+    _info, tracks = source.retrieve(result)
 
     assert [(t['title'], t['itunesadvisory'], t['itunesmediatype']) for t in tracks] == [
         ('Say "Hi"', '0', 'Normal'), ('Dusk', '0', 'Normal')]
@@ -1509,7 +1509,7 @@ def test_page_naming_an_unknown_charset_is_read_as_utf8(folder, server):
     # Docs-silent: the maintainer's choice (not a quote): a page naming a
     # charset Python doesn't know is read as UTF-8. The charset is
     # synthetic.
-    server.add('/album', '<html><head><meta charset="x-synthetic"></head>\nCafé\n'.encode('utf-8'))
+    server.add('/album', '<html><head><meta charset="x-synthetic"></head>\nCafé\n'.encode())
 
     fields = retrieve_page(folder, server, 'outputto "album"\nfindline "Caf"\nsayrest')[0]
 

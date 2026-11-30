@@ -101,7 +101,7 @@ ENABLE = {
 
 @pytest.mark.parametrize('enable', ENABLE.values(), ids=ENABLE.keys())
 def test_edit_is_shown_not_written(mainwin, user, loaded, qtbot, enable):
-    table, paths = loaded
+    _table, paths = loaded
     assert not preview_mode(mainwin)
     enable(user, mainwin)
     assert preview_mode(mainwin)
@@ -122,7 +122,7 @@ DISABLE = {
 
 @pytest.mark.parametrize('disable', DISABLE.values(), ids=DISABLE.keys())
 def test_disable(mainwin, user, loaded, qtbot, disable):
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     assert preview_mode(mainwin)
     disable(user, mainwin)
@@ -135,7 +135,7 @@ def test_disable(mainwin, user, loaded, qtbot, disable):
 def test_value_set_back_in_italics(mainwin, user, loaded, qtbot):
     # "Values that you've changed, but are the same as the underlying value
     # will be shown in italics."
-    table, paths = loaded
+    _table, _paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New')
     edit(user, qtbot, 0, 'title', 'Title 1')
@@ -153,7 +153,7 @@ WRITE = {
 
 @pytest.mark.parametrize('write', WRITE.values(), ids=WRITE.keys())
 def test_write_previews(mainwin, user, loaded, qtbot, write):
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New 1')
     edit(user, qtbot, 1, 'title', 'New 2')
@@ -174,7 +174,7 @@ CLEAR_FILES = {
 
 @pytest.mark.parametrize('clear', CLEAR_FILES.values(), ids=CLEAR_FILES.keys())
 def test_clear_selected_files(mainwin, user, loaded, qtbot, clear):
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New 1')
     edit(user, qtbot, 1, 'title', 'New 2')
@@ -186,7 +186,7 @@ def test_clear_selected_files(mainwin, user, loaded, qtbot, clear):
 
 def test_clear_selected_cells(mainwin, user, loaded, qtbot):
     # "Clears the selected cells' previews."
-    table, paths = loaded
+    _table, _paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New title')
     edit(user, qtbot, 0, 'artist', 'New artist')
@@ -207,7 +207,7 @@ UNDO_CLEAR = {
 
 @pytest.mark.parametrize('undo_clear', UNDO_CLEAR.values(), ids=UNDO_CLEAR.keys())
 def test_undo_last_clear(mainwin, user, loaded, qtbot, undo_clear):
-    table, paths = loaded
+    _table, _paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New 1')
     edit(user, qtbot, 1, 'title', 'New 2')
@@ -237,7 +237,7 @@ def test_tag_panel_save_updates_the_preview(mainwin, user, loaded, qtbot, key, m
     # menus.txt, Save: "if previews have been enabled ... nothing will get
     # written. Only the preview will get updated." Enter in the field saves
     # too.
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     save_in_tag_panel(user, mainwin, 0, 'title', 'Panel', key, modifier)
     assert shown(user, 0, 'title') == ('Panel', 'bold')
@@ -248,7 +248,7 @@ def test_tag_panel_save_updates_the_preview(mainwin, user, loaded, qtbot, key, m
 def test_tag_panel_after_preferences(mainwin, user, loaded, qtbot, key, modifier):
     # #378: in Preview Mode, after Preferences' OK, "In the Tag Panel, try
     # to change any tag: the tag will revert back to the previous value".
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     window = user.open_preferences()
     user.close_preferences(window)
@@ -267,12 +267,12 @@ DELETE_TAGS = {
 
 @pytest.mark.parametrize('delete', DELETE_TAGS.values(), ids=DELETE_TAGS.keys())
 def test_deleting_tags_refused(mainwin, user, loaded, qtbot, dialogs, delete):
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     user.click_cell(user.cell(0, 'title'))
     dialogs.answer('QMessageBox.information', QMessageBox.StandardButton.Ok)
     delete(user)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert message == 'Disable Preview Mode first to enable tag deletion.'
     assert (in_file(paths[0])['artist'], in_file(paths[0])['title']) == (['Artist 1'], ['Title 1'])
     assert shown(user, 0, 'title') == ('Title 1', 'plain')
@@ -281,7 +281,7 @@ def test_deleting_tags_refused(mainwin, user, loaded, qtbot, dialogs, delete):
 def test_tooltip_shows_both_values(mainwin, user, loaded, qtbot):
     # preferences.txt: "When in Preview Mode the tooltip will show both the
     # Preview and value as stored in the file, when they differ."
-    table, paths = loaded
+    table, _paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New')
     edit(user, qtbot, 1, 'title', 'Title 2')
@@ -293,7 +293,7 @@ def test_tooltip_shows_both_values(mainwin, user, loaded, qtbot):
 def test_stored_tags_show_the_file(mainwin, user, loaded, qtbot):
     # menus.txt: "The Stored Tags dialog displays the Tags of the currently
     # selected files as stored on disk. Useful for when you have previews".
-    table, paths = loaded
+    _table, _paths = loaded
     user.click_menu('Stored Tags')
     [stored] = mainwin.findChildren(StoredTags)
     qtbot.waitUntil(stored.isVisible)
@@ -311,7 +311,7 @@ def test_stored_tags_ignore_a_slower_earlier_file(mainwin, user, loaded, qtbot, 
     # menus.txt: "The Stored Tags dialog displays the Tags of the currently
     # selected files as stored on disk". Synthetic: the first file's read is
     # held back so it finishes last, as it can on a busy machine.
-    table, paths = loaded
+    _table, paths = loaded
     user.click_menu('Stored Tags')
     [stored] = mainwin.findChildren(StoredTags)
     qtbot.waitUntil(stored.isVisible)
@@ -342,12 +342,12 @@ def test_stored_tags_ignore_a_slower_earlier_file(mainwin, user, loaded, qtbot, 
 def test_disabling_with_previews_asks(mainwin, user, loaded, qtbot, dialogs, answer, still_on, title):
     # menus.txt: "If some files have previews that haven't been written,
     # disabling Preview Mode first asks whether to discard them."
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New')
     dialogs.answer('QMessageBox.question', answer)
     toggle(user)
-    [(name, (parent, caption, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _caption, message), _kwargs)] = dialogs.calls
     assert message == 'Do you want to exit Preview Mode? Unsaved changes will be discarded'
     assert preview_mode(mainwin) == still_on
     assert shown(user, 0, 'title') == title
@@ -361,7 +361,7 @@ def test_disabling_with_previews_asks(mainwin, user, loaded, qtbot, dialogs, ans
 
 def test_undo_steps_back_the_previews(mainwin, user, loaded, qtbot):
     # Back to the file's value, which then shows in italics.
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'First')
     edit(user, qtbot, 0, 'title', 'Second')
@@ -375,7 +375,7 @@ def test_undo_steps_back_the_previews(mainwin, user, loaded, qtbot):
 
 
 def test_file_edits_wait_until_preview_mode_is_off(mainwin, user, loaded, qtbot):
-    table, paths = loaded
+    _table, paths = loaded
     edit(user, qtbot, 0, 'title', 'New')
     qtbot.waitUntil(lambda: in_file(paths[0])['title'] == ['New'])
     toggle(user)
@@ -387,7 +387,7 @@ def test_file_edits_wait_until_preview_mode_is_off(mainwin, user, loaded, qtbot)
 
 
 def test_disabling_forgets_the_preview_history(mainwin, user, loaded, qtbot, dialogs):
-    table, paths = loaded
+    _table, _paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New')
     assert undo_enabled(user)
@@ -398,7 +398,7 @@ def test_disabling_forgets_the_preview_history(mainwin, user, loaded, qtbot, dia
 
 def test_one_undo_takes_back_write_previews(mainwin, user, loaded, qtbot):
     # Write Previews: "A single Undo then undoes the whole write."
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     edit(user, qtbot, 0, 'title', 'New 1')
     edit(user, qtbot, 1, 'title', 'New 2')
@@ -422,7 +422,7 @@ def test_filename_edit_is_shown_not_written(mainwin, user, loaded, qtbot, tmp_pa
     # values you change that differ from the original will be shown as
     # emboldened text in the File-View" (menus.txt), also for the Filename
     # cell, which renames the file when Preview Mode is off.
-    table, paths = loaded
+    _table, _paths = loaded
     toggle(user)
     edit(user, qtbot, 0, '__filename', 'new.mp3')
     assert shown(user, 0, '__filename') == ('new.mp3', 'bold')
@@ -494,7 +494,7 @@ def test_tag_to_file_in_preview_mode(mainwin, user, loaded, qtbot, tmp_path):
     # values you change that differ from the original will be shown as
     # emboldened text in the File-View" (menus.txt): the new file name is
     # one of those changes.
-    table, paths = loaded
+    _table, _paths = loaded
     toggle(user)
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_F8)
@@ -525,7 +525,7 @@ def test_undo_of_a_field_the_file_lacks(mainwin, user, loaded, qtbot):
 def test_filename_set_back(mainwin, user, loaded, qtbot):
     # "Values that you've changed, but are the same as the underlying value
     # will be shown in italics." (menus.txt)
-    table, paths = loaded
+    table, _paths = loaded
     toggle(user)
     edit(user, qtbot, 0, '__filename', 'new.mp3')
     user.activate()
@@ -600,7 +600,7 @@ def test_write_previews_with_nothing_staged(mainwin, user, loaded, qtbot):
     # changes were made, they'll get written to the files, and Preview Mode
     # is disabled." It says nothing for no changes: nothing is written and
     # Preview Mode stays on (the maintainer's decision).
-    table, paths = loaded
+    _table, paths = loaded
     toggle(user)
     user.press(Key.Key_W, Ctrl)
     assert preview_mode(mainwin)

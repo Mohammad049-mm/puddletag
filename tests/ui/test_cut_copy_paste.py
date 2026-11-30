@@ -138,7 +138,7 @@ def test_cut(user, loaded, qtbot, cut):
 
 @pytest.mark.parametrize('paste', PASTE.values(), ids=PASTE.keys())
 def test_paste(user, loaded, qtbot, paste):
-    table, paths = loaded
+    _table, paths = loaded
     select(user, (0, 'artist'), (1, 'title'))
     user.press(Key.Key_C, Ctrl)
     select(user, (2, 'artist'), (3, 'artist'))
@@ -223,7 +223,7 @@ def test_paste_onto_selection_is_not_restarted(user, loaded, qtbot):
     # "the pasting isn't restarted for individual files. ie. If you've
     # copied two fields before, but have four cells selected. The values
     # will only get written to the first two selected cells."
-    table, paths = loaded
+    _table, paths = loaded
     user.click_cell(user.cell(0, 'artist'))
     user.click_cell(user.cell(0, 'album'), Ctrl)
     user.press(Key.Key_C, Ctrl)
@@ -294,7 +294,7 @@ def answer_large_copy(monkeypatch, qtbot, button):
 def test_paste_with_nothing_copied_writes_nothing(user, loaded, qtbot, dialogs, clipboard):
     # "Pastes the copied/cut fields onto the selected files": with nothing
     # copied by puddletag there is nothing to paste.
-    table, paths = loaded
+    _table, paths = loaded
     if clipboard != 'empty':
         QApplication.clipboard().setText('Synthetic text')
     user.click_cell(user.cell(3, 'title'))
@@ -352,7 +352,7 @@ def test_copy_all_fields_over_5_mib_with_no_button_clicked(user, loaded, qtbot, 
 def test_paste_runs_no_code_from_the_clipboard(user, loaded, qtbot, tmp_path):
     # Synthetic payload. Data on the clipboard is read, not run: any
     # program can put data under puddletag's type.
-    table, paths = loaded
+    _table, paths = loaded
     marker = tmp_path / 'ran'
 
     class Payload:
@@ -374,7 +374,7 @@ def test_paste_between_two_puddletags(user, loaded, qtbot):
     # "Pastes the copied/cut fields onto the selected files": what another
     # puddletag put on the clipboard is whatever formats it set, so they are
     # carried over as they are.
-    table, paths = loaded
+    _table, paths = loaded
     select(user, (0, 'artist'), (0, 'title'))
     user.press(Key.Key_C, Ctrl)
     mime = QApplication.clipboard().mimeData()

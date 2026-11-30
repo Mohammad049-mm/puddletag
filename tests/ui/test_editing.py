@@ -9,7 +9,7 @@ import os
 
 import mutagen.id3
 import pytest
-from mutagen.id3 import CHAP, CTOC, CTOCFlags, PRIV, TIT2
+from mutagen.id3 import CHAP, CTOC, PRIV, TIT2, CTOCFlags
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QAbstractItemView, QApplication, QMessageBox
 
@@ -243,7 +243,7 @@ def test_no_cell_past_the_end(user, loaded, qtbot, key, modifier, row):
 
 
 def test_tab_on_the_last_column(user, loaded, qtbot):
-    table, paths = loaded
+    table, _paths = loaded
     model = table.model()
     user.double_click_cell(model.index(0, model.columnCount() - 1))
     user.press(Key.Key_Tab)
@@ -367,7 +367,7 @@ def test_enter_opens_the_next_filename_with_its_name_selected(user, loaded, qtbo
     ((0, 'artist'), Key.Key_Backtab),
 ], ids=['Shift+Enter', 'Shift+Tab'])
 def test_moving_back_into_a_filename_selects_its_name(user, loaded, qtbot, start, key):
-    table, paths = loaded
+    table, _paths = loaded
     user.click_cell(user.cell(*start))
     user.press(Key.Key_F2)
     user.press(key, Shift)
@@ -388,7 +388,7 @@ def test_filename_editor_selects_a_name_without_extension_whole(user, loaded, qt
 
 
 def test_filename_edit_started_by_typing_replaces_the_whole_name(user, loaded, qtbot):
-    table, paths = loaded
+    _table, paths = loaded
     user.click_cell(user.cell(0, '__filename'))
     user.type('Typed')
     user.press(Key.Key_Return)
@@ -435,7 +435,7 @@ def test_several_files_one_name(user, loaded, qtbot, dialogs):
     user.type('Same')  # F2 selects the name up to .mp3 (#293)
     user.press(Key.Key_Return)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.warning'
     assert 'File exists' in message and '02.mp3' in message
     assert sorted(os.listdir(paths[0].parent)) == ['02.mp3', '03.mp3', 'Same.mp3']
@@ -447,12 +447,12 @@ def test_several_files_one_name(user, loaded, qtbot, dialogs):
 def test_rename_error_restores_the_cursor(user, loaded, qtbot, dialogs):
     # A name another file has shows "File exists", and the cursor is back
     # to normal after it. Before, the wait cursor stayed for good (#1074).
-    table, paths = loaded
+    _table, paths = loaded
     dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     edit(user, user.cell(0, '__filename'), '02.mp3')
     user.press(Key.Key_Return)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert 'File exists' in message
     assert QApplication.overrideCursor() is None
     assert sorted(os.listdir(paths[0].parent)) == ['01.mp3', '02.mp3', '03.mp3']
@@ -487,7 +487,7 @@ def test_rename_onto_another_name_of_the_same_file(user, loaded, qtbot, dialogs)
     edit(user, user.cell(0, '__filename'), 'linked.mp3')
     user.press(Key.Key_Return)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert 'File exists' in message
     assert sorted(os.listdir(paths[0].parent)) == ['01.mp3', '02.mp3', '03.mp3', 'linked.mp3']
     assert table.model().taginfo[0].filepath == str(paths[0])
@@ -539,7 +539,7 @@ def test_edit_keeps_frames_puddletag_does_not_list(mainwin, make_audio, tmp_path
 def test_rename_error_is_logged(user, loaded, qtbot, dialogs, caplog, capfd):
     # A rename that fails is written to puddletag's log with its traceback,
     # as a failed write is (the maintainer's decision; the docs are silent).
-    table, paths = loaded
+    _table, _paths = loaded
     dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     edit(user, user.cell(0, '__filename'), '02.mp3')
     user.press(Key.Key_Return)
@@ -553,13 +553,13 @@ def test_rename_error_is_logged(user, loaded, qtbot, dialogs, caplog, capfd):
 def test_write_error_is_logged_once(user, loaded, qtbot, dialogs, caplog, capfd):
     # The message for a file that can't be written says "See ... for debug
     # info": the log holds that error once, with nothing empty on stderr.
-    table, paths = loaded
+    _table, paths = loaded
     os.chmod(paths[2], 0o444)  # blocks writes for the CI user, not for root
     dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     edit(user, user.cell(2, 'title'), 'New')
     user.press(Key.Key_Return)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert 'puddletag.log for debug info' in message
     [record] = [r for r in caplog.records if r.levelno >= logging.ERROR]
     assert 'Permission denied' in record.getMessage()
@@ -569,7 +569,7 @@ def test_write_error_is_logged_once(user, loaded, qtbot, dialogs, caplog, capfd)
 def test_os_error_on_write_is_logged(user, loaded, qtbot, dialogs, caplog, monkeypatch):
     # The message for a file that can't be written says "See ... for debug
     # info", so the log holds that error. Synthetic: a disk that is full.
-    table, paths = loaded
+    _table, _paths = loaded
     full = OSError(errno.ENOSPC, 'No space left on device')
 
     def save(self, *args, **kwargs):
@@ -580,7 +580,7 @@ def test_os_error_on_write_is_logged(user, loaded, qtbot, dialogs, caplog, monke
     edit(user, user.cell(2, 'title'), 'New')
     user.press(Key.Key_Return)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert 'puddletag.log for debug info' in message
     assert 'No space left on device' in message
     [record] = [r for r in caplog.records if r.levelno >= logging.ERROR]

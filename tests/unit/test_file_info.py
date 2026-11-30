@@ -69,7 +69,7 @@ def test_sizes(song):
     size = os.path.getsize(song['__path'])
     assert song['__size'] == song['__file_size_bytes'] == str(size)
     assert re.fullmatch(r'\d+ KB', song['__file_size_kb'])
-    assert song['__file_size_mb'] == '{:.2f} MB'.format(size / 1024 ** 2)  # "to two decimal places"
+    assert song['__file_size_mb'] == f'{size / 1024 ** 2:.2f} MB'  # "to two decimal places"
     assert re.fullmatch(r'\d+(\.\d+)? (B|KB|MB|GB)', song['__file_size'])  # "human-readable"
 
 

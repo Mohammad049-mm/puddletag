@@ -1,13 +1,10 @@
-# -*- coding: utf-8 -*-
 import glob
 import os
+import subprocess
 import sys
 import tempfile
-import subprocess
 
-import puddlestuff.resource
-import puddlestuff.findfunc as findfunc
-import puddlestuff.loadshortcuts as loadshortcuts
+from puddlestuff import findfunc, loadshortcuts
 from puddlestuff.puddleobjects import PuddleConfig
 
 usage = '''Usage: python update_translation.py [-h] [-q] language
@@ -19,11 +16,17 @@ Options:
 
 
 def parse_dialogs():
-    from puddlestuff.mainwin import (tagpanel, artwork, dirview,
-                                     filterwin, storedtags, logdialog)
     import puddlestuff.masstag.dialogs as masstag
-    import puddlestuff.mainwin.tagsources as tagsources
-    import puddlestuff.mainwin.action_dialogs as action_dialogs
+    from puddlestuff.mainwin import (
+        action_dialogs,
+        artwork,
+        dirview,
+        filterwin,
+        logdialog,
+        storedtags,
+        tagpanel,
+        tagsources,
+    )
 
     def tr(s):
         s = s.replace('"', r'\"')
@@ -74,7 +77,7 @@ def parse_shortcuts():
     setting = cparser.data
     for section in cparser.sections():
         if section.startswith('shortcut'):
-            values = dict([(str(k), v) for k, v in setting[section].items()])
+            values = {str(k): v for k, v in setting[section].items()}
             action_strings.append(tr(values['name']))
             if 'tooltip' in values:
                 action_strings.append(tr(values['tooltip']))

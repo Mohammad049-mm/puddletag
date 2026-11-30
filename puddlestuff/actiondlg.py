@@ -1,24 +1,50 @@
-# -*- coding: utf-8 -*-
 import os
 from copy import copy, deepcopy
 from functools import partial
 
+from pyparsing import Combine, DelimitedList, QuotedString, Word, alphanums
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QComboBox, QCompleter, \
-    QDialog, QFrame, QGridLayout, QInputDialog, QLabel, QLineEdit, QListWidgetItem, QMenu, QMessageBox, \
-    QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget
-from pyparsing import DelimitedList, alphanums, Combine, Word, QuotedString
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QComboBox,
+    QCompleter,
+    QDialog,
+    QFrame,
+    QGridLayout,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidgetItem,
+    QMenu,
+    QMessageBox,
+    QScrollArea,
+    QSizePolicy,
+    QStackedWidget,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-from . import findfunc, functions
-from . import functions_dialogs
+from . import findfunc, functions, functions_dialogs
 from .audioinfo import INFOTAGS, READONLY
 from .constants import ACTIONDIR, CHECKBOX, COMBO, CONFIGDIR, TEXT
-from .findfunc import Function, apply_macros, apply_actions, Macro
-from .puddleobjects import (ListBox, OKCancel, ListButtons, winsettings, gettaglist, settaglist, safe_name, action_files)
-from .puddleobjects import PuddleConfig, PuddleCombo
-from .puddleobjects import ShortcutEditor
-from .util import (PluginFunction, translate, pprint_tag)
+from .findfunc import Function, Macro, apply_actions, apply_macros
+from .puddleobjects import (
+    ListBox,
+    ListButtons,
+    OKCancel,
+    PuddleCombo,
+    PuddleConfig,
+    ShortcutEditor,
+    action_files,
+    gettaglist,
+    safe_name,
+    settaglist,
+    winsettings,
+)
+from .util import PluginFunction, pprint_tag, translate
 
 READONLY = list(READONLY)
 FUNC_SETTINGS = os.path.join(CONFIGDIR, 'function_settings')
@@ -46,8 +72,7 @@ def displaytags(tags):
     if not text:
         return translate('Functions Dialog', '<b>No change.</b>')
 
-    if text.endswith('<br />'):
-        text = text[:-len('<br />')]
+    text = text.removesuffix('<br />')
     return text
 
 
@@ -55,7 +80,7 @@ class ShortcutDialog(QDialog):
     shortcutChanged = pyqtSignal(str, name='shortcutChanged')
 
     def __init__(self, shortcuts=None, parent=None):
-        super(ShortcutDialog, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle('puddletag')
         self.ok = False
         label = QLabel(translate('Shortcut Editor', 'Enter a key sequence for the shortcut.'))
@@ -94,7 +119,7 @@ class ShortcutDialog(QDialog):
 
 class ShortcutName(QDialog):
     def __init__(self, texts, default='', parent=None):
-        super(ShortcutName, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle('puddletag')
         self.ok = False
         self._texts = texts
@@ -802,8 +827,7 @@ class ActionWindow(QDialog):
             (shortcut, ok) = ShortcutDialog(shortcuts).getShortcut()
             name = str(name)
 
-            from .action_shortcuts import (
-                create_action_shortcut, save_shortcut)
+            from .action_shortcuts import create_action_shortcut, save_shortcut
 
             filenames = [m.filename for m in macros]
 

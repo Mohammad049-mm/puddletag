@@ -13,9 +13,9 @@ import copy
 import mutagen.apev2
 import mutagen.id3
 import pytest
+from test_covers import FRONT, write
 
 from puddlestuff import audioinfo
-from test_covers import FRONT, write
 
 APE_FORMATS = ['ape', 'mpc', 'wv']
 
@@ -210,7 +210,7 @@ def test_tta_file_info(make_audio):
     # menus.txt: Properties "Shows the first selected file's format
     # information". A TrueAudio file is the generic APEv2 class. Synthetic.
     tag = audioinfo.Tag(str(make_audio('song.tta', title='Song')))
-    [(file_title, rows), (title, info)] = tag.info
+    [(_file_title, _rows), (title, info)] = tag.info
     assert title == 'APEv2 Info'
     assert dict(info)['Length'] == tag['__length']
 

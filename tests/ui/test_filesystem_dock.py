@@ -7,8 +7,16 @@ import threading
 import pytest
 from PyQt6.QtCore import QPoint, QRect, Qt, QTimer
 from PyQt6.QtGui import QFileSystemModel
-from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QMenu, QMessageBox, QProxyStyle, QStyle,
-                             QStyleOptionButton)
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QCheckBox,
+    QMenu,
+    QMessageBox,
+    QProxyStyle,
+    QStyle,
+    QStyleOptionButton,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.mainwin import dirview

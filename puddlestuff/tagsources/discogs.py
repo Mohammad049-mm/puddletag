@@ -1,16 +1,13 @@
 import gzip
 import json
+import numbers
 import re
 import time
-import numbers
-import urllib.parse
 from copy import deepcopy
-from io import StringIO
 
 from puddlestuff.audioinfo import DATA, isempty
 from puddlestuff.constants import CHECKBOX, COMBO, TEXT
-from puddlestuff.tagsources import (
-    find_id, write_log, RetrievalError)
+from puddlestuff.tagsources import RetrievalError, find_id, write_log
 from puddlestuff.tagsources import urlopen as tagsources_urlopen
 from puddlestuff.util import translate
 
@@ -267,20 +264,20 @@ def urlopen(url, token=''):
 
     try:
         data = gzip.decompress(data)
-    except IOError:
+    except OSError:
         "Gzipped data not returned."
 
     return data
 
 
-class Discogs(object):
+class Discogs:
     name = 'Discogs.com'
     group_by = ['album', 'artist']
     tooltip = translate("Discogs", """<p><b>Discogs only supports searching by release id</b></p>
         <p>Enter the release id Eg. "1257896" to search.</p>""")
 
     def __init__(self):
-        super(Discogs, self).__init__()
+        super().__init__()
         self._getcover = True
         self.covertype = LARGEIMAGE
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import os
 import sys
 from os.path import dirname, join
@@ -115,5 +114,5 @@ ALWAYS = 'always'
 FILESLOADED = 'filesloaded'
 VIEWFILLED = 'viewfilled'
 FILESSELECTED = 'filesselected'
-ENABLESIGNALS = dict((k, k) for k in
-                     [ALWAYS, FILESLOADED, VIEWFILLED, FILESSELECTED])
+ENABLESIGNALS = {k: k for k in
+                     [ALWAYS, FILESLOADED, VIEWFILLED, FILESSELECTED]}

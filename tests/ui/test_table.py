@@ -11,11 +11,28 @@ from types import SimpleNamespace
 
 import pytest
 from PyQt6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QTimer, QUrl
-from PyQt6.QtGui import (QDrag, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontMetrics,
-                         QHelpEvent, QMouseEvent, QWheelEvent)
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QLabel, QMenu, QMessageBox,
-                             QStyle, QStyleOptionButton, QStyleOptionViewItem, QToolButton,
-                             QToolTip)
+from PyQt6.QtGui import (
+    QDrag,
+    QDragEnterEvent,
+    QDragMoveEvent,
+    QDropEvent,
+    QFontMetrics,
+    QHelpEvent,
+    QMouseEvent,
+    QWheelEvent,
+)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QLabel,
+    QMenu,
+    QMessageBox,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
+    QToolButton,
+    QToolTip,
+)
 
 from puddlestuff import audioinfo, tagmodel
 from puddlestuff.tagmodel import ColumnSettings
@@ -260,7 +277,7 @@ def edit_title(qtbot, user, table, text):
 # preferences.txt: "By default tooltips will be shown in the file view
 # showing the value of a cell on which the mouse is hovered."
 def test_tooltip_shows_the_cell_value(mainwin, qtbot, user, music):
-    table, paths = music
+    table, _paths = music
     assert hover(qtbot, table, user.cell(1, 'title')) == 'two'
     assert hover(qtbot, table, user.cell(0, 'artist')) == 'Artist A'
 
@@ -308,7 +325,7 @@ def test_tooltip_of_a_field_the_file_lacks(mainwin, qtbot, user, music):
 
 # preferences.txt: "Uncheck this box to disable it."
 def test_tooltips_turned_off(mainwin, qtbot, user, music):
-    table, paths = music
+    table, _paths = music
     set_preference(mainwin, qtbot, user, 'Show tooltips in file-view:', False)
     table.setFocus()
     assert hover(qtbot, table, user.cell(1, 'title')) is None
@@ -543,7 +560,7 @@ def test_hidden_column_stays_hidden_after_a_restart(mainwin, qtbot, user, music,
     # The docs don't cover keeping columns across sessions (synthetic
     # expectation: preferences.txt: "Any unchecked columns will not be
     # shown.").
-    table, paths = music
+    table, _paths = music
     window = select_columns(mainwin, qtbot, user, 'album')
     click_check_box(user, window, 'Album')
     assert column_item(window, 'Album').checkState() == Qt.CheckState.Unchecked
@@ -559,7 +576,7 @@ def test_renamed_column_keeps_its_title_after_a_restart(mainwin, qtbot, user, mu
     # The docs don't cover keeping columns across sessions (synthetic
     # expectation: preferences.txt: "Title is the title that'll be
     # displayed on the file-view's header.").
-    table, paths = music
+    table, _paths = music
     window = select_columns(mainwin, qtbot, user, 'album')
     click_column_title(user, window, 'Album')
     replace_text(user, window.textname, 'Record')
@@ -724,14 +741,14 @@ def test_drop_files_adds_them(mainwin, qtbot, user, folders):
 
 def test_drop_a_folder_adds_it(mainwin, qtbot, user, folders):
     # The docs are silent on dropping; the folders are synthetic.
-    table, tmp_path, paths = folders
+    table, tmp_path, _paths = folders
     dropped(qtbot, user, table, 2, tmp_path / 'c')
     assert titles_loaded(table) == ['b1', 'c1']
 
 
 def test_drop_several_folders_adds_them(mainwin, qtbot, user, folders):
     # The docs are silent on dropping; the folders are synthetic.
-    table, tmp_path, paths = folders
+    table, tmp_path, _paths = folders
     dropped(qtbot, user, table, 4, tmp_path / 'c', tmp_path / 'loose')
     assert titles_loaded(table) == ['b1', 'c1', 'odd name', 'plain']
 
@@ -739,7 +756,7 @@ def test_drop_several_folders_adds_them(mainwin, qtbot, user, folders):
 def test_drop_files_and_folders_together(mainwin, qtbot, user, folders):
     # The docs are silent on dropping; the paths are synthetic. A file inside
     # a dropped folder is listed once.
-    table, tmp_path, paths = folders
+    table, tmp_path, _paths = folders
     dropped(qtbot, user, table, 4, tmp_path / 'c', tmp_path / 'loose', tmp_path / 'loose' / 'plain.mp3')
     assert titles_loaded(table) == ['b1', 'c1', 'odd name', 'plain']
 
@@ -753,7 +770,7 @@ def test_drop_a_folder_with_subfolders(mainwin, qtbot, user, folders, subfolders
     # checked for supported files (which'll then be loaded). Otherwise, just
     # files residing in the selected directories will be loaded." The docs
     # don't mention drops: this tests what the program does.
-    table, tmp_path, paths = folders
+    table, tmp_path, _paths = folders
     set_preference(mainwin, qtbot, user, 'Su&bfolders', subfolders)
     dropped(qtbot, user, table, len(expected), tmp_path / 'a')
     assert titles_loaded(table) == expected
@@ -774,7 +791,7 @@ def empty_trash():
 def test_status_bar_counts_loaded_files(mainwin, qtbot, user, music):
     # Not in the docs; synthetic files. Loading counts the files, their length
     # and their size; the first row is selected after a load.
-    table, paths = music
+    _table, paths = music
     assert mainwin._totalstats.text() == counter(paths)
     assert mainwin._selectedstats.text() == counter(paths[:1])
 
@@ -782,7 +799,7 @@ def test_status_bar_counts_loaded_files(mainwin, qtbot, user, music):
 def test_status_bar_counts_selected_files(mainwin, qtbot, user, music):
     # Not in the docs; synthetic files. The selected-files counter follows the
     # selection and the all-files counter doesn't.
-    table, paths = music
+    _table, paths = music
     user.click_cell(user.cell(0, 'title'))
     user.click_cell(user.cell(2, 'title'), Shift)
     assert mainwin._selectedstats.text() == counter(paths)
@@ -794,7 +811,7 @@ def test_status_bar_counts_selected_files(mainwin, qtbot, user, music):
 def test_status_bar_shows_preview_mode(mainwin, qtbot, user, music):
     # Not in the docs; synthetic files. Ctrl+Shift+P toggles Preview Mode and
     # the status bar's label follows it.
-    table, paths = music
+    table, _paths = music
     assert preview_label(mainwin).text() == 'Preview Mode: Off'
     assert not table.model().previewMode
     user.press(Key.Key_P, Ctrl | Shift)
@@ -808,7 +825,7 @@ def test_status_bar_shows_preview_mode(mainwin, qtbot, user, music):
 def test_double_click_preview_label_toggles_preview_mode(mainwin, qtbot, user, music):
     # Not in the docs; synthetic files. Double-clicking the status bar's
     # Preview Mode label toggles Preview Mode.
-    table, paths = music
+    table, _paths = music
     label = preview_label(mainwin)
     user.double_click(label, label.rect().center())
     assert table.model().previewMode
@@ -821,7 +838,7 @@ def test_double_click_preview_label_toggles_preview_mode(mainwin, qtbot, user, m
 def test_status_bar_after_unload_everything(mainwin, qtbot, user, music):
     # Not in the docs; synthetic files. Unload Everything empties both
     # counters.
-    table, paths = music
+    table, _paths = music
     user.click_menu('&Unload Everything')
     qtbot.waitUntil(lambda: table.model().rowCount() == 0)
     assert mainwin._totalstats.text() == '00 (00:00:00 | 00 KB)'
@@ -898,7 +915,7 @@ def test_wheel_scrolls_sideways_when_every_row_fits(user, music):
     # The docs don't say; this is what puddletag does: with every row shown
     # and the columns wider than the table, a vertical wheel notch scrolls
     # sideways, 120 // 5 pixels.
-    table, paths = music
+    table, _paths = music
     h, v = table.horizontalScrollBar(), table.verticalScrollBar()
     assert h.isVisible() and not v.isVisible()
     # qtbot can't make a QWheelEvent, so it goes straight to the viewport,
@@ -1061,7 +1078,7 @@ def test_drag_carries_the_selected_files(mainwin, qtbot, user, music, drop_targe
 
 def test_short_move_starts_no_drag(mainwin, qtbot, user, music, drop_target):
     # Synthetic: a move shorter than the drag distance is no drag.
-    table, paths = music
+    table, _paths = music
     viewport = table.viewport()
     start = table.visualRect(user.cell(0, 'title')).center()
     assert QPoint(1, 0).manhattanLength() < QApplication.startDragDistance()

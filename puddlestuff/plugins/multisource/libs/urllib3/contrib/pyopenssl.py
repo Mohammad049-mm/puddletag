@@ -64,7 +64,7 @@ if typing.TYPE_CHECKING:
     from OpenSSL.crypto import X509
 
 
-__all__ = ["inject_into_urllib3", "extract_from_urllib3"]
+__all__ = ["extract_from_urllib3", "inject_into_urllib3"]
 
 # Map from urllib3 to PyOpenSSL compatible parameter-values.
 _openssl_versions: dict[int, int] = {

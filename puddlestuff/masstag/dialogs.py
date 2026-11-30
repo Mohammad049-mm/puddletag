@@ -5,15 +5,46 @@ from copy import deepcopy
 from functools import partial
 
 from PyQt6.QtCore import QMutex, QObject, pyqtSignal
-from PyQt6.QtWidgets import QCheckBox, QComboBox, QDialog, QGridLayout, QHBoxLayout, QLabel, \
-    QLineEdit, QPushButton, QSpinBox, QTextEdit, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .. import masstag as masstag_module
 from ..constants import RIGHTDOCK
-from ..masstag import (NO_MATCH_OPTIONS, NO_VALID_FOUND, VALID_FOUND, fields_from_text, match_files, masstag,
-                       merge_tsp_tracks, split_files, MassTagFlag, MassTagProfile, TagSourceProfile)
-from ..masstag.config import (PROFILEDIR, load_all_mtps, save_mtp)
-from ..puddleobjects import (create_buddy, winsettings, ListButtons, ListBox, OKCancel, PuddleConfig, PuddleThread)
+from ..masstag import (
+    NO_MATCH_OPTIONS,
+    NO_VALID_FOUND,
+    VALID_FOUND,
+    MassTagFlag,
+    MassTagProfile,
+    TagSourceProfile,
+    fields_from_text,
+    masstag,
+    match_files,
+    merge_tsp_tracks,
+    split_files,
+)
+from ..masstag.config import PROFILEDIR, load_all_mtps, save_mtp
+from ..puddleobjects import (
+    ListBox,
+    ListButtons,
+    OKCancel,
+    PuddleConfig,
+    PuddleThread,
+    create_buddy,
+    winsettings,
+)
 from ..translations import translate
 
 
@@ -39,7 +70,7 @@ class MassTagEdit(QDialog):
     profilesChanged = pyqtSignal(list, name='profilesChanged')
 
     def __init__(self, tag_sources, profiles=None, parent=None):
-        super(MassTagEdit, self).__init__(parent)
+        super().__init__(parent)
 
         self.setWindowTitle(translate('Profile Config',
                                       'Configure Mass Tagging Profiles'))
@@ -157,7 +188,7 @@ class MassTagEdit(QDialog):
             if f not in filenames:
                 try:
                     os.remove(f)
-                except EnvironmentError:
+                except OSError:
                     pass
         for filename, profile in filenames.items():
             save_mtp(profile, os.path.join(dirpath, filename))
@@ -175,7 +206,7 @@ class MTProfileEdit(QDialog):
     profileChanged = pyqtSignal(MassTagProfile, name='profileChanged')
 
     def __init__(self, tag_sources, profile=None, parent=None):
-        super(MTProfileEdit, self).__init__(parent)
+        super().__init__(parent)
 
         self.setWindowTitle(translate('Profile Editor', 'Edit Masstagging Profile'))
         winsettings('masstag_profile', self)
@@ -365,7 +396,7 @@ class TSProfileEdit(QDialog):
     profileChanged = pyqtSignal(TagSourceProfile, name='profileChanged')
 
     def __init__(self, tag_sources, profile=None, parent=None):
-        super(TSProfileEdit, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(translate('Profile Editor',
                                       'Edit Tag Source Config'))
         winsettings('ts_profile_edit', self)
@@ -480,7 +511,7 @@ class MassTagWindow(QWidget):
     disable_preview_mode = pyqtSignal(name='disable_preview_mode')
 
     def __init__(self, parent=None, status=None):
-        super(MassTagWindow, self).__init__(parent)
+        super().__init__(parent)
         self.receives = []
         self.emits = ['setpreview', 'clearpreview', 'enable_preview_mode',
                       'writepreview', 'disable_preview_mode']
@@ -533,7 +564,7 @@ class MassTagWindow(QWidget):
         if text.startswith(':insert'):
             text = text[len(':insert'):]
             pos = len(self._log.toPlainText()) - 1
-            pos = 0 if pos < 0 else pos
+            pos = max(pos, 0)
             self._log.textCursor().setPosition(pos)
             self._log.insertHtml(text)
         else:
@@ -607,7 +638,7 @@ class MassTagWindow(QWidget):
             set_status(translate('Masstagging',
                                  '<b>Please choose a tagging profile.</b>'))
             self._startButton.setText(translate('Masstagging', '&Search'))
-            return None
+            return
 
         tag_groups = split_files(self._status['selectedfiles'],
                                  mtp.file_pattern)

@@ -13,9 +13,9 @@ files."
 """
 import mutagen
 import pytest
+from test_covers import BACK, FORMATS, FRONT, apply_function, save, write
 
 from puddlestuff import audioinfo
-from test_covers import BACK, FORMATS, FRONT, apply_function, save, write
 
 FIELDS = {'artist': ['Artist'], 'comment': ['Comment'], 'custom': ['Custom'], 'genre': ['Genre']}
 REMOVED = ['comment', 'custom', 'genre']

@@ -1,24 +1,27 @@
 import json
 import os
 from collections import OrderedDict
-from typing import List, Optional
 
-from PyQt6.QtCore import QByteArray, QMimeData, pyqtSignal, QObject
+from PyQt6.QtCore import QMimeData, QObject, pyqtSignal
 from PyQt6.QtWidgets import QApplication
 
-from .. import actiondlg
-from .. import findfunc
-from .. import helperwin
-from .. import steps
-from ..puddleobjects import (PuddleConfig, PuddleDock)
-
-from ..audioinfo import PATH, DIRNAME, DIRPATH, FILETAGS, AbstractTag, tag_to_json, encode_fn, decode_fn
+from .. import about as about
+from .. import actiondlg, findfunc, functions, helperwin, musiclib, steps
+from ..audioinfo import (
+    DIRNAME,
+    DIRPATH,
+    FILETAGS,
+    PATH,
+    AbstractTag,
+    decode_fn,
+    encode_fn,
+    tag_to_json,
+)
 from ..audioinfo.util import b64_to_img
-from .. import musiclib, about as about
-from ..util import split_by_tag, translate, to_string
-from .. import functions
-from .tagtools import *
 from ..constants import HOMEDIR, SEPARATOR
+from ..puddleobjects import PuddleConfig, PuddleDock
+from ..util import split_by_tag, to_string, translate
+from .tagtools import *
 
 path = os.path
 
@@ -147,7 +150,7 @@ def cut():
     selected = status['selectedtags']
     _setClipboardTags(selected)
 
-    emit('writeselected', (dict([(z, "") for z in s if z not in FILETAGS])
+    emit('writeselected', ({z: "" for z in s if z not in FILETAGS}
                            for s in selected))
 
 
@@ -253,7 +256,7 @@ def format(parent=None, preview=None):
             val = tf(pattern, audio, state=state)
             # Not the folder cells: a pattern's value there moves the folder,
             # relative to the working folder.
-            yield dict([(tag, val) for tag in s if tag not in (DIRNAME, DIRPATH, PATH)])
+            yield {tag: val for tag in s if tag not in (DIRNAME, DIRPATH, PATH)}
 
     emit('writeselected', values())
 
@@ -306,7 +309,7 @@ def _pad(trknum, total, padlen):
     return text
 
 
-def number_tracks(tags: List[AbstractTag], parent: Optional[QObject], offset: int, numtracks: int, restartdirs: bool,
+def number_tracks(tags: list[AbstractTag], parent: QObject | None, offset: int, numtracks: int, restartdirs: bool,
                   padlength: int, split_field: str = '__dirpath', output_field: str = 'track',
                   by_group: bool = False) -> None:
     """Numbers the selected tracks sequentially in the range
@@ -345,7 +348,7 @@ def number_tracks(tags: List[AbstractTag], parent: Optional[QObject], offset: in
             text = _pad(trknum, total, padlength)
             taglist[index] = {output_field: text}
 
-    taglist = [v for k, v in sorted(list(taglist.items()), key=lambda x: x[0])]
+    taglist = [v for k, v in sorted(taglist.items(), key=lambda x: x[0])]
 
     emit('writeselected', taglist)
 
@@ -397,7 +400,7 @@ def rename_dirs(parent=None):
     """Changes the directory of the currently selected files, to
     one as per the pattern in self.patterncombo."""
     selectedfiles = status['selectedfiles']
-    audio, selected = status['firstselection']
+    _audio, _selected = status['firstselection']
     pattern = status['patterntext']
     if not pattern:
         return
@@ -607,7 +610,7 @@ def update_status(enable=True):
         selected = selected[0]
     try:
         val = tf(pattern, tag, state=state.copy())
-        newtag = dict([(key, val) for key in selected])
+        newtag = {key: val for key in selected}
         emit('formatstatus', display_tag(newtag))
     except findfunc.ParseError as e:
         emit('formatstatus', bold_error.format(e.message))

@@ -9,7 +9,7 @@ def remove_h1(text):
 
 
 def clean_files(dirpath):
-    filenames = set(['index.html', 'screenshots.html', 'about.html'])
+    filenames = {'index.html', 'screenshots.html', 'about.html'}
     for filename in filenames:
         path = os.path.join(dirpath, filename)
         if not path.endswith('.html'):
@@ -22,7 +22,7 @@ def clean_files(dirpath):
                 f.seek(0)
                 f.write(text)
                 f.truncate()
-        except (IOError, OSError):
+        except OSError:
             print("Could not edit: " + path)
 
 

@@ -17,7 +17,7 @@ revmapping = {}
 def loadmapping(filepath, default=None):
     try:
         lines = open(filepath, 'r').read().split('\n')
-    except (IOError, OSError):
+    except OSError:
         if default:
             return default
         else:
@@ -112,7 +112,7 @@ def open_tag(filename, tag_class=lambda kind: kind[1]):
         return None
 
 
-from . import id3, vorbis, apev2, mp4, wma
+from . import apev2, id3, mp4, vorbis, wma
 
 tag_modules = (id3, vorbis, apev2, mp4, wma)
 
@@ -120,7 +120,7 @@ for m in tag_modules:
     if hasattr(m, 'filetype'):
         register_tag(*m.filetype)
     if hasattr(m, 'filetypes'):
-        list(map(lambda x: register_tag(*x), m.filetypes))
+        [register_tag(*x) for x in m.filetypes]
 
 # The fields puddletag shows under another name, by tag type: the name in
 # the file, then puddletag's. A saved mappings file (Preferences, Mappings)

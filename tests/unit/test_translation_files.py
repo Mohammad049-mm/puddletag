@@ -8,9 +8,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+from PyQt6.lupdate import lupdate
 from PyQt6.QtCore import QTranslator
 from PyQt6.QtWidgets import QApplication
-from PyQt6.lupdate import lupdate
 
 from puddlestuff import translations
 

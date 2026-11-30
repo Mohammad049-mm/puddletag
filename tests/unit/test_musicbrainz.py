@@ -428,7 +428,7 @@ def test_a_recording_without_an_artist_credit(source, web_server):
     it."""
     text = recorded(ABBEY_ROAD)
     edited = re.sub(rf'(<recording id="{COME_TOGETHER}">.*?)<artist-credit>.*?</artist-credit>',
-                    r'\1', text, count=1, flags=re.S)
+                    r'\1', text, count=1, flags=re.DOTALL)
     assert edited != text
     web_server.add(release_path(ABBEY_ROAD), edited, content_type='application/xml')
     _, tracks = retrieve(source, ABBEY_ROAD)
@@ -444,14 +444,14 @@ def test_a_recording_without_an_artist_credit(source, web_server):
 def test_discnumber(source, release_id, expected):
     """tagsources.txt: "**discnumber**: The number of the disc the track is
     on." The recorded response gives each <medium> its <position>."""
-    info, tracks = retrieve(source, release_id)
+    _info, tracks = retrieve(source, release_id)
     assert [t.get('discnumber') for t in tracks] == expected
 
 
 def test_each_track_has_its_own_discs_id(source):
     """tagsources.txt: "**mbrainz_medium_id**: MusicBrainz's unique identifier
     for the disc the track is on." The ids are the recorded <medium id>s."""
-    info, tracks = retrieve(source, NINE_SYMPHONIES)
+    _info, tracks = retrieve(source, NINE_SYMPHONIES)
     assert [t['mbrainz_medium_id'] for t in tracks] == (
         ['230882e3-7b60-370b-afc7-861ea5080930'] * 8
         + ['42a5c283-f31f-3301-b6a5-4adeb94ac36b'] * 8
@@ -477,7 +477,7 @@ def test_album_is_not_a_discs_title(source, web_server):
     web_server.add(release_path(ABBEY_ROAD),
                    text.replace(start, start + '<title>Synthetic disc title</title>', 1),
                    content_type='application/xml')
-    info, tracks = retrieve(source, ABBEY_ROAD)
+    info, _tracks = retrieve(source, ABBEY_ROAD)
     assert info['album'] == 'Abbey Road'
 
 
@@ -504,7 +504,7 @@ def test_artist_relationships_are_fields(source, release_id, field, expected):
     instrument or a voice, as in electric bass guitar instrument: Paul
     McCartney". The value is in the recording's artist relationships of the
     recorded response."""
-    info, tracks = retrieve(source, release_id)
+    _info, tracks = retrieve(source, release_id)
     assert values(tracks[0], field) == expected
 
 
@@ -517,14 +517,14 @@ def test_an_artist_credited_twice_is_listed_once(source, field, expected):
     electric bass guitar instrument: Paul McCartney and lead vocals vocal: John
     Lennon". Come Together's recorded recording lists the same artist in
     several relationships of one type."""
-    info, tracks = retrieve(source, ABBEY_ROAD)
+    _info, tracks = retrieve(source, ABBEY_ROAD)
     assert values(tracks[0], field) == expected
 
 
 def test_a_recording_relationship_is_a_field(source):
     """tagsources.txt: "Other recordings, by title and artist, as in music
     video: Come Together by The Beatles"."""
-    info, tracks = retrieve(source, ABBEY_ROAD)
+    _info, tracks = retrieve(source, ABBEY_ROAD)
     assert values(tracks[0], 'music video') == ['Come Together by The Beatles']
 
 
@@ -532,10 +532,10 @@ def test_a_related_recordings_credits_keep_their_join_phrases(source):
     """tagsources.txt: "Other recordings, by title and artist, as in ... remix
     and compilation". The recorded response credits the related recording's
     artists with "joinphrase" ", " between them."""
-    info, tracks = retrieve(source, NINE_SYMPHONIES)
+    _info, tracks = retrieve(source, NINE_SYMPHONIES)
     assert values(tracks[37], 'compilation') == [
-        'Symphonie Nr. 9. in d-Moll op. 125: 4. „O Freunde, nicht diese Töne!“ – Allegro assai – Allegro assai vivace. Alla marcia – Andante maestoso – Allegro energico, sempre ben marcato'
-        ' by Reinhold Schmidt, Walter Berry, Gundula Janowitz, Waldemar Kmentt, Hilde Rössel‐Majdan, Wiener Singverein, Berliner Philharmoniker, Herbert von Karajan']
+        ('Symphonie Nr. 9. in d-Moll op. 125: 4. „O Freunde, nicht diese Töne!“ – Allegro assai – Allegro assai vivace. Alla marcia – Andante maestoso – Allegro energico, sempre ben marcato'
+        ' by Reinhold Schmidt, Walter Berry, Gundula Janowitz, Waldemar Kmentt, Hilde Rössel‐Majdan, Wiener Singverein, Berliner Philharmoniker, Herbert von Karajan')]
 
 
 def test_search_results_have_no_score_field(source, web_server):
@@ -704,7 +704,7 @@ def test_all_images(covers, web_server, size, suffix):
     anything else Other. Issue 622: "An unhandled error occured [sic]: string
     indices must be integers"."""
     covers.applyPrefs([True, size, 1])
-    info, tracks = covers.retrieve(ABBEY_ROAD)
+    info, _tracks = covers.retrieve(ABBEY_ROAD)
     assert info['__image'] == all_images(suffix)
     assert [r.path for r in web_server.requests] == [
         release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}',
@@ -723,7 +723,7 @@ def test_front_cover(covers, web_server, size, name, suffix):
     /front-250 and /front-500. It has no image type: puddletag saves a
     missing one as Cover (Front)."""
     covers.applyPrefs([True, size, 0])
-    info, tracks = covers.retrieve(ABBEY_ROAD)
+    info, _tracks = covers.retrieve(ABBEY_ROAD)
     assert [r.path for r in web_server.requests] == [
         release_path(ABBEY_ROAD), f'/release/{ABBEY_ROAD}/{name}']
     assert [image['data'] for image in info['__image']] == [cover_bytes(f'{COVERS}1{suffix}.jpg')]
@@ -774,7 +774,7 @@ def test_cover_with_an_album_id_in_the_files(covers, web_server):
     the tag sources." Files that carry the album's MusicBrainz id get the
     album as the **:b** search retrieves it, with its cover."""
     covers.applyPrefs([True, 2, 0])
-    [(info, tracks)] = covers.search('Abbey Road', {'The Beatles': [{
+    [(info, _tracks)] = covers.search('Abbey Road', {'The Beatles': [{
         'mbrainz_album_id': [ABBEY_ROAD]}]})
     assert [i['data'] for i in info['__image']] == [cover_bytes(f'{COVERS}1.jpg')]
 
@@ -957,7 +957,7 @@ def test_release_without_an_artist_credit(source, web_server):
     release-level <artist-credit> removed. The tracks keep their recordings'
     credits."""
     text = recorded(ABBEY_ROAD)
-    edited = re.sub(r'<artist-credit>.*?</artist-credit>', '', text, count=1, flags=re.S)
+    edited = re.sub(r'<artist-credit>.*?</artist-credit>', '', text, count=1, flags=re.DOTALL)
     assert edited != text
     web_server.add(release_path(ABBEY_ROAD), edited, content_type='application/xml')
     info, tracks = retrieve(source, ABBEY_ROAD)
@@ -972,7 +972,7 @@ def test_release_without_media(source, web_server):
     does. Synthetic: Abbey Road's <medium-list> removed. The album comes back
     with no discs, no format and no tracks."""
     text = recorded(ABBEY_ROAD)
-    edited = re.sub(r'<medium-list[^>]*>.*</medium-list>', '', text, flags=re.S)
+    edited = re.sub(r'<medium-list[^>]*>.*</medium-list>', '', text, flags=re.DOTALL)
     assert edited != text
     web_server.add(release_path(ABBEY_ROAD), edited, content_type='application/xml')
     info, tracks = retrieve(source, ABBEY_ROAD)
@@ -990,7 +990,7 @@ def test_related_recording_without_an_artist_credit(source, web_server):
     alone."""
     text = recorded(ABBEY_ROAD)
     edited = re.sub(r'(<relation type="music video"[^>]*>.*?<recording [^>]*>.*?)'
-                    r'<artist-credit>.*?</artist-credit>', r'\1', text, count=1, flags=re.S)
+                    r'<artist-credit>.*?</artist-credit>', r'\1', text, count=1, flags=re.DOTALL)
     assert edited != text
     web_server.add(release_path(ABBEY_ROAD), edited, content_type='application/xml')
     _, tracks = retrieve(source, ABBEY_ROAD)

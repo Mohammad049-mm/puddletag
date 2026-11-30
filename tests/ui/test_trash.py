@@ -226,7 +226,7 @@ def test_old_confirmation_choice(old_confirmation_choice, mainwin, user, loaded,
     # something that can't be reversed." The choice saved under the old name
     # doesn't carry over: puddletag asks, and Preferences->Confirmations
     # offers the new checkbox, checked, and not the old one.
-    table, paths = loaded
+    _table, paths = loaded
     user.click_cell(user.cell(1, 'title'))
     dialogs.answer('QMessageBox.question', No)
     user.press(Key.Key_Delete)
@@ -282,7 +282,7 @@ def test_undo_after_editing_two_files_and_trashing_one(user, loaded, qtbot, dial
     # them from the trash with your file manager). When there's nothing left
     # to undo, Undo is greyed out." (menus.txt): what is left to undo is the
     # edit of the file that is still there.
-    table, paths = loaded
+    _table, paths = loaded
     edit(user, qtbot, 0, 'title', 'New 1')
     qtbot.waitUntil(lambda: in_file(paths[0])['title'] == ['New 1'])
     edit(user, qtbot, 1, 'title', 'New 2')

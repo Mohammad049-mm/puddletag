@@ -14,13 +14,24 @@ from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QModelIndex, Qt
-from PyQt6.QtWidgets import QApplication, QPushButton, QStyle, QStyleOptionViewItem, QToolBar
+from PyQt6.QtWidgets import (
+    QApplication,
+    QPushButton,
+    QStyle,
+    QStyleOptionViewItem,
+    QToolBar,
+)
 
 from puddlestuff import audioinfo, tagsources
 from puddlestuff.actiondlg import CreateFunction
 from puddlestuff.constants import PLUGINDIR
 from puddlestuff.mainwin.tagsources import SimpleDialog
-from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
+from puddlestuff.masstag.dialogs import (
+    MassTagEdit,
+    MassTagWindow,
+    MTProfileEdit,
+    TSProfileEdit,
+)
 from puddlestuff.pluginloader import InfoWidget
 from puddlestuff.puddleobjects import PuddleConfig, PuddleDock
 

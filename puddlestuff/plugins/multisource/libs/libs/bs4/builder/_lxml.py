@@ -1,66 +1,56 @@
-# encoding: utf-8
 from __future__ import annotations
 
 # Use of this source code is governed by the MIT license.
 __license__ = "MIT"
 
 __all__ = [
-    "LXMLTreeBuilderForXML",
     "LXMLTreeBuilder",
+    "LXMLTreeBuilderForXML",
 ]
 
 
+from collections.abc import Iterable
+from io import BytesIO, StringIO
 from typing import (
-    Any,
-    Dict,
-    Iterable,
-    List,
-    Optional,
-    Set,
-    Tuple,
-    Type,
     TYPE_CHECKING,
-    Union,
+    Any,
+    TypeAlias,
 )
 
-from io import BytesIO
-from io import StringIO
+from lxml import etree  # type:ignore
 
-from typing_extensions import TypeAlias
-
-from lxml import etree # type:ignore
+from bs4.builder import (
+    FAST,
+    HTML,
+    PERMISSIVE,
+    XML,
+    DetectsXMLParsedAsHTML,
+    HTMLTreeBuilder,
+    TreeBuilder,
+)
+from bs4.dammit import EncodingDetector
 from bs4.element import (
     AttributeDict,
-    XMLAttributeDict,
     Comment,
     Doctype,
     NamespacedAttribute,
     ProcessingInstruction,
+    XMLAttributeDict,
     XMLProcessingInstruction,
 )
-from bs4.builder import (
-    DetectsXMLParsedAsHTML,
-    FAST,
-    HTML,
-    HTMLTreeBuilder,
-    PERMISSIVE,
-    TreeBuilder,
-    XML,
-)
-from bs4.dammit import EncodingDetector
 from bs4.exceptions import ParserRejectedMarkup
 
 if TYPE_CHECKING:
+    from bs4 import BeautifulSoup
     from bs4._typing import (
         _Encoding,
         _Encodings,
+        _InvertedNamespaceMapping,
+        _NamespaceMapping,
         _NamespacePrefix,
         _NamespaceURL,
-        _NamespaceMapping,
-        _InvertedNamespaceMapping,
         _RawMarkup,
     )
-    from bs4 import BeautifulSoup
 
 LXML: str = "lxml"
 
@@ -70,14 +60,12 @@ def _invert(d: dict[Any, Any]) -> dict[Any, Any]:
     return dict((v, k) for k, v in list(d.items()))
 
 
-_LXMLParser: TypeAlias = Union[etree.XMLParser, etree.HTMLParser]
-_ParserOrParserClass: TypeAlias = Union[
-    _LXMLParser, Type[etree.XMLParser], Type[etree.HTMLParser]
-]
+_LXMLParser: TypeAlias = etree.XMLParser | etree.HTMLParser
+_ParserOrParserClass: TypeAlias = _LXMLParser | type[etree.XMLParser] | type[etree.HTMLParser]
 
 
 class LXMLTreeBuilderForXML(TreeBuilder):
-    DEFAULT_PARSER_CLASS: Type[etree.XMLParser] = etree.XMLParser
+    DEFAULT_PARSER_CLASS: type[etree.XMLParser] = etree.XMLParser
 
     is_xml: bool = True
 
@@ -87,7 +75,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
     #: content".
     huge_tree: bool
 
-    processing_instruction_class: Type[ProcessingInstruction]
+    processing_instruction_class: type[ProcessingInstruction]
 
     NAME: str = "lxml-xml"
     ALTERNATE_NAMES: Iterable[str] = ["xml"]
@@ -103,10 +91,10 @@ class LXMLTreeBuilderForXML(TreeBuilder):
 
     DEFAULT_NSMAPS_INVERTED: _InvertedNamespaceMapping = _invert(DEFAULT_NSMAPS)
 
-    nsmaps: List[Optional[_InvertedNamespaceMapping]]
-    empty_element_tags: Optional[Set[str]]
+    nsmaps: list[_InvertedNamespaceMapping | None]
+    empty_element_tags: set[str] | None
     parser: Any
-    _default_parser: Optional[etree.XMLParser]
+    _default_parser: etree.XMLParser | None
 
     # NOTE: If we parsed Element objects and looked at .sourceline,
     # we'd be able to see the line numbers from the original document.
@@ -123,10 +111,10 @@ class LXMLTreeBuilderForXML(TreeBuilder):
         """
         # Beyond this point, self.soup is set, so we can assume (and
         # assert) it's not None whenever necessary.
-        super(LXMLTreeBuilderForXML, self).initialize_soup(soup)
+        super().initialize_soup(soup)
         self._register_namespaces(self.DEFAULT_NSMAPS)
 
-    def _register_namespaces(self, mapping: Dict[str, str]) -> None:
+    def _register_namespaces(self, mapping: dict[str, str]) -> None:
         """Let the BeautifulSoup object know about namespaces encountered
         while parsing the document.
 
@@ -151,7 +139,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
                 # prefix, the first one in the document takes precedence.
                 self.soup._namespaces[key] = value
 
-    def default_parser(self, encoding: Optional[_Encoding]) -> _ParserOrParserClass:
+    def default_parser(self, encoding: _Encoding | None) -> _ParserOrParserClass:
         """Find the default parser for the given encoding.
 
         :return: Either a parser object or a class, which
@@ -161,7 +149,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
             return self._default_parser
         return self.DEFAULT_PARSER_CLASS(target=self, recover=True, huge_tree=self.huge_tree, encoding=encoding)
 
-    def parser_for(self, encoding: Optional[_Encoding]) -> _LXMLParser:
+    def parser_for(self, encoding: _Encoding | None) -> _LXMLParser:
         """Instantiate an appropriate parser for the given encoding.
 
         :param encoding: A string.
@@ -177,8 +165,8 @@ class LXMLTreeBuilderForXML(TreeBuilder):
 
     def __init__(
             self,
-            parser: Optional[etree.XMLParser] = None,
-            empty_element_tags: Optional[Set[str]] = None,
+            parser: etree.XMLParser | None = None,
+            empty_element_tags: set[str] | None = None,
             huge_tree: bool = False,
             **kwargs: Any,
     ):
@@ -198,9 +186,9 @@ class LXMLTreeBuilderForXML(TreeBuilder):
             kwargs["attribute_dict_class"] = XMLAttributeDict
         self.huge_tree = huge_tree
 
-        super(LXMLTreeBuilderForXML, self).__init__(**kwargs)
+        super().__init__(**kwargs)
 
-    def _getNsTag(self, tag: str) -> Tuple[Optional[str], str]:
+    def _getNsTag(self, tag: str) -> tuple[str | None, str]:
         # Split the namespace URL out of a fully-qualified lxml tag
         # name. Copied from lxml's src/lxml/sax.py.
         if tag[0] == "{" and "}" in tag:
@@ -211,11 +199,11 @@ class LXMLTreeBuilderForXML(TreeBuilder):
     def prepare_markup(
         self,
         markup: _RawMarkup,
-        user_specified_encoding: Optional[_Encoding] = None,
-        document_declared_encoding: Optional[_Encoding] = None,
-        exclude_encodings: Optional[_Encodings] = None,
+        user_specified_encoding: _Encoding | None = None,
+        document_declared_encoding: _Encoding | None = None,
+        exclude_encodings: _Encodings | None = None,
     ) -> Iterable[
-        Tuple[Union[str, bytes], Optional[_Encoding], Optional[_Encoding], bool]
+        tuple[str | bytes, _Encoding | None, _Encoding | None, bool]
     ]:
         """Run any preliminary steps necessary to make incoming markup
         acceptable to the parser.
@@ -267,7 +255,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
             # work.
             return
 
-        known_definite_encodings: List[_Encoding] = []
+        known_definite_encodings: list[_Encoding] = []
         if user_specified_encoding:
             # This was provided by the end-user; treat it as a known
             # definite encoding per the algorithm laid out in the
@@ -275,7 +263,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
             # details.)
             known_definite_encodings.append(user_specified_encoding)
 
-        user_encodings: List[_Encoding] = []
+        user_encodings: list[_Encoding] = []
         if document_declared_encoding:
             # This was found in the document; treat it as a slightly
             # lower-priority user encoding.
@@ -292,7 +280,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
             yield (detector.markup, encoding, document_declared_encoding, False)
 
     def feed(self, markup: _RawMarkup) -> None:
-        io: Union[BytesIO, StringIO]
+        io: BytesIO | StringIO
         if isinstance(markup, bytes):
             io = BytesIO(markup)
         elif isinstance(markup, str):
@@ -323,7 +311,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
     def start(
         self,
         tag: str | bytes,
-        attrib: Dict[str | bytes, str | bytes],
+        attrib: dict[str | bytes, str | bytes],
         nsmap: _NamespaceMapping = {},
     ) -> None:
         # This is called by lxml code as a result of calling
@@ -338,7 +326,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
         # need a mutable dict--lxml might send us an immutable
         # dictproxy. Third, so we can handle namespaced attribute
         # names by converting the keys to NamespacedAttributes.
-        new_attrib: Dict[Union[str, NamespacedAttribute], str] = (
+        new_attrib: dict[str | NamespacedAttribute, str] = (
             self.attribute_dict_class()
         )
         for k, v in attrib.items():
@@ -346,8 +334,8 @@ class LXMLTreeBuilderForXML(TreeBuilder):
             assert isinstance(v, str)
             new_attrib[k] = v
 
-        nsprefix: Optional[_NamespacePrefix] = None
-        namespace: Optional[_NamespaceURL] = None
+        nsprefix: _NamespacePrefix | None = None
+        namespace: _NamespaceURL | None = None
         # Invert each namespace map as it comes in.
         if len(nsmap) == 0 and len(self.nsmaps) > 1:
             # There are no new namespaces for this tag, but
@@ -374,8 +362,7 @@ class LXMLTreeBuilderForXML(TreeBuilder):
             # We should not track un-prefixed namespaces as we can only hold one
             # and it will be recognized as the default namespace by soupsieve,
             # which may be confusing in some situations.
-            if "" in current_mapping:
-                del current_mapping[""]
+            current_mapping.pop("", None)
             self.active_namespace_prefixes.append(current_mapping)
 
             # Also treat the namespace mapping as a set of attributes on the
@@ -410,8 +397,8 @@ class LXMLTreeBuilderForXML(TreeBuilder):
         )
 
     def _prefix_for_namespace(
-        self, namespace: Optional[_NamespaceURL]
-    ) -> Optional[_NamespacePrefix]:
+        self, namespace: _NamespaceURL | None
+    ) -> _NamespacePrefix | None:
         """Find the currently active prefix for the given namespace."""
         if namespace is None:
             return None
@@ -482,7 +469,7 @@ class LXMLTreeBuilder(HTMLTreeBuilder, LXMLTreeBuilderForXML):
     features: Iterable[str] = list(ALTERNATE_NAMES) + [NAME, HTML, FAST, PERMISSIVE]
     is_xml: bool = False
 
-    def default_parser(self, encoding: Optional[_Encoding]) -> _ParserOrParserClass:
+    def default_parser(self, encoding: _Encoding | None) -> _ParserOrParserClass:
         return etree.HTMLParser
 
     def feed(self, markup: _RawMarkup) -> None:

@@ -11,14 +11,14 @@ from .cd import (
     merge_coherence_ratios,
 )
 from .constant import (
+    _CJK_DECODERS,
+    _KNOWN_MB_DECODERS,
+    _SINGLE_BYTE_DECODERS,
     IANA_SUPPORTED,
     IANA_SUPPORTED_SIMILAR,
     TOO_BIG_SEQUENCE,
     TOO_SMALL_SEQUENCE,
     TRACE,
-    _CJK_DECODERS,
-    _KNOWN_MB_DECODERS,
-    _SINGLE_BYTE_DECODERS,
 )
 from .md import mess_ratio
 from .models import CharsetMatch, CharsetMatches, CoherenceMatches
@@ -75,9 +75,7 @@ def from_bytes(
 
     if not isinstance(sequences, (bytearray, bytes)):
         raise TypeError(
-            "Expected object of type bytes or bytearray, got: {}".format(
-                type(sequences)
-            )
+            f"Expected object of type bytes or bytearray, got: {type(sequences)}"
         )
 
     if explain:

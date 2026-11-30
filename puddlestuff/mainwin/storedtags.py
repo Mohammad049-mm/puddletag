@@ -3,7 +3,14 @@ import os
 from mutagen import MutagenError
 from PyQt6.QtCore import QMutex, Qt
 from PyQt6.QtGui import QFont
-from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QGridLayout,
+    QLabel,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .. import audioinfo
 from ..audioinfo import tag_versions
@@ -145,7 +152,7 @@ class StoredTags(QScrollArea):
         thread.start()
 
     def showEvent(self, event):
-        super(StoredTags, self).showEvent(event)
+        super().showEvent(event)
         self.load()
 
     def wheelEvent(self, e):

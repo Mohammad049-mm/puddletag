@@ -1,17 +1,30 @@
-# -*- coding: utf-8 -*-
 import os
 from functools import partial
 
 from PyQt6.QtCore import QFileSystemWatcher, QItemSelectionModel, pyqtSignal
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QLineEdit, QListWidgetItem, QPushButton, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidgetItem,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from . import puddleobjects as puddleobjects
 from . import puddletag
 from .constants import ACTIONDIR
 from .findfunc import load_macro_info as load_action
-from .puddleobjects import (create_buddy, ListBox,
-                            ListButtons, load_actions, OKCancel, PuddleConfig)
+from .puddleobjects import (
+    ListBox,
+    ListButtons,
+    OKCancel,
+    PuddleConfig,
+    create_buddy,
+    load_actions,
+)
 from .translations import translate
 
 FILENAME = os.path.join(ACTIONDIR, 'action_shortcuts')
@@ -38,7 +51,7 @@ def create_action_shortcut(name, filenames, scut_key=None, method=None, parent=N
 
 
 def create_action_shortcuts(method, parent=None):
-    actions, shortcuts = load_settings()
+    _actions, shortcuts = load_settings()
     menu_shortcuts = []
     for name, filenames in shortcuts:
         menu_shortcuts.append(Shortcut(name, filenames, method, parent))
@@ -87,7 +100,7 @@ def save_shortcut(name, filenames):
 
 class Shortcut(QAction):
     def __init__(self, name, filenames, method, parent, shortcut=''):
-        super(Shortcut, self).__init__(name, parent)
+        super().__init__(name, parent)
 
         self.enabled = 'filesselected'
         self.control = None
@@ -139,7 +152,7 @@ class Editor(QDialog):
     actionChanged = pyqtSignal(str, list, str, name='actionChanged')
 
     def __init__(self, title, shortcut, actions, names, shortcuts, parent=None):
-        super(Editor, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(title)
 
         self._items = {}
@@ -235,7 +248,7 @@ class Editor(QDialog):
         self._name.setText(name)
 
     def setAttrs(self, name, actions, filenames, shortcut=''):
-        names = dict([(z[2], z[1]) for z in actions])
+        names = {z[2]: z[1] for z in actions}
         self.setActions(actions)
         self.setName(name)
         self._newActionList.clear()
@@ -253,7 +266,7 @@ class Editor(QDialog):
 
 class ShortcutEditor(QDialog):
     def __init__(self, load=False, parent=None, buttons=False):
-        super(ShortcutEditor, self).__init__(parent)
+        super().__init__(parent)
         self.setWindowTitle(translate('Actions', 'Edit Shortcuts'))
         self._names = []
         self._hotkeys = []
@@ -307,7 +320,7 @@ class ShortcutEditor(QDialog):
             self._listbox.setCurrentItem(item, QItemSelectionModel.SelectionFlag.ClearAndSelect)
 
     def applySettings(self, control=None):
-        from .puddletag import remove_shortcuts, add_shortcuts
+        from .puddletag import add_shortcuts, remove_shortcuts
         remove_shortcuts('&Actions', self._names)
 
         cparser = PuddleConfig(FILENAME)
@@ -377,8 +390,8 @@ class ShortcutEditor(QDialog):
         self._actions = load_actions()
 
         from .puddletag import status
-        shortcuts = dict((str(a.text()), str(a.shortcut().toString()))
-                         for a in status['actions'])
+        shortcuts = {str(a.text()): str(a.shortcut().toString())
+                         for a in status['actions']}
 
         for section in _sections(cparser):
             name = cparser.get(section, NAME, 'Default')

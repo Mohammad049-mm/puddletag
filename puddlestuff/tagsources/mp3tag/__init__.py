@@ -3,21 +3,32 @@ import re
 import urllib.parse
 from copy import deepcopy
 
-from pyparsing import (nums, printables, Combine, Optional,
-                       QuotedString, Word, ZeroOrMore)
-
-from .funcs import FUNCTIONS
-
-from puddlestuff.tagsources import (urlopen, get_encoding,
-                                    write_log, retrieve_cover,
-                                    set_status, RetrievalError)
+from pyparsing import (
+    Combine,
+    Optional,
+    QuotedString,
+    Word,
+    ZeroOrMore,
+    nums,
+    printables,
+)
 
 from puddlestuff import findfunc
 from puddlestuff.audioinfo.util import CaselessDict
 from puddlestuff.constants import CHECKBOX
 from puddlestuff.functions import format_value
+from puddlestuff.tagsources import (
+    RetrievalError,
+    get_encoding,
+    retrieve_cover,
+    set_status,
+    urlopen,
+    write_log,
+)
 from puddlestuff.translations import translate
 from puddlestuff.util import convert_dict as _convert_dict
+
+from .funcs import FUNCTIONS
 
 
 class ParseError(Exception): pass
@@ -62,8 +73,8 @@ def convert_value(value):
 
 
 def convert_dict(d, keys=MTAG_KEYS):
-    d = dict((i, z) for i, z in ((k.lower(), convert_value(v)) for
-                                 k, v in d.items()) if z)
+    d = {i: z for i, z in ((k.lower(), convert_value(v)) for
+                                 k, v in d.items()) if z}
     return _convert_dict(d, keys)
 
 
@@ -73,7 +84,7 @@ def decode_page(data):
     text = data.decode('utf-8', 'replace')
     encoding = get_encoding(text)
     if not encoding:
-        meta = re.search(r'<meta\s[^>]*?charset\s*=\s*["\']?([\w.:-]+)', text, re.I)
+        meta = re.search(r'<meta\s[^>]*?charset\s*=\s*["\']?([\w.:-]+)', text, re.IGNORECASE)
         encoding = meta and meta.group(1)
     if encoding:
         try:
@@ -228,7 +239,7 @@ def parse_search_page(indexformat, page, search_source, url=None):
     return [_f for _f in map(convert_dict, albums) if _f]
 
 
-class Cursor(object):
+class Cursor:
 
     def __init__(self, text, source_lines):
         self.text = text
@@ -294,7 +305,7 @@ class Cursor(object):
 
     def log(self, text):
         if self.debug and self.debug_file:
-            self._debug_file.write(('\n' + text))
+            self._debug_file.write('\n' + text)
             self._debug_file.flush()
         elif self.debug:
             print(text)
@@ -306,7 +317,7 @@ class Cursor(object):
         while (not self.stop) and (self.next_cmd < len(self.source)):
 
             self.log(str(self.album))
-            cmd, lineno, args = self.source[self.cmd_index]
+            cmd, _lineno, args = self.source[self.cmd_index]
 
             self.log(str(self.source[self.cmd_index]))
 
@@ -328,7 +339,7 @@ class Cursor(object):
         self.stop = False
 
 
-class Mp3TagSource(object):
+class Mp3TagSource:
 
     def __init__(self, idents, search_source, album_source):
 
@@ -427,7 +438,7 @@ class Mp3TagSource(object):
         write_log(translate('Mp3tag', 'Parsing album page.'))
         set_status(translate('Mp3tag', 'Parsing album page...'))
         new_info, tracks = parse_album_page(page, self.album_source, url)
-        info.update(dict((k, v) for k, v in new_info.items() if v))
+        info.update({k: v for k, v in new_info.items() if v})
 
         if self._get_cover and COVER in info:
             cover_url = new_info[COVER]

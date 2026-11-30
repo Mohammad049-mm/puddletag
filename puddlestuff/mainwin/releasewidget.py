@@ -3,13 +3,27 @@ from copy import deepcopy
 from functools import partial
 
 from PyQt6 import QtCore
-from PyQt6.QtCore import QModelIndex, QPersistentModelIndex, Qt, QTimer, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import (
+    QModelIndex,
+    QPersistentModelIndex,
+    Qt,
+    QTimer,
+    pyqtRemoveInputHook,
+    pyqtSignal,
+)
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QHeaderView, QMenu, QStyle, QTreeView, QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QHeaderView,
+    QMenu,
+    QStyle,
+    QTreeView,
+    QWidget,
+)
 
 from ..findfunc import parsefunc
-from ..puddleobjects import (PuddleThread,
-                            natural_sort_key)
+from ..puddleobjects import PuddleThread, natural_sort_key
 from ..tagsources import RetrievalError
 from ..translations import translate
 from ..util import pprint_tag, to_string
@@ -46,11 +60,11 @@ def fillItem(item, info, tracks, trackpattern):
 def strip(audio, taglist, reverse=False, mapping=None):
     if not taglist:
         if mapping:
-            return dict([(mapping.get(key, key), audio[key]) for
-                         key in audio if not key.startswith('#')])
+            return {mapping.get(key, key): audio[key] for
+                         key in audio if not key.startswith('#')}
         else:
-            return dict([(key, audio[key]) for key in audio if
-                         not key.startswith('#')])
+            return {key: audio[key] for key in audio if
+                         not key.startswith('#')}
     tags = taglist[::]
     if tags and tags[0].startswith('~'):
         reverse = True
@@ -59,18 +73,18 @@ def strip(audio, taglist, reverse=False, mapping=None):
         reverse = False
     if reverse:
         if mapping:
-            return dict([(mapping.get(key, key), audio[key]) for key in audio if key not in
-                         tags and not key.startswith('#')])
+            return {mapping.get(key, key): audio[key] for key in audio if key not in
+                         tags and not key.startswith('#')}
         else:
-            return dict([(key, audio[key]) for key in audio if key not in
-                         tags and not key.startswith('#')])
+            return {key: audio[key] for key in audio if key not in
+                         tags and not key.startswith('#')}
     else:
         if mapping:
-            return dict([(mapping.get(key, key), audio[key]) for
-                         key in taglist if key in audio and not key.startswith('#')])
+            return {mapping.get(key, key): audio[key] for
+                         key in taglist if key in audio and not key.startswith('#')}
         else:
-            return dict([(key, audio[key]) for key in taglist if
-                         key in audio and not key.startswith('#')])
+            return {key: audio[key] for key in taglist if
+                         key in audio and not key.startswith('#')}
 
 
 def tooltip(tag, mapping=None):
@@ -78,8 +92,8 @@ def tooltip(tag, mapping=None):
     if not tag:
         return translate("Tag Sources", "<b>Error in pattern</b>")
     mapping = {} if mapping is None else mapping
-    tag = dict((mapping.get(k, k), v) for k, v in tag.items()
-               if not k.startswith('#') and k not in no_disp_fields)
+    tag = {mapping.get(k, k): v for k, v in tag.items()
+               if not k.startswith('#') and k not in no_disp_fields}
 
     return pprint_tag(tag)
 
@@ -109,7 +123,7 @@ class Header(QHeaderView):
         menu.exec(event.globalPos())
 
 
-class RootItem(object):
+class RootItem:
 
     def __init__(self, data, parent=None):
         self.parentItem = parent

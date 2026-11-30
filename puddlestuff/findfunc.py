@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import math
 import os
 import re
@@ -7,14 +6,23 @@ from copy import deepcopy
 from decimal import Decimal
 from functools import partial
 
-from pyparsing import (CharsNotIn, Combine, DelimitedList, Literal, OneOrMore, ParserElement,
-                       QuotedString, Word, alphanums)
+from pyparsing import (
+    CharsNotIn,
+    Combine,
+    DelimitedList,
+    Literal,
+    OneOrMore,
+    ParserElement,
+    QuotedString,
+    Word,
+    alphanums,
+)
 
 from . import audioinfo
-from .constants import CHECKBOX, SEPARATOR, SPINBOX, SYNTAX_ERROR, SYNTAX_ARG_ERROR
+from .constants import CHECKBOX, SEPARATOR, SPINBOX, SYNTAX_ARG_ERROR, SYNTAX_ERROR
 from .funcprint import pprint
 from .puddleobjects import PuddleConfig
-from .util import PluginFunction, translate, to_list, to_string
+from .util import PluginFunction, to_list, to_string, translate
 
 numtimes = 0
 stringtags = audioinfo.stringtags
@@ -25,7 +33,7 @@ FUNC_NAME = 'func_name'
 FIELDS = 'fields'
 FUNC_MODULE = 'module'
 ARGS = 'arguments'
-KEYWORD_ARGS = set(['tags', 'm_tags', 'r_tags', 'state'])
+KEYWORD_ARGS = {'tags', 'm_tags', 'r_tags', 'state'}
 # What may follow a quote that ends a function's argument.
 _ARG_END = re.compile(r'\s*[,)]')
 # A path separator the pattern writes inside a function, kept apart from
@@ -156,14 +164,13 @@ def filenametotag(pattern, filename, checkext=False, split_dirs=True):
             else:
                 mydict[key] = new_fields[key]
     if mydict:
-        if "dummy" in mydict:
-            del (mydict["dummy"])
+        mydict.pop("dummy", None)
         return mydict
     return {}
 
 
 def load_macro_info(filename):
-    modules = defaultdict(lambda: defaultdict(lambda: {}))
+    modules = defaultdict(lambda: defaultdict(dict))
     for function in functions.values():
         if isinstance(function, PluginFunction):
             f = function.function
@@ -628,7 +635,7 @@ def apply_actions(actions, audio, state=None, ovr_fields=None):
         if ret:
             [changed.add(z) for z in ret]
             audio.update(ret)
-    return dict([(z, audio[z]) for z in changed])
+    return {z: audio[z] for z in changed}
 
 
 def apply_macros(macros, audio, state, fields=None):
@@ -777,7 +784,7 @@ class Function:
             self.function = functions[funcname]
         elif isinstance(funcname, PluginFunction):
             self.function = funcname.function
-            self.doc = [','.join([funcname.name, funcname.print_string])] + \
+            self.doc = [f'{funcname.name},{funcname.print_string}'] + \
                        [','.join(z) for z in funcname.args]
             self.info = [funcname.name, funcname.print_string]
         else:
@@ -879,7 +886,7 @@ class Function:
         self.fields = tag
 
 
-class Macro(object):
+class Macro:
     def __init__(self, filename=None):
         object.__init__(self)
         self.name = ''

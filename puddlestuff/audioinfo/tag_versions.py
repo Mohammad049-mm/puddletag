@@ -3,12 +3,11 @@ import struct
 import mutagen.id3
 from mutagen.id3 import ParseID3v1
 
-from . import apev2
-from . import id3
+from . import apev2, id3
 
 APEv2_Tag = apev2.Tag
 
-_v2_nums = set([2, 3, 4])
+_v2_nums = {2, 3, 4}
 
 ID3_V1 = 'id3_v1'
 ID3_V2 = 'id3_v2'
@@ -25,8 +24,8 @@ def apev2_values(fn):
 
 def convert_id3_frames(frames):
     mapping = id3.Tag.mapping
-    return dict((mapping.get(k, k), v.get_value())
-                for k, v in id3.handle(frames).items())
+    return {mapping.get(k, k): v.get_value()
+                for k, v in id3.handle(frames).items()}
 
 
 def fullread(fileobj, size):
@@ -88,13 +87,13 @@ def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
             try:
                 fileobj.seek(-160, 2)
                 tail = fileobj.read(160)
-            except (IOError, OSError):
+            except OSError:
                 try:
                     fileobj.seek(0, 2)
                     size = fileobj.tell()
                     fileobj.seek(0)
                     tail = fileobj.read(size)
-                except (IOError, OSError):
+                except OSError:
                     tail = b""
 
         has_v1_tag = (ID3_V1 in to_check) and len(tail) >= 128 and tail[-128:-125] == b"TAG"

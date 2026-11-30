@@ -694,18 +694,18 @@ def test_release_versions(text):
 
 @pytest.mark.parametrize('text, message', [
     ('three', "three isn't a version: write one like 3.0.0, 3.0.0b1 or 3.0.0rc1"),
-    ('3.0.0.dev1', "3.0.0.dev1 isn't a release: .dev, .post, local (+) and epoch (!) "
-                   "versions aren't released"),
-    ('3.0.0.post1', "3.0.0.post1 isn't a release: .dev, .post, local (+) and epoch (!) "
-                    "versions aren't released"),
-    ('3.0.0-1', "3.0.0-1 isn't a release: .dev, .post, local (+) and epoch (!) "
-                "versions aren't released"),
-    ('3.0.0+local', "3.0.0+local isn't a release: .dev, .post, local (+) and epoch (!) "
-                    "versions aren't released"),
-    ('1!3.0.0', "1!3.0.0 isn't a release: .dev, .post, local (+) and epoch (!) "
-                "versions aren't released"),
-    ('3.0.0b1.dev2', "3.0.0b1.dev2 isn't a release: .dev, .post, local (+) and epoch (!) "
-                     "versions aren't released"),
+    ('3.0.0.dev1', ("3.0.0.dev1 isn't a release: .dev, .post, local (+) and epoch (!) "
+                   "versions aren't released")),
+    ('3.0.0.post1', ("3.0.0.post1 isn't a release: .dev, .post, local (+) and epoch (!) "
+                    "versions aren't released")),
+    ('3.0.0-1', ("3.0.0-1 isn't a release: .dev, .post, local (+) and epoch (!) "
+                "versions aren't released")),
+    ('3.0.0+local', ("3.0.0+local isn't a release: .dev, .post, local (+) and epoch (!) "
+                    "versions aren't released")),
+    ('1!3.0.0', ("1!3.0.0 isn't a release: .dev, .post, local (+) and epoch (!) "
+                "versions aren't released")),
+    ('3.0.0b1.dev2', ("3.0.0b1.dev2 isn't a release: .dev, .post, local (+) and epoch (!) "
+                     "versions aren't released")),
     ('3.0', '3.0 needs three numbers, such as 3.0.0'),
     ('3.0.0.0', '3.0.0.0 needs three numbers, such as 3.0.0'),
     ('v3.0.0', "v3.0.0 isn't in normal form: write 3.0.0"),

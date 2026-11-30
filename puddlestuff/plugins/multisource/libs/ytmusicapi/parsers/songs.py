@@ -16,7 +16,7 @@ def parse_song_artists(data: JsonDict, index: int) -> JsonList:
         return parse_artists_runs(runs)
 
 
-# leading views word ("조회수 17억회", "播放次數：4505") or bidi mark (ur), up to the first digit  # noqa: RUF003
+# leading views word ("조회수 17억회", "播放次數：4505") or bidi mark (ur), up to the first digit
 VIEWS_PREFIX = re.compile(r"^\D*?[\s:\uff1a\u200e-\u200f\u202a-\u202e]")
 
 

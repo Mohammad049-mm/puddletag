@@ -361,7 +361,7 @@ def test_error_that_stops_the_start_says_so(tmp_path):
     # menus.txt, "When something goes wrong": "If the error stops puddletag
     # from starting, it closes once you close the message." Synthetic error:
     # a startup step replaced by one that raises.
-    code, shown, review = start_with_an_error(tmp_path, 'Close')
+    _code, shown, _review = start_with_an_error(tmp_path, 'Close')
     assert shown['informative'] == "puddletag ran into an error it didn't expect and can't start."
 
 
@@ -369,7 +369,7 @@ def test_report_a_problem_from_the_start_error_opens_the_report(tmp_path):
     # menus.txt: "**Report a problem** opens the report above, with the
     # error filled in." and "Check and edit the text, then click **Open on
     # GitHub**". Synthetic error: a startup step replaced by one that raises.
-    code, shown, review = start_with_an_error(tmp_path, '&Report a problem')
+    code, _shown, review = start_with_an_error(tmp_path, '&Report a problem')
     assert review is not None
     assert review['window_title'] == 'Report a problem'
     assert review['title'] == 'ValueError: synthetic error'

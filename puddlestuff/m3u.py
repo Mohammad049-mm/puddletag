@@ -3,7 +3,7 @@ import os
 from os.path import abspath, dirname, normpath
 from os.path import join as path_join
 
-from .audioinfo.util import lnglength, encode_fn
+from .audioinfo.util import encode_fn, lnglength
 from .findfunc import tagtofilename
 
 

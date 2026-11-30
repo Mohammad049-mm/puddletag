@@ -2,23 +2,37 @@ from collections import defaultdict
 from copy import deepcopy
 from functools import partial
 
-import mutagen.id3 as id3
 import mutagen.mp3
-
-from mutagen.aiff import AIFF, _IFFID3
+from mutagen import id3
+from mutagen.aiff import _IFFID3, AIFF
 from mutagen.dsdiff import DSDIFF
-from mutagen.dsf import DSF, _DSFID3
-from mutagen.id3 import (APIC, PairedTextFrame, TextFrame, TimeStampTextFrame,
-                         UrlFrame)
+from mutagen.dsf import DSF
+from mutagen.id3 import APIC, PairedTextFrame, TextFrame, TimeStampTextFrame, UrlFrame
 
 from . import util
 from ._compatid3 import CompatID3, update_to_v23
-
 from .constants import DEFAULT_COVER, MODES
-from .util import (CaselessDict, FILENAME, MockTag, PATH,
-                   cover_info, del_deco, fn_hash, get_mime, get_total,
-                   getdeco, info_to_dict, isempty, keys_deco, parse_image, set_total,
-                   setdeco, str_filesize, unicode_list, usertags)
+from .util import (
+    FILENAME,
+    PATH,
+    CaselessDict,
+    MockTag,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
+    get_total,
+    getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
+    set_total,
+    setdeco,
+    str_filesize,
+    unicode_list,
+    usertags,
+)
 
 TagBase = MockTag
 
@@ -36,7 +50,7 @@ def handle(audio):
     """
 
     # See the comment in for 'Tag.__tags' in 'Tag.__init__' for more info.
-    handlers = defaultdict(lambda: [])
+    handlers = defaultdict(list)
 
     for frame in audio.values():
         if frame.__class__ in frames:
@@ -194,9 +208,9 @@ text_frames.update({
     id3.TCMP: "itunescompilationflag",
     id3.TSOC: "itunescomposersortorder"})
 
-revtext_frames = dict((key, frame) for frame, key in text_frames.items())
-write_frames = dict((key, partial(create_text, key)) for
-                    key in text_frames.values())
+revtext_frames = {key: frame for frame, key in text_frames.items()}
+write_frames = {key: partial(create_text, key) for
+                    key in text_frames.values()}
 write_frames['genre'] = create_genre
 
 
@@ -235,7 +249,7 @@ time_frames = {
     id3.TDRL: "releasetime",
     id3.TDTG: "taggingtime"}
 
-revtime_frames = dict([(key, frame) for frame, key in time_frames.items()])
+revtime_frames = {key: frame for frame, key in time_frames.items()}
 write_frames.update([(key, partial(create_time, key)) for
                      key in revtime_frames])
 
@@ -294,7 +308,7 @@ def url_handler(title):
     return func
 
 
-revurl_frames = dict([(key, frame) for frame, key in url_frames.items()])
+revurl_frames = {key: frame for frame, key in url_frames.items()}
 write_frames.update([(key, partial(create_url, key)) for key in revurl_frames])
 
 uurl_frames = {
@@ -328,7 +342,7 @@ def uurl_handler(title):
     return func
 
 
-revuurl_frames = dict([(key, frame) for frame, key in uurl_frames.items()])
+revuurl_frames = {key: frame for frame, key in uurl_frames.items()}
 write_frames.update([(key, partial(create_uurl, key)) for
                      key in revuurl_frames])
 
@@ -395,8 +409,8 @@ def paired_handler(title):
     return func
 
 
-revpaired_frames = dict([(key, frame) for frame,
-                                          key in paired_textframes.items()])
+revpaired_frames = {key: frame for frame,
+                                          key in paired_textframes.items()}
 write_frames.update([(key, partial(create_paired, key)) for
                      key in revpaired_frames])
 
@@ -688,8 +702,8 @@ write_frames.update({
 
 # Dictionary containing classes from mutagen.id3 and its associated
 # handler.
-frames = dict([(key, text_handler(title)) for key,
-                                              title in text_frames.items()])
+frames = {key: text_handler(title) for key,
+                                              title in text_frames.items()}
 
 frames.update([(key, time_handler(title)) for key, title in
                time_frames.items()])
@@ -714,7 +728,7 @@ frames.update({
     id3.RVA2: rgain_handler,
     id3.USLT: uslt_handler, })
 
-revframes = dict((v, k) for k, v in frames.items())
+revframes = {v: k for k, v in frames.items()}
 
 
 def bin_to_pic(image):
@@ -764,10 +778,10 @@ class ID3FileType(mutagen.mp3.MP3):
     """See ID3 class."""
 
     def add_tags(self, ID3=ID3):
-        return super(ID3FileType, self).add_tags(ID3)
+        return super().add_tags(ID3)
 
     def load(self, filename, ID3=ID3, **kwargs):
-        return super(ID3FileType, self).load(filename, ID3, **kwargs)
+        return super().load(filename, ID3, **kwargs)
 
 
 class AIFFFileType(AIFF):
@@ -932,7 +946,7 @@ def tag_factory(id3_filetype):
                 if hasattr(frame, 'set_value'):
                     delattr(frame, 'set_value')
                 frames_copy.append(deepcopy(frame))
-            tags = handle(dict([(frame.HashKey, frame) for frame in frames_copy]))
+            tags = handle({frame.HashKey: frame for frame in frames_copy})
             for frame, (get_value, set_value) in zip(frames, funcs):
                 if get_value is not None:
                     frame.get_value = get_value
@@ -1152,7 +1166,7 @@ def tag_factory(id3_filetype):
             frames = []
             for frame in usertags(self.__tags).values():
                 frames.extend(getattr(frame, 'frames', [frame]))
-            return dict((frame.HashKey, frame) for frame in frames)
+            return {frame.HashKey: frame for frame in frames}
 
         def set_fundamentals(self, tags, mut_obj, images=None):
             self.__tags = tags

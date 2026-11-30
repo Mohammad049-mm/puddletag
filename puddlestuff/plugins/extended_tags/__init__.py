@@ -1,12 +1,11 @@
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence
 
-from ...audioinfo import commontags
-from ...constants import (LEFTDOCK, SELECTIONCHANGED,
-                          KEEP)
-from ...helperwin import BOLD, UNCHANGED, ExTags
 from ... import puddletag
-from ...puddleobjects import (settaglist)
+from ...audioinfo import commontags
+from ...constants import KEEP, LEFTDOCK, SELECTIONCHANGED
+from ...helperwin import BOLD, UNCHANGED, ExTags
+from ...puddleobjects import settaglist
 from ...translations import translate
 
 
@@ -23,7 +22,7 @@ class ExTagsPlugin(ExTags):
             ('previewModeChanged', set_pmode)]
         self.emits = ['onetomany']
 
-        super(ExTagsPlugin, self).__init__(parent, row, files, status, False)
+        super().__init__(parent, row, files, status, False)
         self.setMinimumSize(50, 50)
 
         self.okcancel.okButton.hide()
@@ -78,7 +77,7 @@ class ExTagsPlugin(ExTags):
         self.table.clearContents()
         self.table.setRowCount(0)
 
-        common, numvalues, imagetags = commontags(audios)
+        common, numvalues, _imagetags = commontags(audios)
         if '__image' in common:
             del (common['__image'])
         previews = set(audios[0].preview)

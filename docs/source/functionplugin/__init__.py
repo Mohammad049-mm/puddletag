@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 #Function plugin tutorial
 #Last updated 11 August 2010
@@ -7,8 +6,9 @@
 #There are three types of controls that are allowed in creating a dialog
 #for an Function. TEXT, COMBO and CHECKBOX correspond to a lineedit, combobox
 #and a checkbox respectively.
-from puddlestuff.constants import TEXT, COMBO, CHECKBOX
+from puddlestuff.constants import CHECKBOX, COMBO, TEXT
 from puddlestuff.functions import FuncError, format_value
+
 
 #Your function can be any normal python function. If you want it to accept
 #the tags of a file, just name the first or last argument 'tags'.
@@ -55,7 +55,7 @@ functions = {'append': append_text}
 from puddlestuff.util import PluginFunction
 
 func = PluginFunction('Append text to artist', append_text, 
-    u'Action Test: $0 -> Text: $1, Combo: $2, Checkbox: $3', 
+    'Action Test: $0 -> Text: $1, Combo: $2, Checkbox: $3', 
     [('Textbox: ', TEXT, 'Default text.'),
         ('ComboBox', COMBO, 'One', 'Two', 'Three'),
         ('Checkbox', CHECKBOX, False)])

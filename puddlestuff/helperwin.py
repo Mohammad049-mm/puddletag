@@ -1,25 +1,53 @@
-# -*- coding: utf-8 -*-
 """Dialog's that crop up along the application, but are used at at most
 one place, and aren't that complicated are put here."""
 import os
 from copy import deepcopy
 
 from PyQt6.QtCore import QItemSelectionModel, Qt, pyqtSignal
-from PyQt6.QtGui import QPalette, QBrush, QColor
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QCheckBox, QComboBox, QCompleter, \
-    QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, \
-    QPlainTextEdit, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QTextEdit, QToolButton, QVBoxLayout
+from PyQt6.QtGui import QBrush, QColor, QPalette
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QCompleter,
+    QDialog,
+    QFileDialog,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+)
 
 from . import findfunc
-from .audioinfo import commontags, FILETAGS, PATH
+from .audioinfo import FILETAGS, PATH, commontags
 from .constants import HOMEDIR, KEEP
 from .puddleobjects import (
-    get_icon, gettaglist, partial,
-    settaglist, winsettings, ListButtons, MoveButtons, OKCancel,
-    PicWidget, PuddleConfig, natural_sort_key)
+    ListButtons,
+    MoveButtons,
+    OKCancel,
+    PicWidget,
+    PuddleConfig,
+    get_icon,
+    gettaglist,
+    natural_sort_key,
+    partial,
+    settaglist,
+    winsettings,
+)
 from .translations import translate
-from .util import pprint_tag
-from .util import to_string
+from .util import pprint_tag, to_string
 
 ADD, EDIT, REMOVE = (1, 2, 3)
 UNCHANGED = 0
@@ -390,7 +418,7 @@ class ImportTextFile(QDialog):
 
 class TextEdit(QPlainTextEdit):
     def focusInEvent(self, event):
-        super(TextEdit, self).focusInEvent(event)
+        super().focusInEvent(event)
         self.selectAll()
         pos = len(self.toPlainText()) - 1
         if pos > 0:
@@ -402,7 +430,7 @@ class TextEdit(QPlainTextEdit):
         cursor = self.textCursor()
         cursor.clearSelection()
         self.setTextCursor(cursor)
-        super(TextEdit, self).focusOutEvent(event)
+        super().focusOutEvent(event)
 
 
 class EditField(QDialog):
@@ -1052,8 +1080,7 @@ class ExTags(QDialog):
                 except RuntimeError:
                     pass
             item.reset()
-            if row > max_row:
-                max_row = row
+            max_row = max(max_row, row)
             if item.status == REMOVE:
                 to_remove[row] = item
 

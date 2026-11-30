@@ -1,4 +1,3 @@
-# encoding: utf-8
 """Use the HTMLParser library to parse HTML files that aren't too bad."""
 from __future__ import annotations
 
@@ -9,23 +8,22 @@ __all__ = [
     "HTMLParserTreeBuilder",
 ]
 
-from html.parser import HTMLParser
 import re
-
+from collections.abc import Callable, Iterable
+from html.parser import HTMLParser
 from typing import (
-    Any,
-    Callable,
-    cast,
-    Dict,
-    Iterable,
-    List,
-    Optional,
     TYPE_CHECKING,
-    Tuple,
-    Type,
-    Union,
+    Any,
+    cast,
 )
 
+from bs4.builder import (
+    HTML,
+    STRICT,
+    DetectsXMLParsedAsHTML,
+    HTMLTreeBuilder,
+)
+from bs4.dammit import EntitySubstitution, UnicodeDammit
 from bs4.element import (
     AttributeDict,
     CData,
@@ -34,29 +32,20 @@ from bs4.element import (
     Doctype,
     ProcessingInstruction,
 )
-from bs4.dammit import EntitySubstitution, UnicodeDammit
-
-from bs4.builder import (
-    DetectsXMLParsedAsHTML,
-    HTML,
-    HTMLTreeBuilder,
-    STRICT,
-)
-
 from bs4.exceptions import ParserRejectedMarkup
 
 if TYPE_CHECKING:
     from bs4 import BeautifulSoup
-    from bs4.element import NavigableString
     from bs4._typing import (
         _Encoding,
         _Encodings,
         _RawMarkup,
     )
+    from bs4.element import NavigableString
 
 HTMLPARSER = "html.parser"
 
-_DuplicateAttributeHandler = Callable[[Dict[str, str], str, str], None]
+_DuplicateAttributeHandler = Callable[[dict[str, str], str, str], None]
 
 
 class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
@@ -86,7 +75,7 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
         self,
         soup: BeautifulSoup,
         *args: Any,
-        on_duplicate_attribute: Union[str, _DuplicateAttributeHandler] = REPLACE,
+        on_duplicate_attribute: str | _DuplicateAttributeHandler = REPLACE,
         **kwargs: Any,
     ):
         self.soup = soup
@@ -105,8 +94,8 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
 
         self._initialize_xml_detector()
 
-    on_duplicate_attribute: Union[str, _DuplicateAttributeHandler]
-    already_closed_empty_element: List[str]
+    on_duplicate_attribute: str | _DuplicateAttributeHandler
+    already_closed_empty_element: list[str]
     soup: BeautifulSoup
 
     def error(self, message: str) -> None:
@@ -126,7 +115,7 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
         raise ParserRejectedMarkup(message)
 
     def handle_startendtag(
-        self, tag: str, attrs: List[Tuple[str, Optional[str]]]
+        self, tag: str, attrs: list[tuple[str, str | None]]
     ) -> None:
         """Handle an incoming empty-element tag.
 
@@ -148,7 +137,7 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
     def handle_starttag(
         self,
         tag: str,
-        attrs: List[Tuple[str, Optional[str]]],
+        attrs: list[tuple[str, str | None]],
         handle_empty_element: bool = True,
     ) -> None:
         """Handle an opening tag, e.g. '<tag>'
@@ -179,8 +168,8 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
             else:
                 attr_dict[key] = value
         # print("START", tag)
-        sourceline: Optional[int]
-        sourcepos: Optional[int]
+        sourceline: int | None
+        sourcepos: int | None
         if self.soup.builder.store_line_numbers:
             sourceline, sourcepos = self.getpos()
         else:
@@ -233,7 +222,7 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
     _HEX_REFERENCE_WITH_FOLLOWING_DATA = re.compile("^([0-9a-f]+)(.*)")
 
     @classmethod
-    def _dereference_numeric_character_reference(cls, name:str) -> Tuple[str, bool, str]:
+    def _dereference_numeric_character_reference(cls, name:str) -> tuple[str, bool, str]:
         """Convert a numeric character reference into an actual character.
 
         :param name: The number of the character reference, as
@@ -260,7 +249,7 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
             base = 16
             reg = cls._HEX_REFERENCE_WITH_FOLLOWING_DATA
 
-        real_name:Optional[int] = None
+        real_name:int | None = None
         try:
             real_name = int(name, base)
         except ValueError:
@@ -345,7 +334,7 @@ class BeautifulSoupHTMLParser(HTMLParser, DetectsXMLParsedAsHTML):
 
         :param data: The text of the declaration.
         """
-        cls: Type[NavigableString]
+        cls: type[NavigableString]
         if data.upper().startswith("CDATA["):
             cls = CData
             data = data[len("CDATA[") :]
@@ -377,7 +366,7 @@ class HTMLParserTreeBuilder(HTMLTreeBuilder):
     picklable: bool = True
     NAME: str = HTMLPARSER
     features: Iterable[str] = [NAME, HTML, STRICT]
-    parser_args: Tuple[Iterable[Any], Dict[str, Any]]
+    parser_args: tuple[Iterable[Any], dict[str, Any]]
 
     #: The html.parser knows which line number and position in the
     #: original file is the source of an element.
@@ -385,8 +374,8 @@ class HTMLParserTreeBuilder(HTMLTreeBuilder):
 
     def __init__(
         self,
-        parser_args: Optional[Iterable[Any]] = None,
-        parser_kwargs: Optional[Dict[str, Any]] = None,
+        parser_args: Iterable[Any] | None = None,
+        parser_kwargs: dict[str, Any] | None = None,
         **kwargs: Any,
     ):
         """Constructor.
@@ -406,7 +395,7 @@ class HTMLParserTreeBuilder(HTMLTreeBuilder):
             if arg in kwargs:
                 value = kwargs.pop(arg)
                 extra_parser_kwargs[arg] = value
-        super(HTMLParserTreeBuilder, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         parser_args = parser_args or []
         parser_kwargs = parser_kwargs or {}
         parser_kwargs.update(extra_parser_kwargs)
@@ -416,10 +405,10 @@ class HTMLParserTreeBuilder(HTMLTreeBuilder):
     def prepare_markup(
         self,
         markup: _RawMarkup,
-        user_specified_encoding: Optional[_Encoding] = None,
-        document_declared_encoding: Optional[_Encoding] = None,
-        exclude_encodings: Optional[_Encodings] = None,
-    ) -> Iterable[Tuple[str, Optional[_Encoding], Optional[_Encoding], bool]]:
+        user_specified_encoding: _Encoding | None = None,
+        document_declared_encoding: _Encoding | None = None,
+        exclude_encodings: _Encodings | None = None,
+    ) -> Iterable[tuple[str, _Encoding | None, _Encoding | None, bool]]:
         """Run any preliminary steps necessary to make incoming markup
         acceptable to the parser.
 
@@ -445,7 +434,7 @@ class HTMLParserTreeBuilder(HTMLTreeBuilder):
 
         # Ask UnicodeDammit to sniff the most likely encoding.
 
-        known_definite_encodings: List[_Encoding] = []
+        known_definite_encodings: list[_Encoding] = []
         if user_specified_encoding:
             # This was provided by the end-user; treat it as a known
             # definite encoding per the algorithm laid out in the
@@ -453,7 +442,7 @@ class HTMLParserTreeBuilder(HTMLTreeBuilder):
             # details.)
             known_definite_encodings.append(user_specified_encoding)
 
-        user_encodings: List[_Encoding] = []
+        user_encodings: list[_Encoding] = []
         if document_declared_encoding:
             # This was found in the document; treat it as a slightly
             # lower-priority user encoding.

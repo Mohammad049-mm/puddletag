@@ -1,18 +1,33 @@
+import base64
 from copy import deepcopy
 
+from mutagen.flac import FLAC, Picture
 from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 
-from mutagen.flac import Picture, FLAC
-import base64
-
 from . import util
-from .util import (usertags, PATH,
-                   FILENAME, isempty, getdeco, setdeco, str_filesize, unicode_list,
-                   CaselessDict, del_deco, keys_deco, fn_hash, cover_info,
-                   get_total, set_total, parse_image, info_to_dict,
-                   get_mime, FieldNameError)
 from .tag_versions import tags_in_file
+from .util import (
+    FILENAME,
+    PATH,
+    CaselessDict,
+    FieldNameError,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
+    get_total,
+    getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
+    set_total,
+    setdeco,
+    str_filesize,
+    unicode_list,
+    usertags,
+)
 
 PICARGS = ('type', 'mime', 'desc', 'width', 'height', 'depth', 'data')
 
@@ -214,7 +229,7 @@ def vorbis_tag(base, name):
             # Each key as the file has it, as players may not ignore case
             # (#419); a new one in upper case, as the Vorbis comment spec
             # writes them.
-            case = dict((key.lower(), key) for key, value in audio.tags)
+            case = {key.lower(): key for key, value in audio.tags}
             newtag = {}
             for tag, value in usertags(self.__tags).items():
                 if not valid_key(tag):
@@ -224,8 +239,7 @@ def vorbis_tag(base, name):
             if self.__images:
                 if base == FLAC:
                     audio.clear_pictures()
-                    list(map(lambda p: audio.add_picture(image_to_bin(p)),
-                             self.__images))
+                    [audio.add_picture(image_to_bin(p)) for p in self.__images]
                 else:
                     newtag[case.get(COVER_KEY, COVER_KEY.upper())] = [
                         _f for _f in map(image_to_base64, self.__images) if _f]
@@ -242,7 +256,7 @@ def vorbis_tag(base, name):
             position = {}
             for index, (key, value) in enumerate(audio.tags):
                 position.setdefault(key.lower(), index)
-            saved = set(key.lower() for key in newtag)
+            saved = {key.lower() for key in newtag}
             toremove = [z for z in audio if z.lower() not in saved]
             for z in toremove:
                 del (audio[z])

@@ -354,17 +354,7 @@ def test_the_log_file_rolls_over(tmp_path):
     # its own: init_logger rewires the root logger.
     config = tmp_path / 'config'
     (config / 'puddletag').mkdir(parents=True)
-    code = '\n'.join([
-        'import logging',
-        'import logging.handlers',
-        'from puddlestuff import logger',
-        'logger.init_logger(logging.WARN)',
-        '[handler] = [h for h in logging.getLogger().handlers'
-        ' if isinstance(h, logging.handlers.RotatingFileHandler)]',
-        'handler.maxBytes = 100',
-        'for _ in range(3):',
-        "    logging.warning('x' * 60)",
-    ])
+    code = "import logging\nimport logging.handlers\nfrom puddlestuff import logger\nlogger.init_logger(logging.WARN)\n[handler] = [h for h in logging.getLogger().handlers if isinstance(h, logging.handlers.RotatingFileHandler)]\nhandler.maxBytes = 100\nfor _ in range(3):\n    logging.warning('x' * 60)"
     env = {**os.environ, 'HOME': str(tmp_path), 'PYTHONPATH': str(REPO), 'QT_QPA_PLATFORM': 'offscreen',
            'XDG_CONFIG_HOME': str(config)}
 

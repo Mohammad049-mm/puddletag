@@ -1,7 +1,7 @@
 from functools import partial
 
+from mutagen import MutagenError, apev2, id3
 from PyQt6.QtWidgets import QMessageBox
-from mutagen import MutagenError, id3, apev2
 
 from .. import audioinfo
 from ..puddleobjects import progress
@@ -35,11 +35,7 @@ def _remove_tag(f, tag):
             status['model'].deleteTag(audio=f, delete=False)
             undoable = True
             f.link(f.filepath)
-        elif tag in ('ID3', 'ID3v2') and isinstance(f, id3_chunk_tags):
-            status['model'].deleteTag(audio=f, delete=True)
-            undoable = True
-            f.link(f.filepath)
-        elif tag == 'APEv2' and getattr(f, 'apev2', False):
+        elif tag in ('ID3', 'ID3v2') and isinstance(f, id3_chunk_tags) or tag == 'APEv2' and getattr(f, 'apev2', False):
             status['model'].deleteTag(audio=f, delete=True)
             undoable = True
             f.link(f.filepath)
@@ -68,7 +64,7 @@ def remove_tag(tag, parent):
             try:
                 undoable.append(_remove_tag(f, tag))
                 yield None
-            except (IOError, OSError) as e:
+            except OSError as e:
                 filename = f[audioinfo.PATH]
                 m = translate('Defaults',
                               "An error occurred while writing to <b>{}</b>. ({})"

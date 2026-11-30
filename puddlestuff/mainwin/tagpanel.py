@@ -4,18 +4,29 @@ from copy import deepcopy
 from PyQt6 import sip
 from PyQt6.QtCore import Qt, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QBrush
-from PyQt6.QtWidgets import QApplication, QComboBox, QCompleter, QGroupBox, QHBoxLayout, \
-    QLabel, QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QCompleter,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..audioinfo import INFOTAGS
 from ..puddleobjects import ListButtons, PuddleConfig
 
 pyqtRemoveInputHook()
-from ..constants import LEFTDOCK, SELECTIONCHANGED, BLANK, KEEP, SEPARATOR
 from functools import partial
+
+from ..constants import BLANK, CONFIGDIR, KEEP, LEFTDOCK, SELECTIONCHANGED, SEPARATOR
 from ..puddlesettings import SettingsError
 from ..translations import translate
-from ..constants import CONFIGDIR
 
 
 def loadsettings():
@@ -158,7 +169,7 @@ class FrameCombo(QGroupBox):
 
         [combo.blockSignals(True) for combo in combos.values()]
         self.initCombos(True)
-        tags = dict((tag, set()) for tag in combos)
+        tags = {tag: set() for tag in combos}
         for audio in audios:
             for field in tags:
                 if field in audio:
@@ -187,8 +198,8 @@ class FrameCombo(QGroupBox):
         elif 'genre' in tags:
             combos['genre'].setCurrentIndex(0)
 
-        self._originalValues = dict([(field, str(combo.currentText()))
-                                     for field, combo in self.combos.items()])
+        self._originalValues = {field: str(combo.currentText())
+                                     for field, combo in self.combos.items()}
         self._originalValues['__image'] = deepcopy(self._status['images'])
         [combo.blockSignals(False) for combo in combos.values()]
 
@@ -388,7 +399,7 @@ class PuddleTable(QTableWidget):
         return str(self.item(row, column).text())
 
     def selectedRows(self):
-        return sorted(set(i.row() for i in self.selectedIndexes()))
+        return sorted({i.row() for i in self.selectedIndexes()})
 
 
 TABLEWIDGETBG = QTableWidgetItem().background()
@@ -464,7 +475,7 @@ class SettingsWin(QWidget):
                 d[l[2]].append(tuple(l[:-1]))
             except KeyError:
                 d[l[2]] = [tuple(l[:-1])]
-        d = dict([(i, d[v]) for i, v in enumerate(sorted(d))])  # consecutive rows
+        d = {i: d[v] for i, v in enumerate(sorted(d))}  # consecutive rows
         if self._old == d:
             return
         savesettings(d)

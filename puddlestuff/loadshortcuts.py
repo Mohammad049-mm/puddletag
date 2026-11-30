@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import os
 
 from PyQt6.QtGui import QAction
@@ -101,7 +100,7 @@ def context_menu(section, actions, filepath=None):
 def toolbar(groups, actions, controls=None):
     texts = [str(action.text()) for action in actions]
     if controls:
-        controls = dict([('widget-' + z, v) for z, v in controls.items()])
+        controls = {'widget-' + z: v for z, v in controls.items()}
     toolbar = QToolBar('Toolbar')
     for name, actionlist in groups:
         for action in actionlist:
@@ -154,6 +153,6 @@ def get_actions(parent, filepath=None):
     actions = []
     for section in cparser.sections():
         if section.startswith('shortcut'):
-            values = dict([(str(k), v) for k, v in setting[section].items()])
+            values = {str(k): v for k, v in setting[section].items()}
             actions.append(create_action(parent, **values))
     return actions

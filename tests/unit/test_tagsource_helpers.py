@@ -18,8 +18,14 @@ import pytest
 
 from puddlestuff import tagsources, version_string
 from puddlestuff.audioinfo import DATA
-from puddlestuff.tagsources import (RetrievalError, discogs, find_id, get_encoding,
-                                    iri_to_uri, parse_searchstring)
+from puddlestuff.tagsources import (
+    RetrievalError,
+    discogs,
+    find_id,
+    get_encoding,
+    iri_to_uri,
+    parse_searchstring,
+)
 
 # preferences.txt: "The default names puddletag, its version and its
 # address, as MusicBrainz asks of every program" ("Application

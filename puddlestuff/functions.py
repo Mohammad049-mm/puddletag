@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # functions.py
 
 # Copyright (C) 2008-2010 concentricpuddle, GPLv2
@@ -40,14 +39,14 @@ import os
 import re
 import traceback
 from collections import defaultdict
-from unidecode import unidecode
 
 import mutagen
 import pyparsing
+from unidecode import unidecode
 
 from . import audioinfo
 from .audioinfo import encode_fn, tag_versions
-from .puddleobjects import (safe_name, fnmatch, natural_sort_key)
+from .puddleobjects import fnmatch, natural_sort_key, safe_name
 
 PATH = audioinfo.PATH
 DIRPATH = audioinfo.DIRPATH
@@ -131,7 +130,7 @@ def caps(text):
 def caps2(text):
     # Capitalizes the first letter of each word in string and
     # leaves all other characters unchanged.
-    upcase = set(i for i, char in enumerate(text) if char.upper() == char)
+    upcase = {i for i, char in enumerate(text) if char.upper() == char}
     return "".join(ch.upper() if i in upcase else ch
                    for i, ch in enumerate(text.title()))
 
@@ -140,7 +139,7 @@ def caps3(text):
     # Capitalizes the first letter of the string and converts
     # the rest to lower case.
     try:
-        start = re.search(r"\w", text, re.U).start(0)
+        start = re.search(r"\w", text, re.UNICODE).start(0)
     except AttributeError:
         return text
     return text[:start] + text[start].upper() + text[start + 1:].lower()
@@ -248,7 +247,7 @@ def import_text(m_tags, p_pattern, r_tags):
     try:
         with open(filename, 'tr', encoding='utf-8') as textfile:
             return textfile.read()
-    except EnvironmentError:
+    except OSError:
         return
     except UnicodeDecodeError:
         return
@@ -285,9 +284,8 @@ def less(text, text1):
 def _load_image(filename):
     try:
         return {'data': open(filename, 'rb').read()}
-    except EnvironmentError:
+    except OSError:
         traceback.print_exc()
-        pass
 
 
 def load_images(r_tags, filepatterns, desc, matchcase, state=None):
@@ -549,8 +547,8 @@ def remove_except(tags, fields):
     '''Remove all fields except, "Remove fields except: $1"
 &Field list (; separated):, text, '''
     fields = [field.strip() for field in fields.split(';')]
-    ret = dict([(field, '') for field in audioinfo.usertags(tags)
-                if field not in fields])
+    ret = {field: '' for field in audioinfo.usertags(tags)
+                if field not in fields}
     if '__image' not in fields:
         ret['__image'] = []
     if ret:
@@ -657,7 +655,7 @@ Match &Case, check"""
         m_text = [text]
 
     if not check_truth(matchcase):
-        flags = re.UNICODE | re.I
+        flags = re.UNICODE | re.IGNORECASE
     else:
         flags = re.UNICODE
 
@@ -667,7 +665,7 @@ Match &Case, check"""
         if not group:
             d = {}
         elif groups:
-            d = dict([(i, z if z is not None else "") for i, z in enumerate(groups, 1)])
+            d = {i: z if z is not None else "" for i, z in enumerate(groups, 1)}
             d[0] = group
         else:
             d = {1: group, 0: group}
@@ -930,20 +928,20 @@ def update_from_tag(r_tags, fields, tag='APEv2'):
             values = tag.usertags if tag is not None else None
         if values is None:
             return
-    except (EnvironmentError, mutagen.MutagenError):
+    except (OSError, mutagen.MutagenError):
         return
-    values = dict((k, v) for k, v in values.items() if not k.startswith('__'))
+    values = {k: v for k, v in values.items() if not k.startswith('__')}
     fields = [_f for _f in [z.strip() for z in fields.split(';')] if _f]
     if not fields:
         return values
     else:
         if fields[0].startswith('~'):
             fields[0] = fields[0][1:]
-            return dict([(k, v) for k, v in values.items()
-                         if k not in fields])
+            return {k: v for k, v in values.items()
+                         if k not in fields}
         else:
-            return dict([(k, v) for k, v in values.items()
-                         if k in fields])
+            return {k: v for k, v in values.items()
+                         if k in fields}
 
 
 def upper(text):

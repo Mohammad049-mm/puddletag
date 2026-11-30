@@ -7,15 +7,29 @@ from copy import copy, deepcopy
 from errno import EEXIST
 from operator import itemgetter
 from xml.sax.saxutils import escape as escape_html
-from mutagen import MutagenError
 
+from mutagen import MutagenError
 from PyQt6.QtGui import QAction
 
-from . import translations, constants
-from .audioinfo import (FILETAGS, setmodtime, PATH, FILENAME,
-                        EXTENSION, FILENAME_NO_EXT, MockTag, DIRPATH, DIRNAME, READONLY, fn_hash, isempty, encode_fn, decode_fn)
-from .constants import BLANK, SEPARATOR, LOG_FILENAME
-from .puddleobjects import (issubfolder, safe_name)
+from . import constants, translations
+from .audioinfo import (
+    DIRNAME,
+    DIRPATH,
+    EXTENSION,
+    FILENAME,
+    FILENAME_NO_EXT,
+    FILETAGS,
+    PATH,
+    READONLY,
+    MockTag,
+    decode_fn,
+    encode_fn,
+    fn_hash,
+    isempty,
+    setmodtime,
+)
+from .constants import BLANK, LOG_FILENAME, SEPARATOR
+from .puddleobjects import issubfolder, safe_name
 
 translate = translations.translate
 
@@ -67,14 +81,14 @@ def rename(oldpath, newpath):
         return False
     if os.path.exists(newpath):
         if not os.path.samefile(oldpath, newpath):
-            raise RenameError(IOError(EEXIST, os.strerror(EEXIST),
+            raise RenameError(OSError(EEXIST, os.strerror(EEXIST),
                                       newpath), oldpath, newpath)
         return _rename_same_file(oldpath, newpath)
 
     if not os.path.exists(os.path.dirname(newpath)):
         try:
             os.makedirs(os.path.dirname(newpath))
-        except EnvironmentError as e:
+        except OSError as e:
             e.strerror = translate('Errors',
                                    "Couldn't create intermediate directory: {}"
                                    ).format(decode_fn(os.path.dirname(newpath)))
@@ -83,11 +97,11 @@ def rename(oldpath, newpath):
     try:
         os.rename(oldpath, newpath)
         return True
-    except EnvironmentError as e:
+    except OSError:
         try:
             shutil.move(oldpath, newpath)
             return True
-        except EnvironmentError as e:
+        except OSError as e:
             # Copied, but the original couldn't be removed: drop the copy.
             if os.path.exists(oldpath) and os.path.exists(newpath):
                 os.remove(newpath)
@@ -101,16 +115,16 @@ def _rename_same_file(oldpath, newpath):
     temp = os.path.join(os.path.dirname(oldpath), '.puddletag-' + uuid.uuid4().hex)
     try:
         os.rename(oldpath, temp)
-    except EnvironmentError as e:
+    except OSError as e:
         raise RenameError(e, oldpath, newpath)
     if os.path.exists(newpath):
         # A hard link: a different name, not a case change.
         os.rename(temp, oldpath)
-        raise RenameError(IOError(EEXIST, os.strerror(EEXIST),
+        raise RenameError(OSError(EEXIST, os.strerror(EEXIST),
                                   newpath), oldpath, newpath)
     try:
         os.rename(temp, newpath)
-    except EnvironmentError as e:
+    except OSError as e:
         os.rename(temp, oldpath)
         raise RenameError(e, oldpath, newpath)
     return True
@@ -125,7 +139,7 @@ def rename_dir(filename, olddir, newdir):
             os.makedirs(parent)
         os.rename(olddir, newdir)
         return True
-    except EnvironmentError as e:
+    except OSError as e:
         if issubfolder(olddir, newdir, None):
             e.strerror = translate('Errors',
                                    "Cannot move directory to a subdirectory within itself.")
@@ -243,11 +257,11 @@ def split_by_tag(tracks, main='artist', secondary='album'):
         return to_string(t.get(f)).strip()
 
     if secondary:
-        ret = defaultdict(lambda: defaultdict(lambda: []))
+        ret = defaultdict(lambda: defaultdict(list))
         [ret[get(track, main)]
          [get(track, secondary)].append(track) for track in tracks]
     else:
-        ret = defaultdict(lambda: [])
+        ret = defaultdict(list)
         [ret[to_string(track.get(main))].append(track) for track in tracks]
     return ret
 
@@ -312,12 +326,12 @@ def write(audio, tags, save_mtime=True, justrename=False):
         preview = audio.preview
         audio.preview = {}
 
-    fn_fields = dict((key, tags[key]) for key in FILETAGS if key in tags)
+    fn_fields = {key: tags[key] for key in FILETAGS if key in tags}
 
-    undo = dict([(field, copy(audio.get(field, [])))
+    undo = {field: copy(audio.get(field, []))
                  for field in tags if
                  (field not in fn_fields and
-                  tags.get(field, '') != audio.get(field, ''))])
+                  tags.get(field, '') != audio.get(field, ''))}
 
     if '__image' in tags:
         if not audio.IMAGETAGS:
@@ -339,7 +353,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
                 audio.save()
             elif not user_only and not renamed:
                 return {}
-    except EnvironmentError as e:
+    except OSError as e:
         audio.update(undo)
         audio.preview = preview
         # A rename error is logged where the user is told of it.
@@ -361,7 +375,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
             setmodtime(audio.filepath, audio.accessed, audio.modified)
         else:
             os.utime(audio.dirpath, None)
-    except EnvironmentError as ex:
+    except OSError as ex:
         logging.error("Could not set modification time for file or directory.")
         logging.exception(ex)
     return undo
@@ -394,10 +408,10 @@ def separator(parent=None):
 
 
 def without_file(tags):
-    return dict([(key, tags[key]) for key in tags if key not in FILETAGS])
+    return {key: tags[key] for key in tags if key not in FILETAGS}
 
 
-class PluginFunction(object):
+class PluginFunction:
     def __init__(self, name, function, pprint, args=None, desc=None):
         self.name = name
         self.function = function

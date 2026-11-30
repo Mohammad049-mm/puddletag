@@ -109,7 +109,7 @@ def test_read_keeps_an_equals_sign_in_a_value(web_server, cddb):
     # = is in that range.
     body = entry('DISCID=0c025603', 'DTITLE=Some Artist / Some Album', 'TTITLE0=1 + 1 = 2')
 
-    status, data = served_read(web_server, cddb, body)
+    _status, data = served_read(web_server, cddb, body)
 
     assert data['TTITLE0'] == '1 + 1 = 2'
 
@@ -129,7 +129,7 @@ def test_read_translates_escapes(web_server, cddb, value, expected):
     # programs must translate these sequences to the appropriate characters".
     body = entry('DISCID=0c025603', 'DTITLE=Some Artist / Some Album', 'TTITLE0=' + value)
 
-    status, data = served_read(web_server, cddb, body)
+    _status, data = served_read(web_server, cddb, body)
 
     assert data['TTITLE0'] == expected
 
@@ -148,7 +148,7 @@ def test_read_joins_continued_lines_before_translating(web_server, cddb, lines, 
     # Manufactured for MCA Records Inc."
     body = entry('DISCID=0c025603', 'DTITLE=Some Artist / Some Album', *lines)
 
-    status, data = served_read(web_server, cddb, body)
+    _status, data = served_read(web_server, cddb, body)
 
     assert data['EXTD'] == expected
 
@@ -256,7 +256,7 @@ def test_level_6_reply_is_utf8(web_server, cddb):
     body = reply("211 Found inexact matches, list follows (until terminating `.')",
                  'rock 0c025603 Café / Déjà vu', '.')
 
-    status, matches = served_query(web_server, cddb, body)
+    _status, matches = served_query(web_server, cddb, body)
 
     assert matches[0]['title'] == 'Café / Déjà vu'
 
@@ -299,7 +299,7 @@ def test_level_5_reply_is_latin1(web_server, cddb, monkeypatch):
     body = reply("211 Found inexact matches, list follows (until terminating `.')",
                  'rock 0c025603 Café / Déjà vu', '.')
 
-    status, matches = served_query(web_server, cddb, body.encode('latin-1'))
+    _status, matches = served_query(web_server, cddb, body.encode('latin-1'))
 
     assert matches[0]['title'] == 'Café / Déjà vu'
 
@@ -309,7 +309,7 @@ def test_level_6_reply_that_is_not_utf8(web_server, cddb):
     # entries must be in the US-ASCII, ISO-8859-1 ... or UTF-8" allows.
     body = entry('DISCID=0c025603', 'DTITLE=Café / Déjà vu', 'TTITLE0=Naïve')
 
-    status, data = served_read(web_server, cddb, body.encode('latin-1'))
+    _status, data = served_read(web_server, cddb, body.encode('latin-1'))
 
     assert (data['DTITLE'], data['TTITLE0']) == ('Café / Déjà vu', 'Naïve')
 
@@ -319,7 +319,7 @@ def test_read_keeps_the_space_where_a_line_was_split(web_server, cddb):
     # contained on those lines should be concatenated"
     body = entry('DISCID=0c025603', 'TTITLE0=Part one of a long ', 'TTITLE0=title')
 
-    status, data = served_read(web_server, cddb, body)
+    _status, data = served_read(web_server, cddb, body)
 
     assert data['TTITLE0'] == 'Part one of a long title'
 

@@ -1,10 +1,13 @@
-import os, re, sys
+import os
+import re
+import sys
 
 plugin_libs = os.path.join(os.path.dirname(__file__), "libs")
 if os.path.exists(plugin_libs) and plugin_libs not in sys.path:
     sys.path.insert(0, plugin_libs)
 
 import requests
+
 try:
     from ytmusicapi import YTMusic
 except Exception:

@@ -9,12 +9,17 @@ import threading
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QPoint, QThread, Qt
+from PyQt6.QtCore import QPoint, Qt, QThread
 from PyQt6.QtWidgets import QApplication, QMessageBox, QPushButton, QTextEdit
 
 from puddlestuff import audioinfo
 from puddlestuff.constants import CONFIGDIR
-from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
+from puddlestuff.masstag.dialogs import (
+    MassTagEdit,
+    MassTagWindow,
+    MTProfileEdit,
+    TSProfileEdit,
+)
 from puddlestuff.tagsources import RetrievalError, discogs
 
 pytestmark = pytest.mark.ui
@@ -423,7 +428,7 @@ def test_track_below_the_track_percentage_is_left_alone(
     # albums; the retrieved titles differ from the files'.
     SyntheticSource.albums = [({'album': 'Album A', 'artist': 'Artist A'},
                                [dict(t, title=f'Other {t["track"]}') for t in tracks(genre='Synth')])]
-    window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
+    window, _files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
     search(user, qtbot, mainwin, window)
     no_previews(mainwin)
 
@@ -556,7 +561,7 @@ def test_fields_limit_what_is_retrieved(mainwin, user, album, qtbot):
 # albums.
 
 def test_stop_ends_the_lookup_when_a_source_finds_nothing(mainwin, user, album, qtbot):
-    files, window = album
+    _files, window = album
     SecondSource.albums = [(ALBUM_A, tracks(genre='Two'))]
     create_profile(user, qtbot, window, 'Synthetic',
                    [{'source': 'Synthetic Source', 'if_no_results': 'Stop'},
@@ -854,7 +859,7 @@ def test_no_valid_match_is_logged_when_no_file_gets_a_track(
         mainwin, make_audio, tmp_path, qtbot, user):
     SyntheticSource.albums = [(ALBUM_A, [dict(t, title=f'Other {t["track"]}')
                                          for t in tracks(genre='Synth')])]
-    window, files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
+    window, _files = run_album(user, qtbot, mainwin, make_audio, tmp_path)
     log = search(user, qtbot, mainwin, window)
     no_previews(mainwin)
     assert 'Valid matches were found for the album.' not in log
@@ -1476,7 +1481,7 @@ def test_duplicate_tag_source_copies_its_options(mainwin, user, qtbot):
 
 def test_moving_a_tag_source_changes_the_polling_order(mainwin, user, album, qtbot):
     # tut5:65 "Each tag source will be polled in the order listed here."
-    files, window = album
+    _files, window = album
     SyntheticSource.albums = [(ALBUM_A, tracks(genre='One'))]
     SecondSource.albums = [(ALBUM_A, tracks(genre='Two'))]
     editor, profiles = two_sources_editor(user, qtbot, window)
@@ -1967,7 +1972,7 @@ def test_a_failing_source_set_to_stop_ends_the_lookup(mainwin, user, album, qtbo
     # retrieved results". The docs don't describe a source that fails; it
     # pins what the program does: a source that fails finds nothing.
     # Synthetic files and albums.
-    files, window = album
+    _files, window = album
     SyntheticSource.search_errors = {'Album A': RetrievalError('synthetic search failure')}
     SecondSource.albums = [(ALBUM_A, tracks(genre='Second'))]
     create_profile(user, qtbot, window, 'Synthetic',

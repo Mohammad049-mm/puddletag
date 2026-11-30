@@ -40,13 +40,43 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 from pathlib import Path
 
-from PyQt6.QtCore import (QBuffer, QEvent, QIODevice, QItemSelection, QItemSelectionModel, QLocale,
-                          QModelIndex, QPoint, QPointF, QRect, Qt)
-from PyQt6.QtGui import (QBrush, QColor, QFont, QFontInfo, QIcon, QImage, QLinearGradient, QPainter,
-                         QPainterPath, QPen, QPolygonF, QRadialGradient)
+from PyQt6.QtCore import (
+    QBuffer,
+    QEvent,
+    QIODevice,
+    QItemSelection,
+    QItemSelectionModel,
+    QLocale,
+    QModelIndex,
+    QPoint,
+    QPointF,
+    QRect,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QBrush,
+    QColor,
+    QFont,
+    QFontInfo,
+    QIcon,
+    QImage,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPolygonF,
+    QRadialGradient,
+)
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QDockWidget, QFileDialog,
-                             QInputDialog, QMessageBox)
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QDialog,
+    QDockWidget,
+    QFileDialog,
+    QInputDialog,
+    QMessageBox,
+)
 
 DOCS = Path(__file__).resolve().parent
 WORK_NAME = 'puddletag-screenshots'

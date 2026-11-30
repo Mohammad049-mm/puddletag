@@ -8,7 +8,14 @@ import threading
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from puddlestuff.puddleobjects import ProgressWin, progress
 
@@ -208,6 +215,6 @@ def test_a_file_before_the_last_that_fails_asks_whether_to_continue(parent, qtbo
     dialogs.answer('QMessageBox.exec', Yes)
     progress(func, 'Writing ', 2, lambda: done.append(True))(parent)
     qtbot.waitUntil(lambda: bool(done))
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.exec'
     assert args[0].text() == 'Failed <b>01.mp3</b><br /> Do you want to continue?'

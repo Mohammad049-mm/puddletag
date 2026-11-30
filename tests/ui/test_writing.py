@@ -8,7 +8,13 @@ import os
 import mutagen
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox, QStyle, QStyleOptionButton
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QMessageBox,
+    QStyle,
+    QStyleOptionButton,
+)
 
 from puddlestuff import audioinfo
 
@@ -76,7 +82,7 @@ def test_one_file(mainwin, loaded, dialogs):
     model, paths = loaded
     dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     mainwin.writeTags(iter([{'título': ['x']}]), [0])
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert 'título' in message and 'VorbisComment' in message
     assert unchanged(model, paths)
 
@@ -87,7 +93,7 @@ def test_several_files(mainwin, loaded, dialogs, qtbot):
     dialogs.answer('QMessageBox.exec', QMessageBox.StandardButton.No)
     mainwin.writeTags(iter([{'título': ['x']}] * 2), [0, 1])
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (box,), kwargs)] = dialogs.calls
+    [(_name, (box,), _kwargs)] = dialogs.calls
     assert 'título' in box.text() and 'VorbisComment' in box.text()
     assert unchanged(model, paths)
 
@@ -126,7 +132,7 @@ def test_unexpected_error_one_file(user, loaded, dialogs, qtbot):
     user.type('New')
     user.press(Qt.Key.Key_Return)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert '01.flac' in message
     assert model.taginfo[0]['title'] == ['One']
     assert not user.action('&Undo').isEnabled()
@@ -145,7 +151,7 @@ def test_unexpected_error_several_files(user, loaded, dialogs, qtbot):
     user.type('New')
     user.press(Qt.Key.Key_Return)
     qtbot.waitUntil(lambda: mutagen.File(str(paths[1]))['title'] == ['New'])
-    [(name, (box,), kwargs)] = dialogs.calls
+    [(_name, (box,), _kwargs)] = dialogs.calls
     assert '01.flac' in box.text()
     assert [audio['title'] for audio in model.taginfo] == [['One'], ['New']]
 
@@ -188,14 +194,14 @@ def test_the_last_file_gets_a_plain_warning(three, user, qtbot, dialogs):
     # Undo: "If a file can't be written, puddletag says so as it does for
     # any write and goes on with the other files"; nothing is left to go on
     # with after the last file, so it gets a plain warning, as Undo's does.
-    model, paths = three
+    _model, paths = three
     os.chmod(paths[2], 0o444)
     dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     title_all(user)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
     user.activate()
     assert questions(dialogs) == []
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.warning' and str(paths[2]) in args[2]
     assert titles_in_files(paths) == [['New'], ['New'], ['Three']]
 
@@ -213,7 +219,7 @@ def test_one_read_only_file(user, loaded, dialogs, qtbot):
     user.type('New')
     user.press(Qt.Key.Key_Return)
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert 'Permission denied' in message and str(paths[0]) in message
     assert unchanged(model, paths)
     assert not user.action('&Undo').isEnabled()

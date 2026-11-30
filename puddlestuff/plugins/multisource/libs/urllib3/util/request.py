@@ -22,7 +22,7 @@ SKIPPABLE_HEADERS = frozenset(["accept-encoding", "host", "user-agent"])
 ACCEPT_ENCODING = "gzip,deflate"
 try:
     try:
-        import brotlicffi as _unused_module_brotli  # type: ignore[import-not-found] # noqa: F401
+        import brotlicffi as _unused_module_brotli  # type: ignore[import-not-found]
     except ImportError:
         import brotli as _unused_module_brotli  # type: ignore[import-not-found] # noqa: F401
 except ImportError:
@@ -32,7 +32,7 @@ else:
 
 try:
     if sys.version_info >= (3, 14):
-        from compression import zstd as _unused_module_zstd  # noqa: F401
+        from compression import zstd as _unused_module_zstd
     else:
         from backports import zstd as _unused_module_zstd  # noqa: F401
 except ImportError:

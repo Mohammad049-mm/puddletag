@@ -367,7 +367,7 @@ def test_save_playlist_with_every_row_filtered_out(mainwin, user, dialogs, music
     # to a playlist, or every file when none is selected." With a filter
     # hiding every row the command stays enabled and does nothing (docs-silent;
     # the maintainer's decision).
-    table, paths = music
+    table, _paths = music
     filter_table(user, mainwin, 'nomatch')
     qtbot.waitUntil(lambda: table.model().rowCount() == 0)
     assert user.action('Sa&ve playlist').isEnabled()
@@ -400,7 +400,7 @@ def test_save_playlist_unwritable(user, dialogs, music, tmp_path, request):
     # write shows an error message and writes nothing (docs-silent; the
     # maintainer's decision).
     assert os.getuid() != 0, 'root writes anywhere'
-    table, paths = music
+    _table, _paths = music
     locked = tmp_path / 'locked'
     locked.mkdir()
     locked.chmod(0o500)

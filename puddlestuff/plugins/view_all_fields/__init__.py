@@ -2,15 +2,22 @@ import os
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QFrame, QHBoxLayout, QInputDialog, QLabel, \
-    QPushButton, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
 
-from ...puddlesettings import add_config_widget
 from ... import puddletag
-from ...puddletag import status
 from ...constants import SAVEDIR
-from ...puddleobjects import (natural_sort_key, ListButtons,
-                              ListBox, PuddleConfig)
+from ...puddleobjects import ListBox, ListButtons, PuddleConfig, natural_sort_key
+from ...puddlesettings import add_config_widget
+from ...puddletag import status
 from ...tagmodel import TableHeader
 from ...translations import translate
 
@@ -140,8 +147,7 @@ class ButtonsAndList(QFrame):
         l = self.listbox.item
         patterns = [str(l(z).text()) for z in range(self.listbox.count())]
         row = self.listbox.currentRow()
-        if row < 0:
-            row = 0
+        row = max(row, 0)
         (text, ok) = QInputDialog().getItem(self, 'puddletag',
                                             self.addText, patterns, row)
         if ok:

@@ -5,13 +5,12 @@ from operator import itemgetter
 from .. import constants
 from ..audioinfo import FILENAME
 from ..findfunc import filenametotag
+from ..mainwin.tagsources import DEFAULT_REGEXP, apply_regexps
+from ..mainwin.tagsources import strip as strip_fields
 from ..puddleobjects import natural_sort_key, ratio
 from ..tagsources import RetrievalError
 from ..translations import translate
 from ..util import sorted_split_by_field, split_by_field, to_string
-from ..mainwin.tagsources import (strip as strip_fields,
-                                  DEFAULT_REGEXP,
-                                  apply_regexps)
 
 
 def set_status(v):
@@ -100,7 +99,7 @@ NO_VALID_FOUND = translate("Masstagging",
                            '<b>No valid matches were found for the album.</b>')
 
 
-class MassTagFlag(object):
+class MassTagFlag:
 
     def __init__(self):
         self.stop = False
@@ -131,7 +130,7 @@ def check_result(result, audios):
                 num = int(num.split('/')[0])
             except (TypeError, ValueError):
                 continue
-            max_num = num if num > max_num else max_num
+            max_num = max(max_num, num)
         if max_num != 0 and max_num == len(result.tracks):
             return True
 
@@ -141,7 +140,7 @@ def check_result(result, audios):
 
 
 def combine_tracks(track1, track2):
-    ret = defaultdict(lambda: [])
+    ret = defaultdict(list)
 
     for key, value in list(track2.items()) + list(track1.items()):
         if not isinstance(value, (list, tuple)):
@@ -258,7 +257,7 @@ def match_files(files, tracks, minimum=0.7, keys=None, jfdi=False,
     ret = {}
     replace_tracknumbers(files, tracks)
     assigned = {}
-    matched = defaultdict(lambda: {})
+    matched = defaultdict(dict)
     b = False
 
     for f_index, f in enumerate(files):
@@ -329,7 +328,7 @@ def match_files(files, tracks, minimum=0.7, keys=None, jfdi=False,
                    brute_force_results(unmatched_files, unmatched_tracks).items())
 
     if existing:
-        ret = dict((f, dict_difference(f, r)) for f, r in ret.items())
+        ret = {f: dict_difference(f, r) for f, r in ret.items()}
 
     if as_index:
         return ret, ret_indexes
@@ -541,7 +540,7 @@ def to_int(v):
     return int(to_string(v).split('/')[0])
 
 
-class MassTagProfile(object):
+class MassTagProfile:
 
     def __init__(self, name=DEFAULT_NAME, desc='', fields=None, files=None,
                  file_pattern=DEFAULT_PATTERN, profiles=None, album_bound=0.50,
@@ -614,7 +613,7 @@ class MassTagProfile(object):
             yield profile.matched, profile.results, profile
 
 
-class Result(object):
+class Result:
 
     def __init__(self, info=None, tracks=None, tag_source=None):
         object.__init__(self)
@@ -653,7 +652,7 @@ class Result(object):
         self._update_merged()
 
 
-class TagSourceProfile(object):
+class TagSourceProfile:
 
     def __init__(self, files=None, tag_source=None, fields=None,
                  if_no_result=CONTINUE, replace_fields=None):

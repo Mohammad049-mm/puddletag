@@ -1,10 +1,16 @@
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QShortcut
-from PyQt6.QtWidgets import QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QInputDialog, QPushButton, \
-    QVBoxLayout
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QInputDialog,
+    QPushButton,
+    QVBoxLayout,
+)
 
-from ..puddleobjects import (PuddleConfig, ListBox,
-                             ListButtons)
+from ..puddleobjects import ListBox, ListButtons, PuddleConfig
 from ..translations import translate
 
 
@@ -119,8 +125,7 @@ class SettingsWin(QFrame):
         l = self.listbox.item
         patterns = [str(l(z).text()) for z in range(self.listbox.count())]
         row = self.listbox.currentRow()
-        if row < 0:
-            row = 0
+        row = max(row, 0)
         (text, ok) = QInputDialog().getItem(self, 'puddletag',
                                             translate("Pattern Settings", 'Enter a pattern'), patterns, row)
         if ok:

@@ -68,42 +68,18 @@ try:
 
     has_simplejson = True
 except ImportError:
-    import json
+    pass
 
 if has_simplejson:
-    from simplejson import JSONDecodeError  # type: ignore[import-not-found]
+    pass  # type: ignore[import-not-found]
 else:
-    from json import JSONDecodeError
+    pass
 
 # Keep OrderedDict for backwards compatibility.
-from collections import OrderedDict
-from collections.abc import Callable, Mapping, MutableMapping
-from http import cookiejar as cookielib
-from http.cookies import Morsel
-from io import StringIO
 
 # --------------
 # Legacy Imports
 # --------------
-from urllib.parse import (
-    quote,
-    quote_plus,
-    unquote,
-    unquote_plus,
-    urldefrag,
-    urlencode,
-    urljoin,
-    urlparse,
-    urlsplit,
-    urlunparse,
-)
-from urllib.request import (
-    getproxies,
-    getproxies_environment,
-    parse_http_list,
-    proxy_bypass,
-    proxy_bypass_environment,  # type: ignore[attr-defined]  # https://github.com/python/cpython/issues/145331
-)
 
 builtin_str = str
 str = str

@@ -125,7 +125,7 @@ def test_natural_sort_key_against_another_type():
     # The docs don't say. Synthetic text.
     assert (natural_sort_key('a') == 'a') is False
     with pytest.raises(TypeError):
-        natural_sort_key('a') < 'a'
+        natural_sort_key('a') < 'a'  # noqa: B015
 
 
 def test_getfiles_skips_a_missing_path_and_yields_a_file(tmp_path):

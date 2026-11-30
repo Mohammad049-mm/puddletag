@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Module for importing music libraries into puddletag.
 
 See puddlestuff.libraries.quodlibetlib for an example implementation.
@@ -14,17 +13,29 @@ from collections import defaultdict
 from functools import partial
 
 from PyQt6.QtCore import QObject, Qt, pyqtRemoveInputHook, pyqtSignal
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QDialog, QFrame, QHBoxLayout, QLineEdit, \
-    QListWidget, QMessageBox, QPushButton, QStackedWidget, QStyle, QTreeWidget, QTreeWidgetItem, QVBoxLayout, \
-    QWidget
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLineEdit,
+    QListWidget,
+    QMessageBox,
+    QPushButton,
+    QStackedWidget,
+    QStyle,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from . import libraries
-
 from .constants import RIGHTDOCK
-from .puddleobjects import (winsettings, OKCancel,
-                            ProgressWin, PuddleThread)
-from .util import to_string
+from .puddleobjects import OKCancel, ProgressWin, PuddleThread, winsettings
 from .translations import translate
+from .util import to_string
 
 pyqtRemoveInputHook()
 
@@ -391,7 +402,7 @@ class LibraryTree(QTreeWidget):
         album_field = 'album'
 
         tracks = self.library.search(text)
-        grouped = defaultdict(lambda: defaultdict(lambda: []))
+        grouped = defaultdict(lambda: defaultdict(list))
 
         def add_track(track):
             artist = to_string(track.get(artist_field, ''))
@@ -410,8 +421,8 @@ class LibraryTree(QTreeWidget):
         if self.__searchResults:
             return
         if tracks:
-            data = set([to_string(track.get['artist'], '')
-                        for track in tracks])
+            data = {to_string(track.get['artist'], '')
+                        for track in tracks}
         else:
             data = set(artists)
 

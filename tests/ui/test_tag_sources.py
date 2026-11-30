@@ -11,17 +11,45 @@ from pathlib import Path
 
 import mutagen.id3
 import pytest
-from PyQt6.QtCore import (QBuffer, QIODevice, QModelIndex, QObject, QPoint, Qt, QTimer, QTranslator, QUrl,
-                          pyqtSlot)
+from PyQt6.QtCore import (
+    QBuffer,
+    QIODevice,
+    QModelIndex,
+    QObject,
+    QPoint,
+    Qt,
+    QTimer,
+    QTranslator,
+    QUrl,
+    pyqtSlot,
+)
 from PyQt6.QtGui import QDesktopServices, QImage
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QLabel, QLineEdit, QMenu, QMessageBox,
-                             QPushButton, QSpinBox, QStyle, QStyleOptionViewItem, QToolButton)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QSpinBox,
+    QStyle,
+    QStyleOptionViewItem,
+    QToolButton,
+)
 
 from puddlestuff import audioinfo, tagsources
 from puddlestuff.constants import CHECKBOX, COMBO, CONFIGDIR, SPINBOX, TEXT
 from puddlestuff.mainwin.tagsources import SimpleDialog, SortOptionEditor
 from puddlestuff.puddleobjects import PuddleConfig
-from puddlestuff.tagsources import CDDB, RetrievalError, SubmissionError, freedb, write_log
+from puddlestuff.tagsources import (
+    CDDB,
+    RetrievalError,
+    SubmissionError,
+    freedb,
+    write_log,
+)
 
 pytestmark = pytest.mark.ui
 
@@ -330,7 +358,7 @@ def test_picking_an_album_previews_its_tracks_in_file_order(mainwin, make_audio,
     # files." Step 8: "The matching process will "connect" each file to a
     # retrieved track. Going from track 1 to the end." Step 9: "puddletag
     # will now be in **Preview Mode**." (synthetic files and source)
-    window, paths, source = picked_alpha(mainwin, make_audio, tmp_path, qtbot, user)
+    _window, paths, source = picked_alpha(mainwin, make_audio, tmp_path, qtbot, user)
 
     assert previews(mainwin) == ALPHA_PREVIEWS
     assert the_status()['previewmode']
@@ -358,7 +386,7 @@ def test_write_previews_from_the_preview_mode_menu(mainwin, make_audio, tmp_path
     # tut4.txt step 11: "Use **Write** on the Tag Sources dialog or **Write
     # Previews** from the Preview Mode menu to save the changes to file."
     # (synthetic files and source)
-    window, paths, _ = picked_alpha(mainwin, make_audio, tmp_path, qtbot, user)
+    _window, paths, _ = picked_alpha(mainwin, make_audio, tmp_path, qtbot, user)
 
     user.click_menu('&Write Previews')
 
@@ -468,7 +496,7 @@ def test_fields_box_tilde_writes_all_but_the_listed_fields(mainwin, make_audio, 
     # Source returned a tag with artist, title, album, track, genre fields.
     # Only the artist, title, track fields would be written to the files"
     # (tut4.txt). Synthetic album and tracks.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     with_genre(the_source())
     type_fields(user, window, '~genre,album')
     search(user, qtbot, window)
@@ -504,7 +532,7 @@ def test_update_empty_fields_only_after_another_album(mainwin, make_audio, tmp_p
     # "Check this box and only fields that aren't already in the file will
     # get updated." (tagsources.txt). Synthetic files and albums: the files
     # have no title or track, so Alpha previews both again after Zeta's.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, [{'album': 'Alpha', 'artist': 'Band'}] * 3)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, [{'album': 'Alpha', 'artist': 'Band'}] * 3)
     user.click(box(window, UPDATE_EMPTY))
     search(user, qtbot, window)
     click_album(user, window, 'Alpha')
@@ -524,7 +552,7 @@ def test_update_empty_fields_only_with_exact_matches(mainwin, make_audio, tmp_pa
     tags = [{'album': 'Alpha', 'artist': 'Band', 'title': 'T1'},
             {'album': 'Alpha', 'artist': 'Band'},
             {'album': 'Alpha', 'artist': 'Band', 'genre': 'Rock'}]
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags)
     the_source().exact = [(position, {'artist': 'New', 'genre': 'G', 'title': f'E{position}'})
                           for position in (2, 1, 0)]
     type_fields(user, window, 'artist, title')
@@ -613,7 +641,7 @@ def test_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbo
     # puddlestuff.tagsources.RetrievalError if an error occurs. It accepts a
     # message as its only argument (may be html), which the Tag Sources
     # window shows." Synthetic source and error.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     fail_to_search(user, qtbot, window, RetrievalError('<b>Synthetic failure</b>'),
                    'An error occurred: <b>Synthetic failure</b>')
     assert albums(window) == []
@@ -624,7 +652,7 @@ def test_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbo
 def test_unhandled_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
     # The docs don't say; this is what puddletag does (the traceback on stderr
     # is expected). Synthetic source and error.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     fail_to_search(user, qtbot, window, RuntimeError('Synthetic crash'),
                    'An unhandled error occurred: Synthetic crash')
     assert albums(window) == []
@@ -658,7 +686,7 @@ def test_retrieval_error_is_shown_and_the_album_can_be_retried(mainwin, make_aud
 def test_unhandled_retrieval_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say; this is what puddletag does (the traceback on stderr
     # is expected). Synthetic source and error.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     fail_to_retrieve(user, qtbot, window, RuntimeError('Synthetic crash'),
                      'An unhandled error occurred: Synthetic crash')
     assert previews(mainwin) == [{}, {}, {}]
@@ -668,7 +696,7 @@ def test_failed_retrieval_keeps_the_album_expandable(mainwin, make_audio, tmp_pa
     # The docs are silent; an album with tracks to fetch has an expand arrow
     # before the click, and a failed click shouldn't take it away. Synthetic
     # source and error.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     fail_to_retrieve(user, qtbot, window, RetrievalError('Synthetic failure'),
                      'An error occurred: Synthetic failure')
     assert window.listbox.model().hasChildren(album_index(window, 'Alpha'))
@@ -677,7 +705,7 @@ def test_failed_retrieval_keeps_the_album_expandable(mainwin, make_audio, tmp_pa
 def test_source_messages_go_to_the_logs(mainwin, make_audio, tmp_path, qtbot, user):
     # menus.txt: "Logs: Currently displays extra info from Tag Sources."
     # Synthetic source and message.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     user.click_menu('Logs')
     logs = the_status()['dialogs']['Logs']
     qtbot.waitUntil(logs.isVisible)
@@ -690,7 +718,7 @@ def test_album_with_brackets_is_searched_again_without_them(mainwin, make_audio,
     # nothing and has a bracketed part is searched again without it. Synthetic
     # album name and source.
     tags = [{'album': 'Alpha (Deluxe)', 'artist': 'Band', 'title': f'Old {n}'} for n in (1, 2, 3)]
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
     source = the_source()
     real = source.search
     monkeypatch.setattr(source, 'search',
@@ -717,7 +745,7 @@ def test_albums_are_sorted_by_artist_then_album(mainwin, make_audio, tmp_path, q
     # retrieved album by the order listed." The default order is the
     # page's first item, `artist, album` (the docs don't list the
     # defaults). Synthetic albums.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     the_source().albums = THREE_ALBUMS
     search(user, qtbot, window, 3)
 
@@ -729,7 +757,7 @@ def test_header_right_click_sorts_by_another_option(mainwin, make_audio, tmp_pat
     # preferences.txt: "You can change the order dynamically by right
     # clicking on the header of the Tag Sources dialog's album list and
     # choosing from the sort options you defined." Synthetic albums.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     the_source().albums = THREE_ALBUMS
     search(user, qtbot, window, 3)
 
@@ -746,7 +774,7 @@ def test_sort_option_from_preferences_is_kept_after_a_restart(mainwin, make_audi
     # opened, the first retrieved albums are not being sorted according to
     # the preferences set in: Edit -> Preferences -> Tag Sources -> Sort
     # retrieved albums using order". Synthetic albums.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     the_source().albums = THREE_ALBUMS
     search(user, qtbot, window, 3)
 
@@ -779,7 +807,7 @@ def test_preferences_ok_keeps_the_header_sort(mainwin, make_audio, tmp_path, qtb
     # choosing from the sort options you defined." Opening Preferences and
     # clicking OK without touching anything keeps that order. Synthetic
     # albums.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     the_source().albums = THREE_ALBUMS
     search(user, qtbot, window, 3)
     pick_sort(user, qtbot, window, 'album/artist')
@@ -799,7 +827,7 @@ def test_automatic_retrieval_previews_the_best_album(mainwin, make_audio, tmp_pa
     # you specify here will be used to determine which album best matches.
     # Options are as used in Masstagging." Synthetic files and albums.
     tags = [{'album': 'Alpha', 'artist': 'Band', 'title': t} for t in ('One', 'Two', 'Three')]
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, tags=tags)
     source = the_source()
     source.tracks['alpha'] = [{'artist': 'Band', 'genre': 'Pop', 'title': t, 'track': n}
                               for t, n in (('One', '1'), ('Two', '2'), ('Three', '3'))]
@@ -823,7 +851,7 @@ def test_fresh_profile_starts_on_musicbrainz(mainwin, qtbot, user):
 def test_album_tooltip_shows_the_fields_to_write(mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt: "Hover over an album/track to see an overview of the
     # metadata that'll get written." Synthetic files and albums.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     source = the_source()
     search(user, qtbot, window)
     click_album(user, window, 'Alpha')
@@ -876,7 +904,7 @@ def test_musicbrainz_cover_sizes_keep_their_translation(qtbot):
     assert translator.load('translations:puddletag_de.qm')
     QApplication.installTranslator(translator)
     try:
-        [label, kind, (sizes, default)] = MusicBrainz().preferences[1]
+        [_label, _kind, (sizes, _default)] = MusicBrainz().preferences[1]
     finally:
         QApplication.removeTranslator(translator)
     assert sizes == ['klein', 'groß', 'Ursprüngliche Größe']
@@ -1313,7 +1341,7 @@ def test_configure_shows_each_control_with_its_default(more_sources, mainwin, ma
     # defining the controls of the Tag Source's config dialog" and "The
     # default, which is required". The defaults shown are the source's own.
     # Synthetic source.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     pick(user, qtbot, window.sourcelist, 'Configurable')
     user.activate()
     source = instance(Configurable)
@@ -1343,7 +1371,7 @@ def test_configure_ok_applies_the_values_and_keeps_them_after_a_restart(more_sou
     # don't say the values are kept after a restart; this is what puddletag
     # does.
     # Synthetic source.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     pick(user, qtbot, window.sourcelist, 'Configurable')
     user.activate()
     source = instance(Configurable)
@@ -1374,7 +1402,7 @@ def test_configure_ok_applies_the_values_and_keeps_them_after_a_restart(more_sou
 
 def test_configure_cancel_applies_nothing(more_sources, mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say; this is what puddletag does. Synthetic source.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     pick(user, qtbot, window.sourcelist, 'Configurable')
     user.activate()
     source = instance(Configurable)
@@ -1400,7 +1428,7 @@ def test_configure_is_offered_only_for_a_source_with_preferences(mainwin, make_a
     # in the tag source's preferences"). The docs don't say a source without
     # any hides the icon rather than disabling it; this is what puddletag
     # does.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     assert not configure_button(window).isVisible()
 
     pick(user, qtbot, window.sourcelist, 'FreeDB')
@@ -1433,7 +1461,7 @@ def test_configure_is_hidden_for_a_source_whose_preferences_are_none(unconfigura
     # Configuration icon." The docs don't say what a source with
     # preferences = None gets; it is treated as having none, like a source
     # without the attribute. Synthetic source.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
 
     pick(user, qtbot, window.sourcelist, 'Unconfigurable')
 
@@ -1451,7 +1479,7 @@ def submit_and_wait(user, qtbot, window, label):
 def test_submit_is_offered_only_by_a_source_that_can_submit(more_sources, mainwin, make_audio, tmp_path, qtbot, user):
     # The docs don't say; this is what puddletag does. AcoustID is the source
     # that submits, so a synthetic source stands in.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     assert not window.submitButton.isVisible()
 
     pick(user, qtbot, window.sourcelist, 'MusicBrainz')
@@ -1492,7 +1520,7 @@ def test_search_box_is_off_for_a_source_without_text_search(more_sources, mainwi
     # it the Search box is disabled." (keyword_search); tut4.txt: "For all
     # Tag Sources, but FreeDB and AcoustID, you can also do textual
     # searching". Synthetic source.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     assert window.searchEdit.isEnabled()
 
     pick(user, qtbot, window.sourcelist, 'Submitter')
@@ -1538,7 +1566,7 @@ def test_sort_option_editor_adds_an_option(mainwin, make_audio, tmp_path, qtbot,
     # the sort options. You can change the order dynamically by right
     # clicking on the header of the Tag Sources dialog's album list and
     # choosing from the sort options you defined." Synthetic albums.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     the_source().albums = THREE_ALBUMS
     search(user, qtbot, window, 3)
     dialog = user.open_preferences('Tag Sources')
@@ -1567,7 +1595,7 @@ def test_sort_option_editor_edit_changes_the_selected_option(mainwin, make_audio
     # preferences.txt: "Use the dialog brought up by clicking 'Edit' to
     # bring up an editor for the sort options." The docs don't say how an
     # option is changed; this is what puddletag does. Synthetic option.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    _window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
     editor = sort_editor(user, qtbot, page)
@@ -1591,7 +1619,7 @@ def test_sort_option_editor_double_click_edits_the_option(mainwin, make_audio, t
     # bring up an editor for the sort options." The docs don't say that
     # double-clicking an option edits it; this is what puddletag does.
     # Synthetic option.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    _window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
     editor = sort_editor(user, qtbot, page)
@@ -1610,7 +1638,7 @@ def test_sort_option_editor_double_click_edits_the_option(mainwin, make_audio, t
 def test_sort_option_editor_cancel_keeps_the_options(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
     # The docs don't say; this is what puddletag should do: Cancel in a
     # dialog throws the edits away. Synthetic option.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    _window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
     editor = sort_editor(user, qtbot, page)
@@ -1909,7 +1937,7 @@ def open_acoustid(mainwin, make_audio, tmp_path, qtbot, user, tags=({},)):
 def enter_acoustid_key(user, qtbot, window, key):
     """Types the user key into the source's Configure dialog."""
     dialog = configure_dialog(user, qtbot, window)
-    spin, text = dialog._controls
+    _spin, text = dialog._controls
     replace_text(user, text, key)
     user.click(push_button(dialog, 'OK'))
     qtbot.waitUntil(lambda: not dialog.isVisible())
@@ -2258,7 +2286,7 @@ def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainw
 def test_emptied_fields_box_writes_every_field(mainwin, make_audio, tmp_path, qtbot, user):
     # tagsources.txt: "If left empty all the retrieved fields will be
     # written." Synthetic album and tracks.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     type_fields(user, window, 'title')
     type_fields(user, window, '')
     user.press(Key.Key_Delete)
@@ -2277,7 +2305,7 @@ def test_sort_option_editor_adds_to_an_empty_list(mainwin, make_audio, tmp_path,
     # bring up an editor for the sort options." The docs don't say what
     # Add does with no option left; this is what puddletag does. Synthetic
     # options.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    _window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     dialog = user.open_preferences('Tag Sources')
     page = dialog.stack.currentWidget()
     editor = sort_editor(user, qtbot, page)
@@ -2299,7 +2327,7 @@ def test_enter_while_searching_starts_no_second_search(mainwin, make_audio, tmp_
     # The docs are silent: tagsources.txt says only that text in the Search
     # Box is used to search with. This is what puddletag does. Synthetic
     # source and files.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     source = the_source()
     release = threading.Event()
     original = source.keyword_search
@@ -2329,7 +2357,7 @@ def test_mapping_for_the_source_the_window_opens_on(synthetic_mapped, mainwin, m
     # preferences.txt: "You can also set mappings for Tag Sources using the
     # **exact** Tag Source's name." and "Mappings apply the next time you
     # start puddletag." Synthetic source and mapping.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     assert window.sourcelist.currentText() == 'Synthetic'
 
     search(user, qtbot, window)
@@ -2354,7 +2382,7 @@ def test_saved_score_that_is_not_a_number_shows_the_default(unreadable_score, mo
     # behaviour can be configured. The maintainer's choice (not a quote): a
     # saved value that can't be read gives that preference its default and
     # leaves the others as saved. Synthetic source and saved values.
-    window, paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
+    window, _paths = load(mainwin, make_audio, tmp_path, qtbot, user, select=False)
     pick(user, qtbot, window.sourcelist, 'Configurable')
     # A combo is applied as the index of its choice.
     assert instance(Configurable).applied == [[True, 1, 'Saved key', 80]]

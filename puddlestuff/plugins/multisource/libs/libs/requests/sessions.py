@@ -60,8 +60,9 @@ from .utils import (  # noqa: F401
 
 if TYPE_CHECKING:
     from http.cookiejar import CookieJar
+    from typing import Self
 
-    from typing_extensions import Self, Unpack
+    from typing_extensions import Unpack
 
     from . import _types as _t
     from .adapters import BaseAdapter
@@ -505,7 +506,7 @@ class Session(SessionRedirectMixin):
     def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, *args: Any) -> None:
+    def __exit__(self, *args: object) -> None:
         self.close()
 
     def prepare_request(self, request: Request) -> PreparedRequest:

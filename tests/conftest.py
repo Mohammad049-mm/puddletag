@@ -39,11 +39,17 @@ os.environ['XDG_DATA_HOME'] = os.path.join(_HOME, '.local', 'share')
 os.environ['XDG_CACHE_HOME'] = os.path.join(_HOME, '.cache')
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from PyQt6.QtCore import QEvent, pyqtSignal  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QMessageBox  # noqa: E402
+from PyQt6.QtCore import QEvent, pyqtSignal
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QFileDialog,
+    QInputDialog,
+    QMessageBox,
+)
 
-import puddlestuff.resource  # noqa: E402,F401  registers the data:/icons: search paths
-from puddlestuff import constants  # noqa: E402
+import puddlestuff.resource  # noqa: F401  registers the data:/icons: search paths
+from puddlestuff import constants
 
 for _path in (constants.CONFIGDIR, constants.SAVEDIR):
     if not _path.startswith(_SANDBOX + os.sep):
@@ -524,6 +530,7 @@ class WaitClock:
 @pytest.fixture
 def acoustid_clock(acoust_id, monkeypatch):
     import acoustid
+
     from puddlestuff.tagsources import musicbrainz
     clock = WaitClock()
     monkeypatch.setattr(acoustid, 'time', clock)
@@ -539,6 +546,7 @@ def acoustid_service(acoustid_clock, monkeypatch, web_server):
     """The local server in place of AcoustID's and MusicBrainz's, and a
     clock that makes the sources' waits take no time."""
     import acoustid
+
     from puddlestuff.tagsources import musicbrainz
     # set_base_url changes this global: monkeypatch puts it back.
     monkeypatch.setattr(acoustid, 'API_BASE_URL', acoustid.API_BASE_URL)

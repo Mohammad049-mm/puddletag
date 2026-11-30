@@ -189,10 +189,10 @@ else:
         def __init__(
             self,
             __name: str = _sentinel_placeholder,
-            __repr: typing.Optional[str] = _sentinel_placeholder,
+            __repr: str | None = _sentinel_placeholder,
             /,
             *,
-            repr: typing.Optional[str] = None,
+            repr: str | None = None,
             name: str = _sentinel_placeholder,
         ) -> None:
             if name is not _sentinel_placeholder:
@@ -335,7 +335,7 @@ ClassVar = typing.ClassVar
 # Having a separate class means that instances will not be rejected by
 # typing._type_check.
 class _SpecialForm(typing._Final, _root=True):
-    __slots__ = ('_name', '__doc__', '_getitem')
+    __slots__ = ('__doc__', '_getitem', '_name')
 
     def __init__(self, getitem):
         self._getitem = getitem
@@ -602,7 +602,7 @@ else:
 
 
 # This is not a real generic class.  Don't use outside annotations.
-Type = typing.Type
+Type = type
 
 # Various ABCs mimicking those in collections.abc.
 # A few are simply re-exported for completeness.
@@ -610,18 +610,19 @@ Awaitable = typing.Awaitable
 Coroutine = typing.Coroutine
 AsyncIterable = typing.AsyncIterable
 AsyncIterator = typing.AsyncIterator
-Deque = typing.Deque
-DefaultDict = typing.DefaultDict
+Deque = collections.deque
+DefaultDict = collections.defaultdict
 OrderedDict = typing.OrderedDict
 Counter = typing.Counter
 ChainMap = typing.ChainMap
-Text = typing.Text
+Text = str
 TYPE_CHECKING = typing.TYPE_CHECKING
 
 
 # Breakpoint: https://github.com/python/cpython/pull/118681
 if sys.version_info >= (3, 13, 0, "beta"):
-    from typing import AsyncContextManager, AsyncGenerator, ContextManager, Generator
+    from collections.abc import AsyncGenerator, Generator
+    from typing import AsyncContextManager, ContextManager
 else:
     def _is_dunder(attr):
         return attr.startswith('__') and attr.endswith('__')
@@ -1070,7 +1071,7 @@ else:
 
         @abc.abstractmethod
         def write(self, data: T_contra, /) -> int:
-            """Write *data* to the output stream and return the number of items written."""  # noqa: E501
+            """Write *data* to the output stream and return the number of items written."""
 
 
 _NEEDS_SINGLETONMETA = (
@@ -2889,8 +2890,8 @@ else:  # <=3.11
         order_default: bool = False,
         kw_only_default: bool = False,
         frozen_default: bool = False,
-        field_specifiers: typing.Tuple[
-            typing.Union[typing.Type[typing.Any], typing.Callable[..., typing.Any]],
+        field_specifiers: tuple[
+            type[typing.Any] | typing.Callable[..., typing.Any],
             ...
         ] = (),
         **kwargs: typing.Any,
@@ -3064,7 +3065,7 @@ else:
             message: str,
             /,
             *,
-            category: typing.Optional[typing.Type[Warning]] = DeprecationWarning,
+            category: type[Warning] | None = DeprecationWarning,
             stacklevel: int = 1,
         ) -> None:
             if not isinstance(message, str):
@@ -3485,7 +3486,7 @@ else:
                     raise AttributeError("Cannot overwrite NamedTuple attribute " + key)
                 elif key not in _special_namedtuple_fields:
                     if key not in nm_tpl._fields:
-                        setattr(nm_tpl, key, ns[key])
+                        setattr(nm_tpl, key, val)
                     try:
                         set_name = type(val).__set_name__
                     except AttributeError:
@@ -3591,7 +3592,7 @@ else:
 if hasattr(collections.abc, "Buffer"):
     Buffer = collections.abc.Buffer
 else:
-    class Buffer(abc.ABC):  # noqa: B024
+    class Buffer(abc.ABC):
         """Base class for classes that implement the buffer protocol.
 
         The buffer protocol allows Python objects to expose a low-level
@@ -3958,7 +3959,7 @@ else:
             and tp is not typing.Protocol
         )
 
-    def get_protocol_members(tp: type, /) -> typing.FrozenSet[str]:
+    def get_protocol_members(tp: type, /) -> frozenset[str]:
         """Return the set of members defined in a Protocol.
 
         Example::

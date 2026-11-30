@@ -561,7 +561,7 @@ def test_move_down_with_the_last_row(user, music):
 def test_move_reports_valid_cells(user, music, qtlog):
     # "Moves the selected files up one row in the File-View." Qt warns when a
     # model reports a changed range that isn't made of its cells.
-    table, paths = music
+    _table, _paths = music
     user.click_cell(user.cell(1, 'title'))
     user.press(Key.Key_Plus, Ctrl | Keypad)
     user.press(Key.Key_Minus, Ctrl | Keypad)
@@ -700,7 +700,7 @@ def test_sort_by_saved(mainwin, qtbot, user, albums):
     # "This sort order will be used when loading dirs unless changed (by
     # clicking a header or using another Sort Option.) It is saved across
     # sessions."
-    table, paths = albums
+    _table, paths = albums
     before = stamps(paths)
     pick_sort_option(mainwin, qtbot, user, 'track/album')
     mainwin.close()
@@ -713,7 +713,7 @@ def test_sort_by_replaced_by_a_header_click_when_saved(mainwin, qtbot, user, alb
     # "This sort order will be used when loading dirs unless changed (by
     # clicking a header or using another Sort Option.) It is saved across
     # sessions."
-    table, paths = albums
+    _table, paths = albums
     before = stamps(paths)
     pick_sort_option(mainwin, qtbot, user, 'track/album')
     click_header(user, 'title')
@@ -830,7 +830,7 @@ def test_header_sort_saved(user, mainwin, three):
     # "This sort order will be used when loading dirs unless changed (by
     # clicking a header or using another Sort Option.) It is saved across
     # sessions." (preferences.txt:49)
-    table, paths = three
+    _table, paths = three
     before = stamps(paths)
     click_header(user, 'title')
     click_header(user, 'title')
@@ -876,7 +876,7 @@ def test_increase_font(mainwin, user, one_file, increase):
 @pytest.mark.parametrize('decrease', DECREASE_FONT.values(), ids=DECREASE_FONT.keys())
 def test_decrease_font(mainwin, user, one_file, decrease):
     # "Increases the File-View font, but in reverse."
-    table, paths = one_file
+    _table, paths = one_file
     before = stamps(paths)
     size = font_size(user)
     decrease(user)
@@ -887,7 +887,7 @@ def test_decrease_font(mainwin, user, one_file, decrease):
 def test_decrease_font_stops_at_one_point(mainwin, user, one_file):
     # The docs don't say; this is what a user expects: Decrease Font stops
     # at the smallest size, 1 point.
-    table, paths = one_file
+    _table, paths = one_file
     before = stamps(paths)
     size = font_size(user)
     for _ in range(size + 2):
@@ -899,7 +899,7 @@ def test_decrease_font_stops_at_one_point(mainwin, user, one_file):
 def test_font_change_reports_valid_cells(mainwin, user, one_file, qtlog):
     # The docs don't say; this is what a user expects: changing the font
     # makes Qt report no invalid index range.
-    table, paths = one_file
+    _table, paths = one_file
     before = stamps(paths)
     user.press(Key.Key_Plus, Ctrl | Shift | Keypad)
     assert not [r for r in qtlog.records if 'invalid index range' in r.message]
@@ -909,7 +909,7 @@ def test_font_change_reports_valid_cells(mainwin, user, one_file, qtlog):
 def test_font_size_saved(mainwin, user, one_file):
     # The docs don't say; this is what puddletag does: closing the window
     # saves the size, for the next start.
-    table, paths = one_file
+    _table, paths = one_file
     before = stamps(paths)
     size = font_size(user)
     user.press(Key.Key_Plus, Ctrl | Shift | Keypad)

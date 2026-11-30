@@ -1,15 +1,19 @@
-# -*- coding: utf-8 -*-
 import logging
 import re
 
-from pyparsing import (CaselessLiteral, OpAssoc, ParserElement,
-                       ParseException, QuotedString, Regex, infix_notation)
+from pyparsing import (
+    CaselessLiteral,
+    OpAssoc,
+    ParseException,
+    ParserElement,
+    QuotedString,
+    Regex,
+    infix_notation,
+)
 
-
-from . import findfunc, audioinfo
+from . import audioinfo, findfunc
 from .puddleobjects import gettaglist
 from .util import to_string
-
 
 ParserElement.enable_packrat()
 
@@ -18,7 +22,7 @@ def str_cmp(a, b):
     return a.lower() == b.lower()
 
 
-FIELDS = set(z.lower() for z in gettaglist()).union(audioinfo.FILETAGS)
+FIELDS = {z.lower() for z in gettaglist()}.union(audioinfo.FILETAGS)
 
 
 def in_any_field(audio, text):
@@ -83,7 +87,7 @@ def wrap_comparison(original):
     return __bool__
 
 
-class BoolOperand(object):
+class BoolOperand:
     def __init__(self, t):
         self.args = t[0][0::2]
 
@@ -217,7 +221,7 @@ def parse(audio, expr):
         i[3].audio = audio
     try:
         res = bool_expr.parse_string(expr)[0]
-    except ParseException as e:
+    except ParseException:
         res = expr
     if isinstance(res, str):
         if len(res) > 1 and res[0] == res[-1] == '"':

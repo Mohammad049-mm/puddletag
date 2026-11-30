@@ -7,9 +7,9 @@ import struct
 import mutagen.mp4
 import pytest
 from mutagen.mp4 import AtomDataType, MP4FreeForm
+from test_covers import FRONT
 
 from puddlestuff import audioinfo
-from test_covers import FRONT
 
 
 def test_save_keeps_atoms_puddletag_does_not_map(make_audio):
@@ -401,7 +401,7 @@ def test_one_string_value(make_audio):
     # "tmpo ... take[s] whole numbers." A value given as one string, not a
     # list, as update({'__total': '15'}) passes in test_file_info.py.
     # Synthetic values.
-    atoms, tag = save(make_audio('song.m4a'), {'title': 'Song', 'bpm': '120'})
+    atoms, _tag = save(make_audio('song.m4a'), {'title': 'Song', 'bpm': '120'})
     assert (atoms['\xa9nam'], atoms['tmpo']) == (['Song'], [120])
 
 
@@ -489,7 +489,7 @@ def test_total_without_a_track(make_audio):
 def test_total_is_there_with_a_track(make_audio):
     # "__total: The number of tracks: ... or the totaltracks field in MP4
     # files, which keep the two apart." Synthetic values.
-    atoms, tag = save(make_audio('song.m4a'), {'track': ['3'], 'totaltracks': ['12']})
+    _atoms, tag = save(make_audio('song.m4a'), {'track': ['3'], 'totaltracks': ['12']})
     assert ('__total' in tag, tag.get('__total')) == (True, '12')
 
 

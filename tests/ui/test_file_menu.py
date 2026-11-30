@@ -7,8 +7,15 @@ import os
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QLabel, QMessageBox, QStyle,
-                             QStyleOptionButton)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QFileDialog,
+    QLabel,
+    QMessageBox,
+    QStyle,
+    QStyleOptionButton,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.puddleobjects import PuddleConfig
@@ -139,7 +146,7 @@ def test_open_folder(mainwin, make_audio, tmp_path, qtbot, user, dialogs, open_f
 def test_open_folder_replaces_the_files(mainwin, make_audio, tmp_path, qtbot, user, dialogs, loaded):
     # Add Folder: "Works as Open Folder, but instead of replacing the
     # File-View's contents, appends the newly loaded files."
-    table, paths = loaded
+    table, _paths = loaded
     p3 = make_audio('03.mp3', tmp_path / 'other', artist='Artist 3', title='Title 3')
     dialogs.answer(GET_DIRECTORY, str(p3.parent))
     user.click_menu('&Open Folder')
@@ -158,7 +165,7 @@ def test_open_folder_cancelled(mainwin, user, dialogs, loaded):
 def test_open_folder_starts_in_the_last_folder(mainwin, user, dialogs, loaded):
     # Synthetic (docs-silent, #352): the dialog starts in the last loaded
     # folder.
-    table, paths = loaded
+    _table, paths = loaded
     dialogs.answer(GET_DIRECTORY, '')
     user.click_menu('&Open Folder')
     assert dialogs.calls[-1][1][2] == str(paths[0].parent)
@@ -411,7 +418,7 @@ def test_unload_everything_unloads_the_folders(mainwin, user, loaded):
     # menus.txt: "Clear's the File-View and unloads any files/directories
     # that have been imported." Nothing is loaded afterwards, so the
     # commands that need files are greyed out.
-    table, paths = loaded
+    _table, _paths = loaded
 
     user.click_menu('&Unload Everything')
 
@@ -590,7 +597,7 @@ def test_save_playlist(mainwin, user, dialogs, unicode_music, tmp_path):
     # can be set in Preferences." (both rows are selected) and "Write
     # extended info: When enabled, the pattern below it is used to write
     # extended info for M3U playlists."
-    table, (p1, p2) = unicode_music
+    _table, (p1, p2) = unicode_music
     select_rows(user, 0, 1)
     out = tmp_path / 'lists' / 'out.m3u'
     assert save_playlist(user, dialogs, out) == [
@@ -602,7 +609,7 @@ def test_save_playlist_with_one_row_selected(user, dialogs, loaded, tmp_path):
     # "Save's the selected files of the File_view to a playlist, or every
     # file when none is selected." After a folder loads, its first cell is
     # selected.
-    table, (p1, p2) = loaded
+    _table, (p1, _p2) = loaded
     out = tmp_path / 'out.m3u'
     assert save_playlist(user, dialogs, out) == ['#EXTM3U', '#EXTINF: 1, Artist 1 - Title 1', str(p1)]
 
@@ -647,7 +654,7 @@ def test_save_playlist_suggests_the_filename_pattern(mainwin, qtbot, user, dialo
 def test_save_playlist_without_extended_info(mainwin, qtbot, user, dialogs, unicode_music, tmp_path):
     # "Write extended info: When enabled, the pattern below it is used to
     # write extended info for M3U playlists."
-    table, (p1, p2) = unicode_music
+    _table, (p1, p2) = unicode_music
     window = user.open_preferences('Playlist')
     set_check_box(user, window, '&Write extended info', False)
     user.close_preferences(window)
@@ -659,7 +666,7 @@ def test_save_playlist_extended_info_pattern(mainwin, qtbot, user, dialogs, unic
     # "Write extended info: When enabled, the pattern below it is used to
     # write extended info for M3U playlists." The pattern field has no
     # label.
-    table, (p1, p2) = unicode_music
+    _table, (p1, p2) = unicode_music
     window = user.open_preferences('Playlist')
     set_text(user, window.stack.currentWidget().extpattern, '%title%')
     user.close_preferences(window)
@@ -671,7 +678,7 @@ def test_save_playlist_extended_info_pattern(mainwin, qtbot, user, dialogs, unic
 def test_save_playlist_relative_entries(mainwin, qtbot, user, dialogs, unicode_music, tmp_path):
     # "Entries relative to the playlist's folder: When enabled, the entries
     # are written relative to the playlist's folder, not as absolute paths."
-    table, (p1, p2) = unicode_music
+    _table, (_p1, _p2) = unicode_music
     window = user.open_preferences('Playlist')
     set_check_box(user, window, "Entries &relative to the playlist's folder", True)
     user.close_preferences(window)
@@ -684,7 +691,7 @@ def test_save_playlist_relative_entries(mainwin, qtbot, user, dialogs, unicode_m
 def test_save_playlist_with_windows_separators(mainwin, qtbot, user, dialogs, unicode_music, tmp_path):
     # "Use windows path separator: When enabled, the entries are written
     # with \ instead of /."
-    table, (p1, p2) = unicode_music
+    _table, (p1, p2) = unicode_music
     window = user.open_preferences('Playlist')
     set_check_box(user, window, 'Use windows path separator (\\)', True)
     set_check_box(user, window, '&Write extended info', False)
@@ -803,7 +810,7 @@ def test_play(run, loaded, mainwin, qtbot, user, tmp_path):
     # preferences.txt: "Enter the command of the program puddletag should
     # use to play files with. The list of selected files will be appended
     # to the argument list."
-    table, paths = loaded
+    _table, paths = loaded
     set_player(mainwin, qtbot, user, str(player(tmp_path)))
     select_rows(user, 0, 1)
     run(user, user.cell(1, 'title'))
@@ -817,7 +824,7 @@ def test_play(run, loaded, mainwin, qtbot, user, tmp_path):
 def test_play_appends_the_files_to_the_arguments(loaded, mainwin, qtbot, user, tmp_path):
     # preferences.txt: "The list of selected files will be appended to the
     # argument list."
-    table, paths = loaded
+    _table, paths = loaded
     set_player(mainwin, qtbot, user, f'{player(tmp_path)} --enqueue')
     user.click_cell(user.cell(0, 'title'))
     user.press(Key.Key_P, Ctrl)
@@ -835,7 +842,7 @@ def test_play_greyed_out_with_nothing_selected(loaded, user):
 
 def test_play_missing_player(loaded, mainwin, qtbot, user, tmp_path, dialogs):
     # Docs-silent: a player that doesn't exist is reported.
-    table, paths = loaded
+    _table, _paths = loaded
     missing = str(tmp_path / 'missing')
     set_player(mainwin, qtbot, user, missing)
     dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
@@ -847,7 +854,7 @@ def test_play_missing_player(loaded, mainwin, qtbot, user, tmp_path, dialogs):
 
 def test_play_player_that_cannot_run(loaded, mainwin, qtbot, user, tmp_path, dialogs):
     # Docs-silent: a player that exists but isn't executable is reported.
-    table, paths = loaded
+    _table, _paths = loaded
     program = player(tmp_path)
     program.chmod(0o644)
     set_player(mainwin, qtbot, user, str(program))
@@ -865,7 +872,7 @@ def test_exit(run, loaded, mainwin, qtbot, user):
     # menus.txt: "Closes puddletag."
     # preferences.txt: "the last folder that was loaded upon closing
     # puddletag will be re-opened when puddletag is started."
-    table, paths = loaded
+    _table, paths = loaded
     run(user)
     qtbot.waitUntil(lambda: not mainwin.isVisible())
     assert PuddleConfig().get('main', 'lastfolder', None) == str(paths[0].parent)
@@ -898,5 +905,5 @@ def test_folder_dialog_is_the_desktops(mainwin, make_audio, tmp_path, qtbot, use
     dialogs.answer(GET_DIRECTORY, str(p3.parent))
     open_folder(user)
     qtbot.waitUntil(lambda: p3.name in [os.path.basename(a.filepath) for a in mainwin._table.model().taginfo])
-    [(name, (parent, caption, folder, options), kwargs)] = dialogs.calls
+    [(_name, (_parent, _caption, _folder, options), _kwargs)] = dialogs.calls
     assert options == QFileDialog.Option.ShowDirsOnly | QFileDialog.Option.DontResolveSymlinks

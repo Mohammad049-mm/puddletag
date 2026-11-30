@@ -6,7 +6,7 @@ status = {}
 
 def connect_shortcut(action, enabled, disabled=None, togglecheck=None):
     controls = status['dialogs']
-    emits = defaultdict(lambda: [])
+    emits = defaultdict(list)
 
     for c in controls.values():
         [emits[sig].append(c) for sig in c.emits]
@@ -25,7 +25,7 @@ def connect_shortcut(action, enabled, disabled=None, togglecheck=None):
 
 def connect_control(control):
     controls = status['dialogs']
-    emits = defaultdict(lambda: [])
+    emits = defaultdict(list)
 
     for c in controls.values():
         [emits[sig].append(c) for sig in c.emits]

@@ -2,12 +2,11 @@ from . import CDDB
 
 CDDB.proto = 6  # utf8 instead of latin1
 
-from puddlestuff import version_string
-from puddlestuff import audioinfo
-from puddlestuff.util import split_by_tag, to_string
-from puddlestuff.tagsources import RetrievalError
-from puddlestuff.util import translate
 import time
+
+from puddlestuff import audioinfo, version_string
+from puddlestuff.tagsources import RetrievalError
+from puddlestuff.util import split_by_tag, to_string, translate
 
 CLIENTINFO = {'client_name': "puddletag",
               'client_version': version_string}
@@ -138,7 +137,7 @@ def retrieve(category, discid):
         info, tracks = query(category, discid)
     except RetrievalError:
         raise
-    except EnvironmentError as e:
+    except OSError as e:
         raise RetrievalError(str(e))
     except ValueError:
         raise RetrievalError(translate(
@@ -168,7 +167,7 @@ def search(tracklist):
 def search_by_id(discid):
     try:
         stat, discs = CDDB.query(discid, **CLIENTINFO)
-    except EnvironmentError as e:
+    except OSError as e:
         raise RetrievalError(str(e))
     except ValueError:
         raise RetrievalError(translate(
@@ -196,7 +195,7 @@ def _wait():
     _last_request = time.monotonic()
 
 
-class FreeDB(object):
+class FreeDB:
     name = 'FreeDB'
     tooltip = translate("FreeDB",
                         '<b>FreeDB does not support text-based searches.</b>')

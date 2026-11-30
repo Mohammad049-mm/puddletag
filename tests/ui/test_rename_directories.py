@@ -113,7 +113,7 @@ def test_into_its_own_subfolder(mainwin, make_audio, tmp_path, qtbot, user, dial
     set_pattern(user, str(music / 'unsorted' / 'sub'))
     user.click_menu('&Rename Directories')
     qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert str(music / 'unsorted') in message
     assert 'Cannot move directory to a subdirectory within itself.' in message
     assert tree(tmp_path) == ['music', 'music/unsorted', 'music/unsorted/01.mp3']

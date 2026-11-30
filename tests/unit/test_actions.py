@@ -10,14 +10,21 @@ import tempfile
 
 import mutagen.id3
 import pytest
+from test_covers import NO_FIELDS
 
 from puddlestuff import audioinfo
 from puddlestuff.constants import ACTIONDIR, COMBO, DATADIR, TEXT
-from puddlestuff.findfunc import (Function, Macro, apply_actions, apply_macros, load_macro_info,
-                                  parse_field_list, save_macro)
+from puddlestuff.findfunc import (
+    Function,
+    Macro,
+    apply_actions,
+    apply_macros,
+    load_macro_info,
+    parse_field_list,
+    save_macro,
+)
 from puddlestuff.puddleobjects import load_actions
 from puddlestuff.util import PluginFunction, write
-from test_covers import NO_FIELDS
 
 
 def make_action(name, fields, *args):
@@ -79,7 +86,7 @@ def test_default_case_conversion_action():
     # docs/source/tut2.txt: the Case Conversion action's function changes
     # the album, title and artist fields to "Mixed Case", which capitalises
     # each word and lowers the rest (function.txt). Synthetic title.
-    funcs, name = load_macro_info(os.path.join(DATADIR, SHIPPED['Case Conversion']))
+    funcs, _name = load_macro_info(os.path.join(DATADIR, SHIPPED['Case Conversion']))
     assert set(funcs[0].tag) == {'album', 'title', 'artist'}
     assert funcs[0].runFunction(text=['the BEST of'], m_tags={'title': ['the BEST of']}) == ['The Best Of']
 
@@ -608,7 +615,7 @@ def test_saved_numbers_in_an_action(tmp_path, saved, expected):
         'Func0': {'func_name': 'autonumbering', 'module': 'puddlestuff.functions',
                   'fields': ['track'], 'arguments': saved},
     }))
-    [func], name = load_macro_info(str(path))
+    [func], _name = load_macro_info(str(path))
     assert func.args == expected
 
 

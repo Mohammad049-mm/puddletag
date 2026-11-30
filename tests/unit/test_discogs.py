@@ -183,8 +183,8 @@ def test_release_notice_links_to_its_page(source):
     includes the data." """
     info, _ = retrieve(source, EXISTENCE)
 
-    assert info['#extrainfo'] == (NOTICE, 'https://www.discogs.com/release/'
-                                  '1257896-Fiuzz-Existence-Dance-Festival')
+    assert info['#extrainfo'] == (NOTICE, ('https://www.discogs.com/release/'
+                                  '1257896-Fiuzz-Existence-Dance-Festival'))
 
 
 def test_release_notice_without_address(source, web_server):
@@ -208,8 +208,8 @@ def test_master_notice_links_to_its_page(source):
     includes the data." """
     info, _ = retrieve_master(source, NEVER_GONNA_MASTER, 'Never Gonna Give You Up')
 
-    assert info['#extrainfo'] == (NOTICE, 'https://www.discogs.com/master/'
-                                  '96559-Rick-Astley-Never-Gonna-Give-You-Up')
+    assert info['#extrainfo'] == (NOTICE, ('https://www.discogs.com/master/'
+                                  '96559-Rick-Astley-Never-Gonna-Give-You-Up'))
 
 
 def test_master_notice_without_address(source, web_server):
@@ -498,9 +498,9 @@ def test_format_descriptions_keep_discogs_order(source):
 
 @pytest.mark.parametrize('release_id, expected', [
     (EXISTENCE, 'Fiuzz:Compiled By;Painkiller (3):Mastered By;Roy Engel:Mastered By'),
-    (NEVER_GONNA, 'Me Company:Design;Mark McGuire:Engineer;Mike Duffy:Engineer;'
+    (NEVER_GONNA, ('Me Company:Design;Mark McGuire:Engineer;Mike Duffy:Engineer;'
                   'Miles Showell:Lacquer Cut By;Pete Hammond:Mixed By;'
-                  'Stock, Aitken & Waterman:Producer, Written-By'),
+                  'Stock, Aitken & Waterman:Producer, Written-By')),
 ])
 def test_album_credits(source, release_id, expected):
     """tagsources.txt: "**involvedpeople_album**: People involved with the

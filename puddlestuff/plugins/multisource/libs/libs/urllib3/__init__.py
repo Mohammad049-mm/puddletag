@@ -50,12 +50,13 @@ __license__ = "MIT"
 __version__ = __version__
 
 __all__ = (
+    "BaseHTTPResponse",
     "HTTPConnectionPool",
     "HTTPHeaderDict",
+    "HTTPResponse",
     "HTTPSConnectionPool",
     "PoolManager",
     "ProxyManager",
-    "HTTPResponse",
     "Retry",
     "Timeout",
     "add_stderr_logger",
@@ -65,7 +66,6 @@ __all__ = (
     "make_headers",
     "proxy_from_url",
     "request",
-    "BaseHTTPResponse",
 )
 
 logging.getLogger(__name__).addHandler(NullHandler())
@@ -125,7 +125,7 @@ def request(
     decode_content: bool | None = True,
     redirect: bool | None = True,
     retries: Retry | bool | int | None = None,
-    timeout: Timeout | float | int | None = 3,
+    timeout: Timeout | float | None = 3,
     json: typing.Any | None = None,
 ) -> BaseHTTPResponse:
     """

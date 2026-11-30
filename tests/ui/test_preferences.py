@@ -8,9 +8,23 @@ from copy import deepcopy
 import mutagen.id3
 import pytest
 from PyQt6.QtCore import QFile, QIODevice, QPoint, Qt, QTranslator
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QLabel, QLineEdit, QMenu,
-                             QMessageBox, QPushButton, QRadioButton, QStyle, QStyleOptionButton,
-                             QStyleOptionViewItem, QToolButton, QWidget)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QColorDialog,
+    QComboBox,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
+    QToolButton,
+    QWidget,
+)
 
 from puddlestuff import audioinfo, confirmations, constants, puddlesettings
 from puddlestuff.mainwin.tagpanel import FrameCombo
@@ -348,7 +362,7 @@ def test_esc_remembers_the_window_size(mainwin, qtbot, user, restart):
     qtbot.waitUntil(lambda: window.size().width() == 750)
     user.press(Key.Key_Escape)
     qtbot.waitUntil(lambda: not window.isVisible())
-    win, user = restarted(restart, qtbot, user)
+    _win, user = restarted(restart, qtbot, user)
     window = user.open_preferences()
     assert (window.width(), window.height()) == (750, 500)
 
@@ -443,7 +457,7 @@ def test_language_is_saved_and_shown_again(mainwin, qtbot, user, restart, shown,
     user.close_preferences(window)
 
     assert saved('main', 'lang') == saved_value
-    win, user = restarted(restart, qtbot, user)
+    _win, user = restarted(restart, qtbot, user)
     window = user.open_preferences()
     assert language_combo(window).currentText() == shown
 
@@ -458,7 +472,7 @@ def test_translation_in_the_data_folder_is_offered_after_a_restart(mainwin, qtbo
     with open(os.path.join(constants.TRANSDIR, 'puddletag_xx.qm'), 'wb') as f:
         f.write(bytes(source.readAll()))
 
-    win, user = restarted(restart, qtbot, user)
+    _win, user = restarted(restart, qtbot, user)
     window = user.open_preferences()
 
     combo = language_combo(window)
@@ -602,7 +616,7 @@ def test_duplicated_mapping_is_saved_with_its_edit(mainwin, user, qtbot, restart
     type_over(user, 'APEv2')
     user.close_preferences(window)
 
-    win, user = restarted(restart, qtbot, user)
+    _win, user = restarted(restart, qtbot, user)
     window = user.open_preferences('Mappings')
     rows = mapping_rows(window.stack.currentWidget())
 
@@ -657,7 +671,7 @@ def test_new_row_left_as_it_is_is_not_saved(mainwin, user, qtbot, restart):
     assert window.isVisible()
     user.close_preferences(window)
 
-    win, user = restarted(restart, qtbot, user)
+    _win, user = restarted(restart, qtbot, user)
     window = user.open_preferences('Mappings')
 
     assert ('Tag', 'Source', 'Target') not in mapping_rows(window.stack.currentWidget())
@@ -678,7 +692,7 @@ def test_ok_without_changes_writes_no_mappings_file(mainwin, user, qtbot, restar
 
     with open(mappings_file(), 'w') as f:
         f.write('\n'.join(','.join(row) for row in defaults))
-    win, user = restarted(restart, qtbot, user)
+    _win, user = restarted(restart, qtbot, user)
     window = user.open_preferences('Mappings')
     user.close_preferences(window)
 
@@ -691,7 +705,7 @@ def test_puddletag_row_hides_no_other_row(mainwin, user, qtbot, restart):
     with open(mappings_file(), 'w') as f:
         f.write('ID3,artist,singer\npuddletag,artist,performer\n')
 
-    win, user = restarted(restart, qtbot, user)
+    _win, user = restarted(restart, qtbot, user)
     window = user.open_preferences('Mappings')
 
     assert sorted(mapping_rows(window.stack.currentWidget())) == [
@@ -722,7 +736,7 @@ def test_new_genre_reaches_the_tag_panel_and_the_genres_file(mainwin, make_audio
     make_audio('02.mp3', music, title='Two')
     load(mainwin, qtbot, music, 2)
     user.click_cell(user.cell(0, 'title'))
-    window, page, texts = genres_page(user)
+    window, page, _texts = genres_page(user)
     user.click(button(page, 'Add'))
     user.type('Synthetic Genre')
     user.press(Key.Key_Return)
@@ -871,7 +885,7 @@ def test_artwork_pattern_is_kept_after_a_restart(mainwin, user, qtbot, restart):
 
     assert status['cover_pattern'] == 'cover'
     assert saved('tags', 'cover_pattern') == 'cover'
-    win, new_user = restarted(restart, qtbot, user)
+    _win, new_user = restarted(restart, qtbot, user)
     window = new_user.open_preferences('Tags')
     assert buddy(window.stack.currentWidget(), 'Default &pattern to use when saving artwork').text() == 'cover'
     assert status['cover_pattern'] == 'cover'
@@ -941,7 +955,7 @@ def test_enabled_plugin_adds_its_page(mainwin, user, qtbot, restart, monkeypatch
     tick(user, page._listbox, item)
     user.close_preferences(window)
 
-    win, new_user = restarted(restart, qtbot, user)
+    _win, new_user = restarted(restart, qtbot, user)
     window = new_user.open_preferences('View All Fields')
 
     assert 'View All Fields' in [title for title, *_ in window._widgets.values()]
@@ -959,7 +973,7 @@ def test_confirmation_shows_the_programs_wording(mainwin, user, qtbot, restart, 
     cparser.set('Config0', 'value', True)
     cparser.set('Config0', 'description', 'Synthetic old wording')
 
-    win, new_user = restarted(restart, qtbot, user)
+    _win, new_user = restarted(restart, qtbot, user)
     window = new_user.open_preferences('Confirmations')
 
     texts = [box.text() for box in window.stack.currentWidget().findChildren(QCheckBox)]

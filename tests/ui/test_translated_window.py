@@ -8,10 +8,10 @@ Linguist and translate to your heart's content." Synthetic files.
 import pytest
 from PyQt6.QtCore import Qt, QTranslator
 from PyQt6.QtWidgets import QApplication
+from test_bundled_plugins import load, tick
 
 from puddlestuff import audioinfo
 from puddlestuff.puddleobjects import ProgressWin
-from test_bundled_plugins import load, tick
 
 pytestmark = pytest.mark.ui
 

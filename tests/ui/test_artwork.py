@@ -827,7 +827,7 @@ def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, tmp_path)
     dialogs.answer('QMessageBox.critical', QMessageBox.StandardButton.Ok)
     right_click(user, pic, '&Save cover to file')
 
-    [(name, args, kwargs)] = [c for c in dialogs.calls if c[0] == 'QMessageBox.critical']
+    [(_name, args, _kwargs)] = [c for c in dialogs.calls if c[0] == 'QMessageBox.critical']
     assert args[1:] == ('Error', f'Writing to <b>{out}</b> failed.')
 
 
@@ -842,7 +842,7 @@ def test_save_cover_from_extended_tags_of_two_files(load, user, qtbot, dialogs):
     dialogs.answer('QFileDialog.getSaveFileName', ('', ''))
     user.click(win.piclabel.savepic)
 
-    [(name, args, kwargs)] = [c for c in dialogs.calls if c[0] == 'QFileDialog.getSaveFileName']
+    [(_name, args, _kwargs)] = [c for c in dialogs.calls if c[0] == 'QFileDialog.getSaveFileName']
     assert args[2] == str(paths[0].parent / 'folder.png')
     win.close()
 

@@ -105,7 +105,7 @@ class HTTPBasicAuth(AuthBase):
             ]
         )
 
-    def __ne__(self, other: Any) -> bool:
+    def __ne__(self, other: object) -> bool:
         return not self == other
 
     def __call__(self, r: PreparedRequest) -> PreparedRequest:
@@ -350,5 +350,5 @@ class HTTPDigestAuth(AuthBase):
             ]
         )
 
-    def __ne__(self, other: Any) -> bool:
+    def __ne__(self, other: object) -> bool:
         return not self == other

@@ -1,35 +1,58 @@
 import logging
 import os
+from collections import defaultdict
 from copy import deepcopy
 from functools import partial
 
 from PyQt6.QtCore import QDir, QSettings, QUrl, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtGui import QAction, QDesktopServices
-from PyQt6.QtWidgets import QApplication, QDockWidget, QFileDialog, QFrame, QLabel, QMainWindow, QMenu, QMessageBox, QSplitter, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDockWidget,
+    QFileDialog,
+    QFrame,
+    QLabel,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
 
+from . import (
+    action_shortcuts,
+    audioinfo,
+    bugreport,
+    confirmations,
+    constants,
+    findfunc,
+    genres,
+    m3u,
+    mainwin,
+    plugins,
+    shortcutsettings,
+    steps,
+    tagmodel,
+    tagsources,
+)
 from . import loadshortcuts as ls
-from . import m3u, genres
-from . import mainwin
-from . import tagmodel
-from . import bugreport
-from . import steps
+from .audioinfo import PATH, encode_fn, lnglength, str_filesize, strlength
 from .mainwin import funcs as mainfuncs
 from .masstag import dialogs
-from .puddleobjects import (PuddleConfig, PuddleDock, winsettings,
-                            progress, PuddleStatus, errormsg, get_icon)
+from .puddleobjects import (
+    PuddleConfig,
+    PuddleDock,
+    PuddleStatus,
+    errormsg,
+    get_icon,
+    progress,
+    winsettings,
+)
 from .puddlesettings import SettingsDialog, load_gen_settings, update_settings
 from .tagmodel import TagTable
-
-from . import audioinfo
-from .util import rename_error_msg
-from .audioinfo import lnglength, strlength, PATH, str_filesize, encode_fn
-from collections import defaultdict
-from . import constants, shortcutsettings
-
-from . import findfunc, tagsources, confirmations
-from . import action_shortcuts
-from . import plugins
 from .translations import translate
+from .util import rename_error_msg
 
 status = PuddleStatus()
 
@@ -116,7 +139,7 @@ def connect_controls(controls):
 
 
 def connect_control(control, controls):
-    emits = defaultdict(lambda: [])
+    emits = defaultdict(list)
     for c in controls:
         [emits[sig].append(c) for sig in c.emits]
 
@@ -208,8 +231,8 @@ def help_menu(parent):
 
 
 def load_plugins():
-    from .pluginloader import load_plugins
     from . import functions, musiclib
+    from .pluginloader import load_plugins
     plugins = load_plugins()
     findfunc.functions.update(plugins[constants.FUNCTIONS])
     functions.no_preview.extend(plugins[constants.FUNCTIONS_NO_PREVIEW])
@@ -512,14 +535,14 @@ class MainWin(QMainWindow):
         try:
             files = m3u.readm3u(filename)
             self.loadFiles.emit(files, None, None, None, filename)
-        except (OSError, IOError) as e:
+        except OSError as e:
             QMessageBox.information(self._table,
                                     translate("Defaults", 'Error'),
                                     translate('Playlist',
                                               "An error occurred while reading <b>{}</b> ({})"
                                               ).format(filename, e.strerror)
                                     )
-        except (UnicodeError) as e:
+        except (UnicodeError):
             QMessageBox.information(self._table,
                                     translate("Defaults", 'Error'),
                                     translate("Playlist", 'The playlist is not encoded in UTF-8'))
@@ -574,7 +597,7 @@ class MainWin(QMainWindow):
         if menu_title in self._menus:
             menu = self._menus[menu_title][0]
         if actions:
-            children = dict([(str(z.text()), z) for z in menu.actions()])
+            children = {str(z.text()): z for z in menu.actions()}
             for action in actions:
                 if isinstance(action, str):
                     action = children[action]
@@ -769,7 +792,7 @@ class MainWin(QMainWindow):
                         yield m, 1
                     else:
                         yield m, len(rows)
-                except EnvironmentError as e:
+                except OSError as e:
                     failed_rows.append(position)
                     filename = audio[PATH]
                     m = rename_error_msg(e, filename)
@@ -838,7 +861,7 @@ class MainWin(QMainWindow):
         setRowData = model.setRowData
 
         [setRowData(row, d, undo=False, temp=True) for row in rows]
-        columns = set(idx for idx, field in model.columns.items() if field in d)
+        columns = {idx for idx, field in model.columns.items() if field in d}
         if columns:
             start = model.index(min(rows), min(columns))
             end = model.index(max(rows), max(columns))
@@ -853,9 +876,9 @@ class MainWin(QMainWindow):
 
         [setRowData(row, d, undo=False, temp=True) for row, d in
          zip(rows, tags)]
-        columns = set(idx for idx, field in model.columns.items()
+        columns = {idx for idx, field in model.columns.items()
                       for tag in tags  for tagname in tag
-                      if field == tagname)
+                      if field == tagname}
         if columns:
             start = model.index(min(rows), min(columns))
             end = model.index(max(rows), max(columns))

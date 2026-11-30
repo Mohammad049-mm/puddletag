@@ -10,7 +10,12 @@ import mutagen.id3
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
-    QApplication, QPushButton, QStyle, QStyleOptionButton, QStyleOptionViewItem)
+    QApplication,
+    QPushButton,
+    QStyle,
+    QStyleOptionButton,
+    QStyleOptionViewItem,
+)
 
 from puddlestuff import audioinfo
 from puddlestuff.actiondlg import ActionWindow, CreateFunction
@@ -362,7 +367,7 @@ def test_autonumbering_function(user, loaded, qtbot, mainwin, open_dialog):
 def test_function_editor_width_is_bounded(user, loaded, qtbot):
     # #713 reports that editing a function with a long field list makes the
     # dialog wider than the screen. Synthetic: 2,500 characters of fields.
-    table, paths = loaded
+    _table, _paths = loaded
     select_titles(user)
     user.click_toolbar('&Functions')
     window = opened(qtbot, CreateFunction)
@@ -409,6 +414,7 @@ def test_case_conversion_in_a_translated_window(user, loaded, qtbot, mainwin):
     # Mixed Case.) Synthetic files; the French translation is one of the
     # program's own.
     from PyQt6.QtCore import QTranslator
+
     from puddlestuff.translations import translate
     translator = QTranslator()
     assert translator.load('translations:puddletag_fr.qm')
@@ -509,7 +515,7 @@ def test_functions_invalid_regexp(user, loaded, qtbot, dialogs, preview):
     dialogs.answer('QMessageBox.warning', None)
     user.click(window.okcancel.okButton)
     qtbot.waitUntil(lambda: bool(dialogs.calls))
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.warning'
     assert 'unbalanced parenthesis at position 2' in args[2]
     user.activate()

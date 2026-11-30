@@ -5,18 +5,21 @@ __all__ = [
     "HTML5TreeBuilder",
 ]
 
+import warnings
+from collections.abc import Iterable
 from typing import (
-    Any,
-    cast,
-    Dict,
-    Iterable,
-    Optional,
-    Sequence,
     TYPE_CHECKING,
-    Tuple,
-    Union,
+    Any,
+    Optional,
+    TypeAlias,
+    cast,
 )
-from typing_extensions import TypeAlias
+
+import html5lib
+from html5lib.constants import (
+    namespaces,
+)
+
 from bs4._typing import (
     _AttributeValue,
     _AttributeValues,
@@ -25,29 +28,21 @@ from bs4._typing import (
     _NamespaceURL,
     _RawMarkup,
 )
-
-import warnings
 from bs4.builder import (
-    DetectsXMLParsedAsHTML,
-    PERMISSIVE,
     HTML,
     HTML_5,
+    PERMISSIVE,
+    DetectsXMLParsedAsHTML,
     HTMLTreeBuilder,
-)
-from bs4.element import (
-    NamespacedAttribute,
-    PageElement,
-    nonwhitespace_re,
-)
-import html5lib
-from html5lib.constants import (
-    namespaces,
 )
 from bs4.element import (
     Comment,
     Doctype,
+    NamespacedAttribute,
     NavigableString,
+    PageElement,
     Tag,
+    nonwhitespace_re,
 )
 
 if TYPE_CHECKING:
@@ -82,15 +77,15 @@ class HTML5TreeBuilder(HTMLTreeBuilder):
     TRACKS_LINE_NUMBERS: bool = True
 
     underlying_builder: "TreeBuilderForHtml5lib"  #: :meta private:
-    user_specified_encoding: Optional[_Encoding]
+    user_specified_encoding: _Encoding | None
 
     def prepare_markup(
         self,
         markup: _RawMarkup,
-        user_specified_encoding: Optional[_Encoding] = None,
-        document_declared_encoding: Optional[_Encoding] = None,
-        exclude_encodings: Optional[_Encodings] = None,
-    ) -> Iterable[Tuple[_RawMarkup, Optional[_Encoding], Optional[_Encoding], bool]]:
+        user_specified_encoding: _Encoding | None = None,
+        document_declared_encoding: _Encoding | None = None,
+        exclude_encodings: _Encodings | None = None,
+    ) -> Iterable[tuple[_RawMarkup, _Encoding | None, _Encoding | None, bool]]:
         # Store the user-specified encoding for use later on.
         self.user_specified_encoding = user_specified_encoding
 
@@ -173,7 +168,7 @@ class HTML5TreeBuilder(HTMLTreeBuilder):
 
 class TreeBuilderForHtml5lib(treebuilder_base.TreeBuilder):
     soup: "BeautifulSoup"  #: :meta private:
-    parser: Optional[html5lib.HTMLParser]  #: :meta private:
+    parser: html5lib.HTMLParser | None  #: :meta private:
 
     def __init__(
         self,
@@ -201,7 +196,7 @@ class TreeBuilderForHtml5lib(treebuilder_base.TreeBuilder):
         # TODO: What are **kwargs exactly? Should they be passed in
         # here in addition to/instead of being passed to the BeautifulSoup
         # constructor?
-        super(TreeBuilderForHtml5lib, self).__init__(namespaceHTMLElements)
+        super().__init__(namespaceHTMLElements)
 
         # This will be set later to a real html5lib HTMLParser object,
         # which we can use to track the current line number.
@@ -212,17 +207,17 @@ class TreeBuilderForHtml5lib(treebuilder_base.TreeBuilder):
         self.soup.reset()
         return Element(self.soup, self.soup, None)
 
-    def insertDoctype(self, token: Dict[str, Any]) -> None:
+    def insertDoctype(self, token: dict[str, Any]) -> None:
         name: str = cast(str, token["name"])
-        publicId: Optional[str] = cast(Optional[str], token["publicId"])
-        systemId: Optional[str] = cast(Optional[str], token["systemId"])
+        publicId: str | None = cast(str | None, token["publicId"])
+        systemId: str | None = cast(str | None, token["systemId"])
 
         doctype = Doctype.for_name_and_ids(name, publicId, systemId)
         self.soup.object_was_parsed(doctype)
 
     def elementClass(self, name: str, namespace: str) -> "Element":
-        sourceline: Optional[int] = None
-        sourcepos: Optional[int] = None
+        sourceline: int | None = None
+        sourcepos: int | None = None
         if self.parser is not None and self.store_line_numbers:
             # This represents the point immediately after the end of the
             # tag. We don't know when the tag started, but we do know
@@ -274,7 +269,7 @@ class TreeBuilderForHtml5lib(treebuilder_base.TreeBuilder):
         raise NotImplementedError()
 
 
-class AttrList(object):
+class AttrList:
     """Represents a Tag's attributes in a way compatible with html5lib."""
 
     element: Tag
@@ -284,7 +279,7 @@ class AttrList(object):
         self.element = element
         self.attrs = dict(self.element.attrs)
 
-    def __iter__(self) -> Iterable[Tuple[str, _AttributeValue]]:
+    def __iter__(self) -> Iterable[tuple[str, _AttributeValue]]:
         return list(self.attrs.items()).__iter__()
 
     def __setitem__(self, name: str, value: _AttributeValue) -> None:
@@ -304,7 +299,7 @@ class AttrList(object):
                 )
         self.element[name] = value
 
-    def items(self) -> Iterable[Tuple[str, _AttributeValue]]:
+    def items(self) -> Iterable[tuple[str, _AttributeValue]]:
         return list(self.attrs.items())
 
     def keys(self) -> Iterable[str]:
@@ -322,10 +317,10 @@ class AttrList(object):
 
 class BeautifulSoupNode(treebuilder_base.Node):
     # A node can correspond to _either_ a Tag _or_ a NavigableString.
-    tag: Optional[Tag]
-    string: Optional[NavigableString]
+    tag: Tag | None
+    string: NavigableString | None
     soup: "BeautifulSoup"
-    namespace: Optional[_NamespaceURL]
+    namespace: _NamespaceURL | None
 
     @property
     def element(self) -> PageElement:
@@ -353,10 +348,10 @@ class BeautifulSoupNode(treebuilder_base.Node):
 
 
 class Element(BeautifulSoupNode):
-    namespace: Optional[_NamespaceURL]
+    namespace: _NamespaceURL | None
 
     def __init__(
-        self, element: Tag, soup: "BeautifulSoup", namespace: Optional[_NamespaceURL]
+        self, element: Tag, soup: "BeautifulSoup", namespace: _NamespaceURL | None
     ):
         self.tag = element
         self.string = None
@@ -365,7 +360,7 @@ class Element(BeautifulSoupNode):
         treebuilder_base.Node.__init__(self, element.name)
 
     def appendChild(self, node: "BeautifulSoupNode") -> None:
-        string_child: Optional[NavigableString] = None
+        string_child: NavigableString | None = None
         child: PageElement
         if type(node.string) is NavigableString:
             # We check for NavigableString *only* because we want to avoid
@@ -423,12 +418,12 @@ class Element(BeautifulSoupNode):
 
     # An HTML5lib attribute name may either be a single string,
     # or a tuple (namespace, name).
-    _Html5libAttributeName: TypeAlias = Union[str, Tuple[str, str]]
+    _Html5libAttributeName: TypeAlias = str | tuple[str, str]
     # Now we can define the type this method accepts as a dictionary
     # mapping those attribute names to single string values.
-    _Html5libAttributes: TypeAlias = Dict[_Html5libAttributeName, str]
+    _Html5libAttributes: TypeAlias = dict[_Html5libAttributeName, str]
 
-    def setAttributes(self, attributes: Optional[_Html5libAttributes]) -> None:
+    def setAttributes(self, attributes: _Html5libAttributes | None) -> None:
         assert self.tag is not None
         if attributes is not None and len(attributes) > 0:
             # Replace any namespaced attributes with
@@ -593,7 +588,7 @@ class Element(BeautifulSoupNode):
             node.attributes[key] = value
         return node
 
-    def getNameTuple(self) -> Tuple[Optional[_NamespaceURL], str]:
+    def getNameTuple(self) -> tuple[_NamespaceURL | None, str]:
         if self.namespace is None:
             return namespaces["html"], self.name
         else:

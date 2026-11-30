@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # rhythmbox.py
 
 # Copyright (C) 2008-2009 concentricpuddle
@@ -28,11 +27,18 @@ from os import path
 from xml.sax import make_parser
 from xml.sax.handler import ContentHandler
 
-from PyQt6.QtCore import QDir, QSettings, QUrl
-from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import QDir, QUrl
+from PyQt6.QtWidgets import (
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-from .. import audioinfo
-from .. import musiclib
+from .. import audioinfo, musiclib
 from ..util import translate
 
 FILENAME, PATH = audioinfo.FILENAME, audioinfo.PATH
@@ -113,7 +119,7 @@ class DBParser(ContentHandler):
         self.values = {}
         self.current = "#nothing"
         self.tracks = []
-        self.albums = defaultdict(lambda: {})
+        self.albums = defaultdict(dict)
         self.extravalues = []
         self.extras = False
         self.extratype = ""
@@ -139,7 +145,7 @@ class DBParser(ContentHandler):
                         tag['#' + field] = value.strip()
 
                 f = ((k, v.strip()) for k, v in tag.items())
-                tag = dict((k, v) for k, v in f if v)
+                tag = {k: v for k, v in f if v}
 
                 album = tag.get('album', '')
                 artist = tag.get('artist', '')
@@ -152,7 +158,7 @@ class DBParser(ContentHandler):
                     self.tracks[albums[album]].append(tag)
             else:
                 x = ((k, v.strip()) for k, v in self.values.items())
-                x = dict((k, v) for k, v in x if v)
+                x = {k: v for k, v in x if v}
                 x['name'] = self.extratype
                 self.extratype = ""
                 self.extravalues.append(x)
@@ -171,13 +177,13 @@ class DBParser(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError as detail:
+        except ValueError:
             if not os.path.exists(filename):
                 msg = "%s does not exist." % filename
             else:
                 msg = "%s is not a valid Rhythmbox XML database." % filename
             raise musiclib.MusicLibError(0, msg)
-        except (IOError, OSError) as detail:
+        except OSError as detail:
             if not os.path.exists(filename):
                 msg = "%s does not exist." % filename
             else:
@@ -230,13 +236,13 @@ class RhythmDB(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError as detail:
+        except ValueError:
             if not os.path.exists(filename):
                 msg = "%s does not exist." % filename
             else:
                 msg = "%s is not a valid Rhythmbox XML database." % filename
             raise musiclib.MusicLibError(0, msg)
-        except (IOError, OSError) as detail:
+        except OSError as detail:
             if not os.path.exists(filename):
                 msg = "%s does not exist." % filename
             else:
@@ -293,7 +299,7 @@ class RhythmDB(ContentHandler):
                     index = albums[audio['album']]
                     self.tracks[index].append(audio)
             else:
-                x = dict([(z, v.strip()) for z, v in self.values.items()])
+                x = {z: v.strip() for z, v in self.values.items()}
                 x['name'] = self.extratype
                 self.extratype = ""
                 self.extravalues.append(x)
@@ -433,7 +439,7 @@ class RhythmDB(ContentHandler):
                         continue
                     entry.append('    <%s>%s</%s>\n' % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname)))
                 entry.append('  </entry>\n')
-                f.write(("".join(entry)))
+                f.write("".join(entry))
                 entry = []
 
         entry = []
@@ -443,7 +449,7 @@ class RhythmDB(ContentHandler):
                           (self._escapedText(val), self._escapedText(value[val]),
                            self._escapedText(val))) for val in value]
             entry.append("  </entry>\n")
-            f.write(("".join(entry)))
+            f.write("".join(entry))
             entry = []
         f.write("</rhythmdb>")
         f.close()
@@ -458,7 +464,7 @@ class RhythmDB(ContentHandler):
     def search(self, term):
         term = term.upper()
         ret = []
-        artists = set([z for z in self.albums if term in z.upper()])
+        artists = {z for z in self.albums if term in z.upper()}
         [ret.extend(self.getTracks(z)) for z in artists]
         others = set(self.albums).difference(artists)
 

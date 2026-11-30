@@ -266,7 +266,7 @@ def test_cleared_key_stays_cleared_after_a_restart(mainwin, user, qtbot, restart
     window, table = shortcuts_page(user)
     click_x(user, qtbot, table, '&Save')
     user.close_preferences(window)
-    win, user2 = restarted(restart, qtbot, user)
+    _win, user2 = restarted(restart, qtbot, user)
     assert keys(user2, '&Save') == []
     assert saved('&Save') == ''
 
@@ -327,7 +327,7 @@ def test_second_key_is_kept(mainwin, user, qtbot, restart):
     window, table = shortcuts_page(user)
     assert cells(table, '&Paste') == {'&Paste': 'Ctrl+V; Shift+Ins'}
     user.close_preferences(window, 'Cancel')
-    win, user2 = restarted(restart, qtbot, user)
+    _win, user2 = restarted(restart, qtbot, user)
     assert keys(user2, '&Paste') == ['Ctrl+V', 'Shift+Ins']
 
 

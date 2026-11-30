@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # puddletag documentation build configuration file, created by
 # sphinx-quickstart on Tue Mar 22 20:40:26 2011.
@@ -11,7 +10,8 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
-import sys, os
+import os
+import sys
 
 import sphinx_bootstrap_theme
 
@@ -21,6 +21,7 @@ import sphinx_bootstrap_theme
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from packaging.version import Version
+
 from puddlestuff import version_string
 
 # -- General configuration -----------------------------------------------------
@@ -47,8 +48,8 @@ source_suffix = ".txt"
 master_doc = "index"
 
 # General information about the project.
-project = u"puddletag"
-copyright = u"2011, concentricpuddle"
+project = "puddletag"
+copyright = "2011, concentricpuddle"
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -242,8 +243,8 @@ latex_documents = [
     (
         "index",
         "puddletag.tex",
-        u"puddletag Documentation",
-        u"concentricpuddle",
+        "puddletag Documentation",
+        "concentricpuddle",
         "manual",
     ),
 ]
@@ -277,5 +278,5 @@ latex_documents = [
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
 man_pages = [
-    ("index", "puddletag", u"puddletag Documentation", [u"concentricpuddle"], 1)
+    ("index", "puddletag", "puddletag Documentation", ["concentricpuddle"], 1)
 ]

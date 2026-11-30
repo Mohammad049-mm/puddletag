@@ -7,16 +7,39 @@ from copy import deepcopy
 from functools import partial
 
 import quodlibet.config
-from PyQt6.QtCore import QDir, Qt
+from PyQt6.QtCore import QDir
 from PyQt6.QtGui import QFileSystemModel
-from PyQt6.QtWidgets import QCompleter, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QCompleter,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 from quodlibet.query import Query
 
 from .. import audioinfo
 from ..audioinfo.tag_versions import tags_in_file
-from ..audioinfo.util import (del_deco, fn_hash, getdeco,
-                              isempty, keys_deco, lngfrequency, lnglength, lngtime, set_total, setdeco,
-                              stringtags, strlength, unicode_list, CaselessDict, MockTag)
+from ..audioinfo.util import (
+    CaselessDict,
+    MockTag,
+    del_deco,
+    fn_hash,
+    getdeco,
+    isempty,
+    keys_deco,
+    lngfrequency,
+    lnglength,
+    lngtime,
+    set_total,
+    setdeco,
+    stringtags,
+    strlength,
+    unicode_list,
+)
 from ..constants import HOMEDIR
 from ..musiclib import MusicLibError
 from ..util import to_string, translate
@@ -39,7 +62,7 @@ def strtime(seconds):
 
 time_fields = ['~#added', '~#lastplayed', '~#laststarted']
 timefunc = lambda key: lambda value: {'__%s' % key[2:]: strtime(value)}
-mapping = dict([(key, timefunc(key)) for key in time_fields])
+mapping = {key: timefunc(key) for key in time_fields}
 
 mapping.update({
     'tracknumber': lambda value: {'track': [value]},
@@ -55,7 +78,7 @@ mapping.update({
 
 time_fields = ['__added', '__lastplayed', '__laststarted', ]
 timefunc = lambda key: lambda value: {'~#%s' % key[2:]: lngtime(value)}
-revmapping = dict([(key, timefunc(key)) for key in time_fields])
+revmapping = {key: timefunc(key) for key in time_fields}
 revmapping.update({
     'track': lambda value: {'tracknumber': value},
     '__bitrate': lambda value: {'~#bitrate': lngfrequency(value)},
@@ -210,7 +233,7 @@ class Tag(MockTag):
 Tag = audioinfo.model_tag(Tag)
 
 
-class QuodLibet(object):
+class QuodLibet:
     def __init__(self, filepath):
         self.edited = False
         self._tracks = pickle.load(open(filepath, 'rb'))
@@ -221,7 +244,7 @@ class QuodLibet(object):
             pass
 
         self._filepath = filepath
-        cached = defaultdict(lambda: defaultdict(lambda: []))
+        cached = defaultdict(lambda: defaultdict(list))
         for track in self._tracks:
             cached[track.get('artist', '')][track.get('album', '')
             ].append(track)
@@ -255,11 +278,11 @@ class QuodLibet(object):
         return list(filter(getvalue, self._tracks))
 
     def distinct_values(self, field):
-        return set([track.get(field, '') for track in self._tracks])
+        return {track.get(field, '') for track in self._tracks}
 
     def distinct_children(self, parent, value, child):
-        return set([track.get(child, '') for track in
-                    self._tracks if track.get(parent, '') == value])
+        return {track.get(child, '') for track in
+                    self._tracks if track.get(parent, '') == value}
 
     @property
     def artists(self):
@@ -326,7 +349,7 @@ class QuodLibet(object):
 
 class DirLineEdit(QLineEdit):
     def __init__(self, *args, **kwargs):
-        super(DirLineEdit, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         completer = QCompleter()
         completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
 
@@ -375,7 +398,7 @@ class InitWidget(QWidget):
         dbpath = self.dbpath.text()
         try:
             return QuodLibet(dbpath)
-        except (IOError, OSError) as e:
+        except OSError as e:
             raise MusicLibError(0, translate(
                 'QuodLibet', "{} ({})").format(e.strerror, e.filename))
         except (pickle.UnpicklingError, EOFError):
@@ -391,7 +414,7 @@ if __name__ == '__main__':
     artists = lib.artists
     import random
 
-    d = defaultdict(lambda: defaultdict(lambda: []))
+    d = defaultdict(lambda: defaultdict(list))
     for nothing in range(20):
         artist = artists[random.randint(0, len(artists))]
         for album, tracks in lib._cached[artist].items():

@@ -343,17 +343,17 @@ def test_thanks_tab_matches_the_docs(mainwin, qtbot, user, monkeypatch):
     # about.txt's "Thank yous" and "Translators" sections, as the page
     # shows them: in the page's order, bold without the asterisks.
     about_txt = [
-        'First off, a big thanks to Evan Devetzis for working tirelessly in helping me make puddletag '
-        'better by contributing many, many awesome ideas and for being a great bug hunter.',
-        "To the writers of the libraries puddletag depends on (without which I'll probably still be "
-        'writing an id3 reader).',
+        ('First off, a big thanks to Evan Devetzis for working tirelessly in helping me make puddletag '
+        'better by contributing many, many awesome ideas and for being a great bug hunter.'),
+        ("To the writers of the libraries puddletag depends on (without which I'll probably still be "
+        'writing an id3 reader).'),
         'Paul McGuire for PyParsing and for being extraordinarily helpful.',
         'Michael Urman and Joe Wreschnig for Mutagen (It. Is. Awesome).',
         'Phil Thompson and Riverbank Computing for PyQt, and The Qt Company for Qt.',
         'Michael Foord and Nicola Larosa for ConfigObj (seriously, they should replace ConfigParser with this).',
         'The Oxygen team for the Oxygen icons.',
-        "And for those who've contributed, the people whose code I stole, those who helped me out on "
-        'discussion boards and to open-source creators, Thanks a bunch.',
+        ("And for those who've contributed, the people whose code I stole, those who helped me out on "
+        'discussion boards and to open-source creators, Thanks a bunch.'),
         'Thank you to the translators below for their contributions.',
         'Dutch (Nederlands) by Fabian Bakkum.',
         'French by Raphaël Rochet.',

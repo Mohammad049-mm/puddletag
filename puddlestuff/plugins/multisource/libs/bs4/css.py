@@ -14,25 +14,24 @@ selected against, since the `CSS` object is permanently scoped to that
 
 from __future__ import annotations
 
+import warnings
+from collections.abc import Iterator, MutableSequence
 from types import ModuleType
 from typing import (
+    TYPE_CHECKING,
     Any,
     cast,
-    Iterable,
-    Iterator,
-    MutableSequence,
-    Optional,
-    TYPE_CHECKING,
 )
-import warnings
+
 from bs4._typing import _NamespaceMapping
 
 if TYPE_CHECKING:
     from soupsieve import SoupSieve
+
     from bs4 import element
     from bs4.element import ResultSet, Tag
 
-soupsieve: Optional[ModuleType]
+soupsieve: ModuleType | None
 try:
     import soupsieve
 except ImportError:
@@ -42,7 +41,7 @@ except ImportError:
     )
 
 
-class CSS(object):
+class CSS:
     """A proxy object against the ``soupsieve`` library, to simplify its
     CSS selector API.
 
@@ -56,7 +55,7 @@ class CSS(object):
         intended for use in unit tests.
     """
 
-    def __init__(self, tag: element.Tag, api: Optional[ModuleType] = None):
+    def __init__(self, tag: element.Tag, api: ModuleType | None = None):
         if api is None:
             api = soupsieve
         if api is None:
@@ -79,8 +78,8 @@ class CSS(object):
         return cast(str, self.api.escape(ident))
 
     def _ns(
-        self, ns: Optional[_NamespaceMapping], select: str
-    ) -> Optional[_NamespaceMapping]:
+        self, ns: _NamespaceMapping | None, select: str
+    ) -> _NamespaceMapping | None:
         """Normalize a dictionary of namespaces."""
         if not isinstance(select, self.api.SoupSieve) and ns is None:
             # If the selector is a precompiled pattern, it already has
@@ -105,7 +104,7 @@ class CSS(object):
     def compile(
         self,
         select: str,
-        namespaces: Optional[_NamespaceMapping] = None,
+        namespaces: _NamespaceMapping | None = None,
         flags: int = 0,
         **kwargs: Any,
     ) -> SoupSieve:
@@ -132,7 +131,7 @@ class CSS(object):
     def select_one(
         self,
         select: str,
-        namespaces: Optional[_NamespaceMapping] = None,
+        namespaces: _NamespaceMapping | None = None,
         flags: int = 0,
         **kwargs: Any,
     ) -> element.Tag | None:
@@ -162,7 +161,7 @@ class CSS(object):
     def select(
         self,
         select: str,
-        namespaces: Optional[_NamespaceMapping] = None,
+        namespaces: _NamespaceMapping | None = None,
         limit: int = 0,
         flags: int = 0,
         **kwargs: Any,
@@ -199,7 +198,7 @@ class CSS(object):
     def iselect(
         self,
         select: str,
-        namespaces: Optional[_NamespaceMapping] = None,
+        namespaces: _NamespaceMapping | None = None,
         limit: int = 0,
         flags: int = 0,
         **kwargs: Any,
@@ -234,10 +233,10 @@ class CSS(object):
     def closest(
         self,
         select: str,
-        namespaces: Optional[_NamespaceMapping] = None,
+        namespaces: _NamespaceMapping | None = None,
         flags: int = 0,
         **kwargs: Any,
-    ) -> Optional[element.Tag]:
+    ) -> element.Tag | None:
         """Find the `element.Tag` closest to this one that matches the given selector.
 
         This uses the Soup Sieve library. For more information, see
@@ -266,7 +265,7 @@ class CSS(object):
     def match(
         self,
         select: str,
-        namespaces: Optional[_NamespaceMapping] = None,
+        namespaces: _NamespaceMapping | None = None,
         flags: int = 0,
         **kwargs: Any,
     ) -> bool:
@@ -304,7 +303,7 @@ class CSS(object):
     def filter(
         self,
         select: str,
-        namespaces: Optional[_NamespaceMapping] = None,
+        namespaces: _NamespaceMapping | None = None,
         flags: int = 0,
         **kwargs: Any,
     ) -> ResultSet[element.Tag]:

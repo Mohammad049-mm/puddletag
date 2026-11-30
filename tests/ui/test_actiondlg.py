@@ -8,7 +8,7 @@ import json
 import os
 
 import pytest
-from PyQt6.QtCore import QPoint, QPointF, QSize, QTranslator, Qt
+from PyQt6.QtCore import QPoint, QPointF, QSize, Qt, QTranslator
 from PyQt6.QtGui import QWheelEvent
 from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionViewItem
 
@@ -54,6 +54,7 @@ def test_actions_window_lists_the_actions_in_name_order(qtbot, clean_profile, mo
     # The docs don't say; users shouldn't see an order that varies by machine.
     # Synthetic: the listing comes back in reverse name order.
     import glob as glob_module
+
     from puddlestuff.actiondlg import ActionWindow
 
     real_glob = glob_module.glob
@@ -72,6 +73,7 @@ def test_action_steps_can_be_removed_with_no_file_selected(mainwin, user, qtbot)
     # #933: in the Actions dock with no file selected, editing an action and
     # removing a step crashed. The action is the default Case Conversion.
     from PyQt6.QtWidgets import QApplication
+
     from puddlestuff.actiondlg import CreateAction
     from puddlestuff.mainwin.action_dialogs import ActionDialog
 
@@ -309,7 +311,7 @@ def test_duplicate_action(loaded, user, qtbot, dialogs):
     editor = shown(qtbot, CreateAction)
     assert editor.windowTitle() == 'Edit Action: Mixed'
     assert names(editor.listbox) == steps('caseconversion.action')
-    [(name, args, kwargs)] = dialogs.calls
+    [(_name, args, _kwargs)] = dialogs.calls
     assert args[1] == 'Copy Case Conversion action'
     user.click(editor.okcancel.okButton)
     qtbot.waitUntil(lambda: not editor.isVisible())
@@ -472,7 +474,7 @@ def test_rename_to_an_empty_name_is_refused(loaded, user, qtbot, dialogs):
     dialogs.answer('QMessageBox.warning', None)
     rename(user, window, 0, '')
     qtbot.waitUntil(lambda: bool(dialogs.calls))
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.warning'
     assert args[2] == 'An action needs a name.'
     assert window.listbox.item(0).text() == 'Case Conversion'
@@ -487,7 +489,7 @@ def test_rename_to_a_taken_name_says_so(loaded, user, qtbot, dialogs):
     dialogs.answer('QMessageBox.warning', None)
     rename(user, window, 0, 'Standard')
     qtbot.waitUntil(lambda: bool(dialogs.calls))
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.warning'
     assert args[2] == 'An action named <b>Standard</b> already exists.'
     assert names(window.listbox) == DEFAULTS
@@ -510,7 +512,7 @@ def test_name_with_nothing_for_a_file_name_is_refused(how, loaded, user, qtbot, 
         dialogs.answer('QInputDialog.getText', ('***', True))
         user.click(window.buttonlist.addButton if how == 'add' else window.buttonlist.duplicateButton)
     qtbot.waitUntil(lambda: any(call[0] == 'QMessageBox.warning' for call in dialogs.calls))
-    [(name, args, kwargs)] = [call for call in dialogs.calls if call[0] == 'QMessageBox.warning']
+    [(_name, args, _kwargs)] = [call for call in dialogs.calls if call[0] == 'QMessageBox.warning']
     assert args[2] == "An action's name can't be only spaces, dots or the characters / \\ * ? \" | :"
     assert none_shown(CreateAction)
     assert names(window.listbox) == DEFAULTS
@@ -628,7 +630,7 @@ def test_selected_field_refused_in_an_action(loaded, user, qtbot, dialogs):
     assert function.stack.currentWidget().tagcombo.currentText() == '__selected'
     dialogs.answer('QMessageBox.warning', None)
     user.click(function.okcancel.okButton)
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.warning'
     assert args[2] == 'Error: Using <b>__selected</b> in Actions is not allowed.'
     assert function.isVisible()
@@ -675,7 +677,7 @@ def test_empty_fields_refused(loaded, user, qtbot, dialogs):
     type_into(user, function.stack.currentWidget().tagcombo.lineEdit(), '')
     dialogs.answer('QMessageBox.information', None)
     user.click(function.okcancel.okButton)
-    [(name, args, kwargs)] = dialogs.calls
+    [(name, args, _kwargs)] = dialogs.calls
     assert name == 'QMessageBox.information'
     assert args[2] == 'Please enter some fields to write to.'
     assert function.isVisible()
@@ -1223,10 +1225,11 @@ def test_functions_dock_opens_on_the_first_function_once_the_last_is_gone(
     # plugin function whose plugin was turned off), the dock opens on the
     # first function of its list, Autonumbering, as on a first start.
     from PyQt6.QtWidgets import QPushButton
+
     from puddlestuff import functions, puddletag
     from puddlestuff.mainwin.action_dialogs import FunctionDialog
 
-    table, paths = loaded
+    _table, paths = loaded
     user.click_menu('Functions')
     [dock] = mainwin.findChildren(FunctionDialog)
     qtbot.waitUntil(dock.isVisible)

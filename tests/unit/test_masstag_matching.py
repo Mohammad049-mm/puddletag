@@ -8,9 +8,20 @@ and synthetic albums shaped as a tag source returns them.
 """
 import pytest
 
-from puddlestuff.masstag import (CONTINUE, DEFAULT_PATTERN, STOP, MassTagFlag, MassTagProfile,
-                                 Result, TagSourceProfile, find_best, masstag, match_files,
-                                 merge_tsp_tracks, split_files)
+from puddlestuff.masstag import (
+    CONTINUE,
+    DEFAULT_PATTERN,
+    STOP,
+    MassTagFlag,
+    MassTagProfile,
+    Result,
+    TagSourceProfile,
+    find_best,
+    masstag,
+    match_files,
+    merge_tsp_tracks,
+    split_files,
+)
 from puddlestuff.puddleobjects import ratio
 from puddlestuff.tagsources import RetrievalError
 
@@ -621,7 +632,7 @@ def test_sources_are_polled_in_the_order_listed(log):
     be polled in the order listed in the current Masstagging Profile." Synthetic
     files and albums."""
     a, b, c = (FakeSource(name, knows((ALBUM, songs()))) for name in ('A', 'B', 'C'))
-    mtp, results = lookup(a, b, c)
+    _mtp, results = lookup(a, b, c)
     assert [line for line in log if 'Polling' in line] == [
         '<b>Polling: A</b>', '<b>Polling: B</b>', '<b>Polling: C</b>']
     assert names(results) == ['A', 'B', 'C']
@@ -634,7 +645,7 @@ def test_continue_polls_the_next_source():
     sources in the list or Stop the lookup and use any previously retrieved
     results." Synthetic files and albums."""
     a, b = FakeSource('A'), FakeSource('B', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b)
+    _mtp, results = lookup(a, b)
     assert b.retrieved == [ALBUM]
     assert names(results) == ['B']
 
@@ -645,7 +656,7 @@ def test_stop_ends_the_lookup_when_a_source_finds_nothing():
     sources in the list or Stop the lookup and use any previously retrieved
     results." Synthetic files and albums."""
     a, b = FakeSource('A'), FakeSource('B', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b, stop={a})
+    _mtp, results = lookup(a, b, stop={a})
     assert b.searches == []
     assert results == []
 
@@ -673,7 +684,7 @@ def test_an_album_below_the_album_percentage_moves_on_to_the_next_source():
     other = {'album': 'Other', 'artist': 'Other'}
     a = FakeSource('A', {('Album', 'Artist'): [(other, songs(3))]})
     b = FakeSource('B', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b)
+    _mtp, results = lookup(a, b)
     assert a.retrieved == []
     assert b.retrieved == [ALBUM]
     assert names(results) == ['B']
@@ -707,7 +718,7 @@ def test_a_source_whose_albums_do_not_fit_moves_on_to_the_next_source(log):
     Synthetic files and albums."""
     a = FakeSource('A', knows((ALBUM, songs(5))))
     b = FakeSource('B', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b)
+    _mtp, results = lookup(a, b)
     assert b.retrieved == [ALBUM]
     assert names(results) == ['B']
     assert 'No matches found for tag source <b>A</b>' in log
@@ -721,7 +732,7 @@ def test_an_album_with_as_many_tracks_as_the_highest_track_number_fits():
     files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)])
                       for n in (1, 3)])
     a = FakeSource('A', knows((ALBUM, songs(3))))
-    mtp, results = lookup(a, files=files)
+    _mtp, results = lookup(a, files=files)
     assert a.retrieved == [ALBUM]
     assert names(results) == ['A']
 
@@ -735,7 +746,7 @@ def test_stop_follows_a_source_whose_albums_do_not_fit():
     found:)". Synthetic files and albums."""
     a = FakeSource('A', knows((ALBUM, songs(5))))
     b = FakeSource('B', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b, stop={a})
+    _mtp, results = lookup(a, b, stop={a})
     assert b.searches == []
     assert results == []
 
@@ -771,7 +782,7 @@ def test_a_lookup_stopped_before_it_starts_polls_nothing():
     flag = MassTagFlag()
     flag.stop = True
     a = FakeSource('A', knows((ALBUM, songs())))
-    mtp, results = lookup(a, flag=flag)
+    _mtp, results = lookup(a, flag=flag)
     assert a.searches == []
     assert results == []
 
@@ -800,7 +811,7 @@ def test_a_source_that_still_finds_nothing_leaves_the_album_found():
     that finds nothing the second time either; the album stays found through
     the other source. Synthetic files and albums."""
     a, b = FakeSource('A'), FakeSource('B', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b)
+    _mtp, results = lookup(a, b)
 
     assert a.searches == [('Album', ['Artist'])] * 2
     assert names(results) == ['B']
@@ -827,7 +838,7 @@ def test_a_source_set_to_stop_is_not_polled_again(log):
     a = FakeSource('A', knows((ALBUM, songs())))
     b = FakeSource('B')
     c = FakeSource('C', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b, c, stop={b})
+    _mtp, results = lookup(a, b, c, stop={b})
 
     assert b.searches == [('Album', ['Artist'])]
     assert c.searches == []
@@ -844,7 +855,7 @@ def test_no_source_is_polled_again_after_a_stop():
     a = FakeSource('A')
     b = FakeSource('B', knows((ALBUM, songs())))
     c = FakeSource('C')
-    mtp, results = lookup(a, b, c, stop={c})
+    _mtp, _results = lookup(a, b, c, stop={c})
 
     assert a.searches == [('Album', ['Artist'])]
 
@@ -856,7 +867,7 @@ def test_an_album_with_a_bracketed_part_is_searched_again_without_it():
     and albums."""
     files = album_files(album=['Album (Deluxe)'])
     a = FakeSource('A', knows((ALBUM, songs())))
-    mtp, results = lookup(a, album_bound=ratio('Album (Deluxe)', 'Album'), files=files)
+    _mtp, results = lookup(a, album_bound=ratio('Album (Deluxe)', 'Album'), files=files)
 
     assert a.searches == [('Album (Deluxe)', ['Artist']), ('Album', ['Artist'])]
     assert a.retrieved == [ALBUM]
@@ -869,7 +880,7 @@ def test_albums_found_with_and_without_the_bracketed_part_are_pooled(log):
     retrieved. Synthetic files and albums."""
     deluxe = dict(ALBUM, album='Album (Deluxe)')
     a = FakeSource('A', knows((deluxe, songs()), (ALBUM, songs())))
-    mtp, results = lookup(a, files=album_files(album=['Album (Deluxe)']))
+    _mtp, _results = lookup(a, files=album_files(album=['Album (Deluxe)']))
 
     assert a.retrieved == [deluxe]
     assert '<b>2</b> results found.' in log
@@ -919,7 +930,7 @@ def test_stop_during_a_retrieval_searches_no_other_source():
     flag = MassTagFlag()
     a = FakeSource('A', knows((ALBUM, songs())), on_retrieve=press_stop(flag))
     b = FakeSource('B', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b, flag=flag)
+    _mtp, results = lookup(a, b, flag=flag)
     assert b.searches == []
     assert names(results) == ['A']
 
@@ -931,7 +942,7 @@ def test_stop_during_a_retrieval_polls_no_source_again(log):
     a = FakeSource('A')
     b = FakeSource('B', knows((ALBUM, songs())), on_retrieve=press_stop(flag))
     c = FakeSource('C', knows((ALBUM, songs())))
-    mtp, results = lookup(a, b, c, flag=flag)
+    _mtp, results = lookup(a, b, c, flag=flag)
     assert a.searches == [('Album', ['Artist'])]
     assert c.searches == []
     assert not any('Rechecking' in line for line in log)
@@ -946,7 +957,7 @@ def test_an_album_with_as_many_tracks_as_the_files_fits_whatever_their_numbers()
     files = searched([file_tags(f'0{n}.mp3', artist=['Artist'], title=[f'Song {n}'], track=[str(n)])
                       for n in (2, 3, 4)])
     a = FakeSource('A', knows((ALBUM, songs(3))))
-    mtp, results = lookup(a, files=files)
+    _mtp, results = lookup(a, files=files)
 
     assert a.retrieved == [ALBUM]
     assert names(results) == ['A']
@@ -1119,7 +1130,7 @@ def test_the_recheck_compares_every_selected_file():
     fixed = {'album': 'Album', 'artist': 'Artists'}
     a = FakeSource('A', knows((fixed, songs(3, genre=['One']))))
     b = FakeSource('B', {('Album', 'Artist'): [(fixed, songs(2, artist=['Artists']))]})
-    mtp, results = lookup(a, b, files=files)
+    _mtp, results = lookup(a, b, files=files)
 
     assert a.searches == [('Album', ['Artist']), ('Album', ['Artists'])]
     assert names(results) == ['B', 'A']

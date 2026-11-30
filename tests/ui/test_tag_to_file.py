@@ -145,7 +145,7 @@ def test_folder_that_cannot_be_created(mainwin, make_audio, tmp_path, qtbot, use
         qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
     finally:
         os.chmod(music, 0o755)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert "Couldn't create intermediate directory: " + str(music / 'Fans like it') in message
     assert os.listdir(music) == ['unsorted']
     assert os.listdir(path.parent) == ['01.mp3']
@@ -168,7 +168,7 @@ def test_move_out_of_a_read_only_folder_leaves_no_copy(mainwin, make_audio, tmp_
         qtbot.waitUntil(lambda: len(dialogs.calls) == 1)
     finally:
         os.chmod(music, 0o755)
-    [(name, (parent, title, message), kwargs)] = dialogs.calls
+    [(_name, (_parent, _title, message), _kwargs)] = dialogs.calls
     assert 'Permission denied' in message
     assert path.exists()
     assert not (tmp_path / 'Fans like it' / 't.mp3').exists()

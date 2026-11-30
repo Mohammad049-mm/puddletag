@@ -119,7 +119,7 @@ def test_undo_greyed_out_after_removing_an_edited_file(user, loaded, qtbot):
 def test_undo_after_editing_two_files_and_removing_one(user, loaded, qtbot):
     # "Their edits drop out of the undo history.": what is left to undo is
     # the edit of the file that is still in the list.
-    table, paths = loaded
+    _table, paths = loaded
     edit(user, qtbot, 0, 'title', 'New 1')
     qtbot.waitUntil(lambda: in_file(paths[0])['title'] == ['New 1'])
     edit(user, qtbot, 1, 'title', 'New 2')

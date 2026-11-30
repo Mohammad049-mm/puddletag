@@ -1,15 +1,33 @@
 from copy import deepcopy
 
-from mutagen.apev2 import APEv2File, APEValue, BINARY, TEXT
+from mutagen.apev2 import BINARY, TEXT, APEv2File, APEValue
 from mutagen.monkeysaudio import MonkeysAudio, MonkeysAudioHeaderError
 from mutagen.musepack import Musepack, MusepackHeaderError
 from mutagen.wavpack import WavPack, WavPackHeaderError
 
 from . import util
-from .util import (CaselessDict, FieldNameError, FILENAME, MockTag, PATH,
-                   cover_info, del_deco, fn_hash, get_mime, get_total,
-                   getdeco, info_to_dict, isempty, keys_deco, parse_image, set_total,
-                   setdeco, str_filesize, unicode_list, usertags)
+from .util import (
+    FILENAME,
+    PATH,
+    CaselessDict,
+    FieldNameError,
+    MockTag,
+    cover_info,
+    del_deco,
+    fn_hash,
+    get_mime,
+    get_total,
+    getdeco,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    parse_image,
+    set_total,
+    setdeco,
+    str_filesize,
+    unicode_list,
+    usertags,
+)
 
 ATTRIBUTES = ['length', 'accessed', 'size', 'created',
               'modified', 'filetype']
@@ -237,7 +255,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
             audio = self.mut_obj
 
             # Each key as the file has it, as players may not ignore case (#419).
-            case = dict((key.lower(), key) for key in audio)
+            case = {key.lower(): key for key in audio}
             newtag = {}
             if self.images:
                 [newtag.update(pic_to_bin(z)) for z in self.images]
@@ -248,7 +266,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                 if not valid_key(key):
                     raise FieldNameError(field, 'APEv2', self.filepath)
                 newtag[key] = value
-            saved = set(key.lower() for key in newtag)
+            saved = {key.lower() for key in newtag}
             # Binary items other than the two covers don't show (foobar2000's
             # Artist Picture, Mp3tag's Cover Art (Artist)), so are kept.
             toremove = [z for z in audio if z.lower() not in saved

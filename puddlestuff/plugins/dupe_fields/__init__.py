@@ -4,9 +4,9 @@ from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QInputDialog
 
-from .. import status, connect_control
 from ... import puddletag
 from ...translations import translate
+from .. import connect_control, status
 
 
 class _SignalObject(QObject):
