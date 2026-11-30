@@ -239,4 +239,129 @@ class LrclibSource:
     def retrieve(self, info):
         return info, [dict(info)]
 
-tagsources = [YoutubeMusicSource, ItunesSource, DeezerSource, LrclibSource]
+
+class SpotifySource:
+    name = "Spotify"
+    tooltip = "Search songs/albums on Spotify or paste a Spotify URL (no API key required)"
+    group_by = ["album", "artist"]
+    preferences = []
+
+    def applyPrefs(self, prefs):
+        pass
+
+    def keyword_search(self, text):
+        return self.search(text)
+
+    def _fetch_embed(self, kind, item_id, load_cover=False):
+        import json
+        url = f"https://spotify.com{kind}/{item_id}"
+        headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"}
+        r = requests.get(url, headers=headers, timeout=10)
+        if r.status_code != 200:
+            return None
+        m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', r.text)
+        if not m:
+            return None
+        data = json.loads(m.group(1))
+        entity = data.get("props", {}).get("pageProps", {}).get("state", {}).get("data", {}).get("entity", {})
+        if not entity:
+            return None
+
+        cover_imgs = entity.get("coverArt", {}).get("sources", []) or entity.get("visualIdentity", {}).get("image", [])
+        art_url = cover_imgs[0].get("url", "") if cover_imgs else ""
+        im = _img(art_url) if (load_cover and art_url) else None
+
+        rel_date = str(entity.get("releaseDate", {}).get("isoString", ""))
+        year = rel_date[:4] if len(rel_date) >= 4 else ""
+
+        if kind == "track":
+            title = str(entity.get("name", ""))
+            artists = ", ".join(a.get("name", "") for a in (entity.get("artists") or []) if a.get("name"))
+            if not title:
+                return None
+            ai = {"artist": artists, "album": title, "__numtracks": "1", "#exact": True}
+            ti = {"title": title, "artist": artists}
+            if year:
+                ai["year"] = ti["year"] = year
+            if im:
+                ti["__image"] = im
+            return (ai, [ti])
+
+        if kind == "album":
+            album_name = str(entity.get("name", ""))
+            album_artists = ", ".join(a.get("name", "") for a in (entity.get("artists") or []) if a.get("name"))
+            track_list = entity.get("trackList") or []
+            tracks = []
+            for idx, tr in enumerate(track_list, 1):
+                t_title = str(tr.get("title", ""))
+                t_artist = str(tr.get("subtitle", "")) or album_artists
+                if not t_title:
+                    continue
+                ti = {
+                    "title": t_title,
+                    "artist": t_artist,
+                    "album": album_name,
+                    "track": str(idx),
+                }
+                if year:
+                    ti["year"] = year
+                if im:
+                    ti["__image"] = im
+                tracks.append(ti)
+            if not tracks:
+                return None
+            ai = {
+                "artist": album_artists,
+                "album": album_name,
+                "__numtracks": str(len(tracks)),
+                "#exact": True,
+            }
+            if year:
+                ai["year"] = year
+            return (ai, tracks)
+        return None
+
+    def _find_spotify_ids(self, q):
+        import urllib.parse
+        found = []
+        seen = set()
+        for kind in ("track", "album"):
+            try:
+                search_url = "https://duckduckgo.com" + urllib.parse.quote(f"site:://spotify.com{kind} {q}")
+                r = requests.get(search_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
+                for m in re.finditer(rf"open\.spotify\.com/(?:intl-[a-z]+/)?{kind}/([A-Za-z0-9]{{22}})", r.text):
+                    item_id = m.group(1)
+                    if (kind, item_id) not in seen:
+                        seen.add((kind, item_id))
+                        found.append((kind, item_id))
+                    if len(found) >= 6:
+                        return found
+            except Exception:
+                pass
+        return found
+
+    def search(self, primary, files=None):
+        q = _query(primary, files)
+        if not q:
+            return []
+
+        m_url = re.search(r"open\.spotify\.com/(?:intl-[a-z]+/)?(track|album)/([A-Za-z0-9]{22})", q)
+        if not m_url:
+            m_url = re.search(r"spotify:(track|album):([A-Za-z0-9]{22})", q)
+
+        targets = [(m_url.group(1), m_url.group(2))] if m_url else self._find_spotify_ids(q)
+
+        res = []
+        for idx, (kind, item_id) in enumerate(targets):
+            try:
+                entry = self._fetch_embed(kind, item_id, load_cover=(idx < 3))
+                if entry:
+                    res.append(entry)
+            except Exception:
+                continue
+        return res
+
+    def retrieve(self, info):
+        return info, [dict(info)]
+
+tagsources = [YoutubeMusicSource, ItunesSource, DeezerSource, SpotifySource, LrclibSource]
