@@ -158,6 +158,15 @@ def action_triggered_slot(control, command):
     return lambda: getattr(control, command)()
 
 
+def connect_action_shortcuts(actions):
+    cparser = PuddleConfig()
+    cparser.filename = ls.menu_path
+    for action in actions:
+        shortcut = cparser.get('shortcuts', str(action.text()), '')
+        if shortcut:
+            action.setShortcut(shortcut)
+
+
 def connect_actions(actions, controls):
     """Connect the triggered() signals in actions to the respective
     slot in controls if it exists. Just a message is shown if it
@@ -360,6 +369,7 @@ class MainWin(QMainWindow):
         mainfuncs.connect_status(actions)
 
         connect_actions(actions, controls)
+        connect_action_shortcuts(all_actions)
         for _act in actions:
             if _act.shortcut().toString() == 'Ctrl+S' or _act.text() in ('&Save', translate('Menus', '&Save')):
                 _act.triggered.connect(self._writePreview)

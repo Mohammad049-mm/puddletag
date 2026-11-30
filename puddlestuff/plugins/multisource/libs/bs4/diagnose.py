@@ -4,6 +4,7 @@
 __license__ = "MIT"
 
 import cProfile
+<<<<<<< HEAD
 from html.parser import HTMLParser
 from io import BytesIO
 from typing import (
@@ -15,16 +16,38 @@ from typing import (
 import bs4
 from bs4 import BeautifulSoup, __version__
 from bs4.builder import builder_registry
+=======
+from io import BytesIO
+from html.parser import HTMLParser
+import bs4
+from bs4 import BeautifulSoup, __version__
+from bs4.builder import builder_registry
+from typing import (
+    Any,
+    IO,
+    List,
+    Optional,
+    Tuple,
+    TYPE_CHECKING,
+)
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 if TYPE_CHECKING:
     from bs4._typing import _IncomingMarkup
 
 import pstats
 import random
+<<<<<<< HEAD
 import sys
 import tempfile
 import time
 import traceback
+=======
+import tempfile
+import time
+import traceback
+import sys
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 def diagnose(data: "_IncomingMarkup") -> None:
@@ -33,8 +56,13 @@ def diagnose(data: "_IncomingMarkup") -> None:
     :param data: Some markup that needs to be explained.
     :return: None; diagnostics are printed to standard output.
     """
+<<<<<<< HEAD
     print("Diagnostic running on Beautiful Soup %s" % __version__)
     print("Python version %s" % sys.version)
+=======
+    print(("Diagnostic running on Beautiful Soup %s" % __version__))
+    print(("Python version %s" % sys.version))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     basic_parsers = ["html.parser", "html5lib", "lxml"]
     for name in basic_parsers:
@@ -44,15 +72,25 @@ def diagnose(data: "_IncomingMarkup") -> None:
         else:
             basic_parsers.remove(name)
             print(
+<<<<<<< HEAD
                 "I noticed that %s is not installed. Installing it may help." % name
+=======
+                ("I noticed that %s is not installed. Installing it may help." % name)
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             )
 
     if "lxml" in basic_parsers:
         basic_parsers.append("lxml-xml")
         try:
+<<<<<<< HEAD
             from lxml import etree  # type:ignore
 
             print("Found lxml version %s" % ".".join(map(str, etree.LXML_VERSION)))
+=======
+            from lxml import etree # type:ignore
+
+            print(("Found lxml version %s" % ".".join(map(str, etree.LXML_VERSION))))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         except ImportError:
             print("lxml is not installed or couldn't be imported.")
 
@@ -60,7 +98,11 @@ def diagnose(data: "_IncomingMarkup") -> None:
         try:
             import html5lib
 
+<<<<<<< HEAD
             print("Found html5lib version %s" % html5lib.__version__)
+=======
+            print(("Found html5lib version %s" % html5lib.__version__))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         except ImportError:
             print("html5lib is not installed or couldn't be imported.")
 
@@ -68,12 +110,17 @@ def diagnose(data: "_IncomingMarkup") -> None:
         data = data.read()
 
     for parser in basic_parsers:
+<<<<<<< HEAD
         print("Trying to parse your markup with %s" % parser)
+=======
+        print(("Trying to parse your markup with %s" % parser))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         success = False
         try:
             soup = BeautifulSoup(data, features=parser)
             success = True
         except Exception:
+<<<<<<< HEAD
             print("%s could not parse the markup." % parser)
             traceback.print_exc()
         if success:
@@ -81,6 +128,15 @@ def diagnose(data: "_IncomingMarkup") -> None:
             print(soup.prettify())
 
         print("-" * 80)
+=======
+            print(("%s could not parse the markup." % parser))
+            traceback.print_exc()
+        if success:
+            print(("Here's what %s did with the markup:" % parser))
+            print((soup.prettify()))
+
+        print(("-" * 80))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 def lxml_trace(data: "_IncomingMarkup", html: bool = True, **kwargs: Any) -> None:
@@ -103,7 +159,11 @@ def lxml_trace(data: "_IncomingMarkup", html: bool = True, **kwargs: Any) -> Non
     if not isinstance(data, IO):
         reader = BytesIO(data)
     for event, element in etree.iterparse(reader, html=html, recover=recover, **kwargs):
+<<<<<<< HEAD
         print("%s, %4s, %s" % (event, element.tag, element.text))
+=======
+        print(("%s, %4s, %s" % (event, element.tag, element.text)))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 class AnnouncingParser(HTMLParser):
@@ -120,7 +180,11 @@ class AnnouncingParser(HTMLParser):
     def handle_starttag(
         self,
         name: str,
+<<<<<<< HEAD
         attrs: list[tuple[str, str | None]],
+=======
+        attrs: List[Tuple[str, Optional[str]]],
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         handle_empty_element: bool = True,
     ) -> None:
         self._p(f"{name} {attrs} START")
@@ -213,9 +277,15 @@ def rdoc(num_elements: int = 1000) -> str:
 
 def benchmark_parsers(num_elements: int = 100000) -> None:
     """Very basic head-to-head performance benchmark."""
+<<<<<<< HEAD
     print("Comparative parser benchmark on Beautiful Soup %s" % __version__)
     data = rdoc(num_elements)
     print("Generated a large invalid HTML document (%d bytes)." % len(data))
+=======
+    print(("Comparative parser benchmark on Beautiful Soup %s" % __version__))
+    data = rdoc(num_elements)
+    print(("Generated a large invalid HTML document (%d bytes)." % len(data)))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     for parser_name in ["lxml", ["lxml", "html"], "html5lib", "html.parser"]:
         success = False
@@ -225,17 +295,28 @@ def benchmark_parsers(num_elements: int = 100000) -> None:
             b = time.time()
             success = True
         except Exception:
+<<<<<<< HEAD
             print("%s could not parse the markup." % parser_name)
             traceback.print_exc()
         if success:
             print("BS4+%s parsed the markup in %.2fs." % (parser_name, b - a))
+=======
+            print(("%s could not parse the markup." % parser_name))
+            traceback.print_exc()
+        if success:
+            print(("BS4+%s parsed the markup in %.2fs." % (parser_name, b - a)))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     from lxml import etree
 
     a = time.time()
     etree.HTML(data)
     b = time.time()
+<<<<<<< HEAD
     print("Raw lxml parsed the markup in %.2fs." % (b - a))
+=======
+    print(("Raw lxml parsed the markup in %.2fs." % (b - a)))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     import html5lib
 
@@ -243,7 +324,11 @@ def benchmark_parsers(num_elements: int = 100000) -> None:
     a = time.time()
     parser.parse(data)
     b = time.time()
+<<<<<<< HEAD
     print("Raw html5lib parsed the markup in %.2fs." % (b - a))
+=======
+    print(("Raw html5lib parsed the markup in %.2fs." % (b - a)))
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 def profile(num_elements: int = 100000, parser: str = "lxml") -> None:

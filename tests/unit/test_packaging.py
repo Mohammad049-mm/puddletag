@@ -32,3 +32,12 @@ def test_wheel_holds_every_bundled_plugin(tmp_path):
     assert len(bundled) == 6
     expected = {f'puddlestuff/plugins/{name}/{file}' for name in bundled for file in ('__init__.py', 'info')}
     assert sorted(expected - wheel_files(tmp_path)) == []
+
+
+def test_wheel_holds_the_defaults_of_older_versions(tmp_path):
+    # A new version merges a user's menus and shortcuts against the defaults
+    # their version shipped, which the package carries.
+    from puddlestuff import loadshortcuts
+    expected = {f'puddlestuff/data/{name}-{version}' for name in ('menus', 'shortcuts')
+                for version in range(33, loadshortcuts.__version__)}
+    assert sorted(expected - wheel_files(tmp_path)) == []

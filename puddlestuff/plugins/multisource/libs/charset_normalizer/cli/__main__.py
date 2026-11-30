@@ -288,7 +288,13 @@ def cli_detect(argv: list[str] | None = None) -> int:
             if args.normalize is True:
                 if best_guess.encoding.startswith("utf") is True:
                     print(
+<<<<<<< HEAD
                         f'"{my_file.name}" file does not need to be normalized, as it already came from unicode.',
+=======
+                        '"{}" file does not need to be normalized, as it already came from unicode.'.format(
+                            my_file.name
+                        ),
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
                         file=sys.stderr,
                     )
                     if my_file.closed is False:
@@ -307,7 +313,13 @@ def cli_detect(argv: list[str] | None = None) -> int:
                 elif (
                     args.force is False
                     and query_yes_no(
+<<<<<<< HEAD
                         f'Are you sure to normalize "{my_file.name}" by replacing it ?',
+=======
+                        'Are you sure to normalize "{}" by replacing it ?'.format(
+                            my_file.name
+                        ),
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
                         "no",
                     )
                     is False

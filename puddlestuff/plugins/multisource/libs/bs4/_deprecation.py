@@ -12,9 +12,16 @@ decorator. <https://peps.python.org/pep-0702/>`_
 
 import functools
 import warnings
+<<<<<<< HEAD
 from collections.abc import Callable
 from typing import (
     Any,
+=======
+
+from typing import (
+    Any,
+    Callable,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 
 

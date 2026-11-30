@@ -4,9 +4,14 @@ certifi.py
 
 This module returns the installation location of cacert.pem or its contents.
 """
+<<<<<<< HEAD
 import atexit
 import sys
 
+=======
+import sys
+import atexit
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 def exit_cacert_ctx() -> None:
     _CACERT_CTX.__exit__(None, None, None)  # type: ignore[union-attr]
@@ -49,8 +54,12 @@ if sys.version_info >= (3, 11):
 
 else:
 
+<<<<<<< HEAD
     from importlib.resources import path as get_path
     from importlib.resources import read_text
+=======
+    from importlib.resources import path as get_path, read_text
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     _CACERT_CTX = None
     _CACERT_PATH = None

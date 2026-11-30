@@ -5,14 +5,22 @@ from codecs import IncrementalDecoder
 from functools import lru_cache
 
 from .constant import (
+<<<<<<< HEAD
     _FREQUENCIES_RANK,
     _FREQUENCIES_SET,
+=======
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
     FREQUENCIES,
     JP_NAMES,
     KO_NAMES,
     LANGUAGE_SUPPORTED_COUNT,
     TOO_SMALL_SEQUENCE,
     ZH_NAMES,
+<<<<<<< HEAD
+=======
+    _FREQUENCIES_SET,
+    _FREQUENCIES_RANK,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 from .md import _ASCII_CHAR_INFO, _char_info, is_suspiciously_successive_range
 from .models import CoherenceMatches
@@ -87,7 +95,11 @@ def unicode_range_languages(primary_range: str) -> list[str]:
     return languages
 
 
+<<<<<<< HEAD
 @lru_cache
+=======
+@lru_cache()
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 def encoding_languages(iana_name: str) -> list[str]:
     """
     Single-byte encoding language association. Some code page are heavily linked to particular language(s).
@@ -111,7 +123,11 @@ def encoding_languages(iana_name: str) -> list[str]:
     return unicode_range_languages(primary_range)
 
 
+<<<<<<< HEAD
 @lru_cache
+=======
+@lru_cache()
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 def mb_encoding_languages(iana_name: str) -> list[str]:
     """
     Multi-byte encoding language association. Some code page are heavily linked to particular language(s).

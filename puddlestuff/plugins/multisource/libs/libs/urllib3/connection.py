@@ -11,8 +11,14 @@ import threading
 import typing
 import warnings
 from http.client import HTTPConnection as _HTTPConnection
+<<<<<<< HEAD
 from http.client import HTTPException as HTTPException
 from http.client import ResponseNotReady
+=======
+from http.client import HTTPException as HTTPException  # noqa: F401
+from http.client import ResponseNotReady
+from socket import timeout as SocketTimeout
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 if typing.TYPE_CHECKING:
     from .response import HTTPResponse
@@ -243,7 +249,11 @@ class HTTPConnection(_HTTPConnection):
             )
         except socket.gaierror as e:
             raise NameResolutionError(self.host, self, e) from e
+<<<<<<< HEAD
         except TimeoutError as e:
+=======
+        except SocketTimeout as e:
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             raise ConnectTimeoutError(
                 self,
                 f"Connection to {self.host} timed out. (connect timeout={self.timeout})",
@@ -348,7 +358,11 @@ class HTTPConnection(_HTTPConnection):
             # `_tunnel` copied from 3.12.13 backporting
             # https://github.com/python/cpython/commit/23aef575c7629abcd4aaf028ebd226fb41a4b3c8
             # plus a fix from https://github.com/python/cpython/commit/c00c386faa579ad71196d33408644478488e43ec
+<<<<<<< HEAD
             def _tunnel(self) -> None:
+=======
+            def _tunnel(self) -> None:  # noqa: F811
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
                 if self._contains_disallowed_url_pchar_re.search(self._tunnel_host):  # type: ignore[arg-type]
                     raise ValueError(
                         "Tunnel host can't contain control characters %r"
@@ -1187,7 +1201,11 @@ class DummyConnection:
 
 
 if not ssl:
+<<<<<<< HEAD
     HTTPSConnection = DummyConnection  # type: ignore[misc, assignment]
+=======
+    HTTPSConnection = DummyConnection  # type: ignore[misc, assignment] # noqa: F811
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 VerifiedHTTPSConnection = HTTPSConnection

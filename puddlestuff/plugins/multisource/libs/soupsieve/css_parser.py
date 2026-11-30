@@ -1,5 +1,6 @@
 """CSS selector parser."""
 from __future__ import annotations
+<<<<<<< HEAD
 
 import re
 import threading
@@ -15,6 +16,19 @@ from . import css_match as cm
 from . import css_types as ct
 from . import util
 from .util import SelectorSyntaxError
+=======
+import re
+from functools import lru_cache
+from . import util
+from . import css_match as cm
+from . import css_types as ct
+from .util import SelectorSyntaxError
+import warnings
+from typing import Match, Any, Callable, Iterator, Iterable, Mapping, cast
+from dataclasses import dataclass
+from collections import UserDict
+import threading
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 __all__ = ('SelectorSyntaxError',)
 
@@ -220,6 +234,7 @@ PAT_PSEUDO_CONTAINS = fr'{PAT_PSEUDO_CLASS_SPECIAL}(?P<values>{VALUE}(?:{WSC}*+,
 
 # Regular expressions
 # CSS escape pattern
+<<<<<<< HEAD
 RE_CSS_ESC = re.compile(fr'(?:(\\[a-f0-9]{{1,6}}+{WSC}?+)|(\\[^\r\n\f])|(\\$))', re.IGNORECASE)
 RE_CSS_STR_ESC = re.compile(fr'(?:(\\[a-f0-9]{{1,6}}+{WS}?+)|(\\[^\r\n\f])|(\\$)|(\\{NEWLINE}))', re.IGNORECASE)
 # Pattern to break up `nth` specifiers
@@ -231,6 +246,19 @@ RE_WS = re.compile(WS)
 RE_CUSTOM = re.compile(fr'^{PAT_PSEUDO_CLASS_CUSTOM}$', re.VERBOSE)
 RE_PSEUDO_CLASS_SPECIAL = re.compile(PAT_PSEUDO_CLASS_SPECIAL, re.IGNORECASE | re.VERBOSE | re.UNICODE)
 RE_PSEUDO_IGNORE = re.compile(PAT_PSEUDO_CLASS, re.VERBOSE | re.IGNORECASE | re.UNICODE)
+=======
+RE_CSS_ESC = re.compile(fr'(?:(\\[a-f0-9]{{1,6}}+{WSC}?+)|(\\[^\r\n\f])|(\\$))', re.I)
+RE_CSS_STR_ESC = re.compile(fr'(?:(\\[a-f0-9]{{1,6}}+{WS}?+)|(\\[^\r\n\f])|(\\$)|(\\{NEWLINE}))', re.I)
+# Pattern to break up `nth` specifiers
+RE_NTH = re.compile(fr'(?P<s1>[-+])?+(?P<a>[0-9]++n?+|n)(?:(?<=n){WSC}*+(?P<s2>[-+]){WSC}*+(?P<b>[0-9]++))?+', re.I)
+# Pattern to iterate multiple values.
+RE_VALUES = re.compile(fr'(?:(?P<value>{VALUE})|(?P<split>{WSC}*+,{WSC}*+))', re.X)
+# Whitespace checks
+RE_WS = re.compile(WS)
+RE_CUSTOM = re.compile(fr'^{PAT_PSEUDO_CLASS_CUSTOM}$', re.X)
+RE_PSEUDO_CLASS_SPECIAL = re.compile(PAT_PSEUDO_CLASS_SPECIAL, re.I | re.X | re.U)
+RE_PSEUDO_IGNORE = re.compile(PAT_PSEUDO_CLASS, re.X | re.I | re.U)
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 QUOTED = ("'", '"')
 
@@ -341,7 +369,13 @@ def escape(ident: str) -> str:
             codepoint = ord(c)
             if codepoint == 0x00:
                 string.append('\ufffd')
+<<<<<<< HEAD
             elif (0x01 <= codepoint <= 0x1F) or codepoint == 0x7F or (index == 0 or (start_dash and index == 1)) and (0x30 <= codepoint <= 0x39):
+=======
+            elif (0x01 <= codepoint <= 0x1F) or codepoint == 0x7F:
+                string.append(f'\\{codepoint:x} ')
+            elif (index == 0 or (start_dash and index == 1)) and (0x30 <= codepoint <= 0x39):
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
                 string.append(f'\\{codepoint:x} ')
             elif (
                 codepoint in (0x2D, 0x5F) or (0x30 <= codepoint <= 0x39) or
@@ -376,7 +410,11 @@ class SelectorPattern:
 
         with RE_LOCK:
             if self._re_pattern is None:
+<<<<<<< HEAD
                 self._re_pattern = re.compile(self.pattern, re.IGNORECASE | re.VERBOSE | re.UNICODE)
+=======
+                self._re_pattern = re.compile(self.pattern, re.I | re.X | re.U)
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         return self._re_pattern
 
     def match(self, selector: str, index: int, flags: int) -> tuple[str | None, Match[str]] | None:
@@ -1293,7 +1331,11 @@ class CSSParser:
 
         pseudo = util.lower(css_unescape(m.group('name')))
         if pseudo == ":contains":
+<<<<<<< HEAD
             warnings.warn(
+=======
+            warnings.warn(  # noqa: B028
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
                 "The pseudo class ':contains' is deprecated, ':-soup-contains' should be used moving forward.",
                 FutureWarning
             )

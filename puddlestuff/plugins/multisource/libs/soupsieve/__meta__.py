@@ -1,8 +1,13 @@
 """Meta related things."""
 from __future__ import annotations
+<<<<<<< HEAD
 
 import re
 from collections import namedtuple
+=======
+from collections import namedtuple
+import re
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 RE_VER = re.compile(
     r'''(?x)

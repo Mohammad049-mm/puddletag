@@ -19,7 +19,11 @@ class _TYPE_DEFAULT(Enum):
 
 _DEFAULT_TIMEOUT: Final[_TYPE_DEFAULT] = _TYPE_DEFAULT.token
 
+<<<<<<< HEAD
 _TYPE_TIMEOUT = typing.Optional[float | _TYPE_DEFAULT]
+=======
+_TYPE_TIMEOUT = typing.Optional[typing.Union[float, _TYPE_DEFAULT]]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 class Timeout:

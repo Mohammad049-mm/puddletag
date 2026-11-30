@@ -5,9 +5,15 @@ import threading
 
 class _HTTP2ProbeCache:
     __slots__ = (
+<<<<<<< HEAD
         "_cache_locks",
         "_cache_values",
         "_lock",
+=======
+        "_lock",
+        "_cache_locks",
+        "_cache_values",
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     def __init__(self) -> None:
@@ -82,6 +88,11 @@ _values = _HTTP2_PROBE_CACHE._values
 _reset = _HTTP2_PROBE_CACHE._reset
 
 __all__ = [
+<<<<<<< HEAD
     "acquire_and_get",
     "set_and_release",
+=======
+    "set_and_release",
+    "acquire_and_get",
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 ]

@@ -8,7 +8,13 @@ from threading import RLock
 if typing.TYPE_CHECKING:
     # We can only import Protocol if TYPE_CHECKING because it's a development
     # dependency, and is not available at runtime.
+<<<<<<< HEAD
     from typing import Protocol, Self
+=======
+    from typing import Protocol
+
+    from typing_extensions import Self
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     class HasGettableStringKeys(Protocol):
         def keys(self) -> typing.Iterator[str]: ...
@@ -16,7 +22,11 @@ if typing.TYPE_CHECKING:
         def __getitem__(self, key: str) -> str: ...
 
 
+<<<<<<< HEAD
 __all__ = ["HTTPHeaderDict", "RecentlyUsedContainer"]
+=======
+__all__ = ["RecentlyUsedContainer", "HTTPHeaderDict"]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 # Key type

@@ -46,13 +46,24 @@ from .util.request import _TYPE_BODY_POSITION, set_file_position
 from .util.retry import Retry
 from .util.ssl_match_hostname import CertificateError
 from .util.timeout import _DEFAULT_TIMEOUT, _TYPE_DEFAULT, Timeout
+<<<<<<< HEAD
 from .util.url import Url, _encode_target, parse_url
 from .util.url import _normalize_host as normalize_host
+=======
+from .util.url import Url, _encode_target
+from .util.url import _normalize_host as normalize_host
+from .util.url import parse_url
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 from .util.util import to_str
 
 if typing.TYPE_CHECKING:
     import ssl
+<<<<<<< HEAD
     from typing import Self
+=======
+
+    from typing_extensions import Self
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     from ._base_connection import BaseHTTPConnection, BaseHTTPSConnection
 
@@ -174,7 +185,11 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
     """
 
     scheme = "http"
+<<<<<<< HEAD
     ConnectionCls: type[BaseHTTPConnection | BaseHTTPSConnection] = HTTPConnection
+=======
+    ConnectionCls: type[BaseHTTPConnection] | type[BaseHTTPSConnection] = HTTPConnection
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __init__(
         self,
@@ -286,7 +301,11 @@ class HTTPConnectionPool(ConnectionPool, RequestMethods):
                     self,
                     "Pool is empty and a new connection can't be opened due to blocking mode.",
                 ) from None
+<<<<<<< HEAD
             # Oh well, we'll create a new connection then
+=======
+            pass  # Oh well, we'll create a new connection then
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         # If this is a persistent connection, check if it got disconnected
         if conn and is_connection_dropped(conn):

@@ -1,5 +1,6 @@
 """CSS matcher."""
 from __future__ import annotations
+<<<<<<< HEAD
 
 import re
 from bisect import bisect_right
@@ -19,6 +20,30 @@ import bs4
 
 from . import bidi, util
 from . import css_types as ct
+=======
+from bisect import bisect_right
+from datetime import datetime
+from math import isfinite
+from collections.abc import Hashable
+from . import bidi
+from . import util
+import re
+from . import css_types as ct
+import bs4
+from typing import (
+    Generator,
+    Iterator,
+    Iterable,
+    Any,
+    Callable,
+    Sequence,
+    overload,
+    Literal,
+    NamedTuple,
+    cast,
+    TYPE_CHECKING
+)  # noqa: F401, F811
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Empty tag pattern (whitespace okay)
 RE_NOT_EMPTY = re.compile('[^ \t\r\n\f]')
@@ -105,7 +130,11 @@ DAYS_IN_WEEK = 7
 class NthState:
     """Lazily built positions of the siblings counted by an `nth` selector under one parent."""
 
+<<<<<<< HEAD
     __slots__ = ('count', 'counts', 'pos', 'positions')
+=======
+    __slots__ = ('pos', 'count', 'positions', 'counts')
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __init__(
         self,
@@ -290,7 +319,11 @@ class _DocumentNav:
         el: bs4.Tag | None,
         start: int | None = None,
         reverse: bool = False,
+<<<<<<< HEAD
         tags: Literal[True, False] = False,
+=======
+        tags: Literal[True] | Literal[False] = False,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         template_contents: bool = False
     ) -> Iterator[bs4.element.PageElement]:
         """Get children."""
@@ -1013,7 +1046,17 @@ class CSSMatch(_DocumentNav):
         default_namespace = self.namespaces.get('')
         tag_ns = '' if tag.prefix is None else self.namespaces.get(tag.prefix)
         # We must match the default namespace if one is not provided
+<<<<<<< HEAD
         if tag.prefix is None and (default_namespace is not None and namespace != default_namespace) or (tag.prefix is not None and tag.prefix == '' and namespace) or (
+=======
+        if tag.prefix is None and (default_namespace is not None and namespace != default_namespace):
+            match = False
+        # If we specified `|tag`, we must not have a namespace.
+        elif (tag.prefix is not None and tag.prefix == '' and namespace):
+            match = False
+        # Verify prefix matches
+        elif (
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             tag.prefix and
             tag.prefix != '*' and (tag_ns is None or namespace != tag_ns)
         ):
@@ -1492,7 +1535,14 @@ class CSSMatch(_DocumentNav):
         is_empty = True
         child: Any
         for child in self.get_children(el):
+<<<<<<< HEAD
             if self.is_tag(child) or self.is_content_string(child) and RE_NOT_EMPTY.search(child):
+=======
+            if self.is_tag(child):
+                is_empty = False
+                break
+            elif self.is_content_string(child) and RE_NOT_EMPTY.search(child):
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
                 is_empty = False
                 break
         return is_empty
@@ -2384,7 +2434,11 @@ class CSSMatch(_DocumentNav):
                 current = self.get_parent(current)
         return closest
 
+<<<<<<< HEAD
     def filter(self) -> list[bs4.Tag]:
+=======
+    def filter(self) -> list[bs4.Tag]:  # noqa A001
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Filter tag's children."""
 
         return [
@@ -2407,7 +2461,11 @@ class SoupSieve(ct.Immutable):
     custom: dict[str, str]
     flags: int
 
+<<<<<<< HEAD
     __slots__ = ("_hash", "custom", "flags", "namespaces", "pattern", "selectors")
+=======
+    __slots__ = ("pattern", "selectors", "namespaces", "custom", "flags", "_hash")
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __init__(
         self,
@@ -2437,7 +2495,11 @@ class SoupSieve(ct.Immutable):
 
         return CSSMatch(self.selectors, tag, self.namespaces, self.flags).closest()
 
+<<<<<<< HEAD
     def filter(self, iterable: Iterable[bs4.Tag]) -> list[bs4.Tag]:
+=======
+    def filter(self, iterable: Iterable[bs4.Tag]) -> list[bs4.Tag]:  # noqa A001
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         """
         Filter.
 

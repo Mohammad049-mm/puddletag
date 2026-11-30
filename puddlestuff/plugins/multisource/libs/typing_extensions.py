@@ -189,10 +189,17 @@ else:
         def __init__(
             self,
             __name: str = _sentinel_placeholder,
+<<<<<<< HEAD
             __repr: str | None = _sentinel_placeholder,
             /,
             *,
             repr: str | None = None,
+=======
+            __repr: typing.Optional[str] = _sentinel_placeholder,
+            /,
+            *,
+            repr: typing.Optional[str] = None,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             name: str = _sentinel_placeholder,
         ) -> None:
             if name is not _sentinel_placeholder:
@@ -335,7 +342,11 @@ ClassVar = typing.ClassVar
 # Having a separate class means that instances will not be rejected by
 # typing._type_check.
 class _SpecialForm(typing._Final, _root=True):
+<<<<<<< HEAD
     __slots__ = ('__doc__', '_getitem', '_name')
+=======
+    __slots__ = ('_name', '__doc__', '_getitem')
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __init__(self, getitem):
         self._getitem = getitem
@@ -602,7 +613,11 @@ else:
 
 
 # This is not a real generic class.  Don't use outside annotations.
+<<<<<<< HEAD
 Type = type
+=======
+Type = typing.Type
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Various ABCs mimicking those in collections.abc.
 # A few are simply re-exported for completeness.
@@ -610,19 +625,32 @@ Awaitable = typing.Awaitable
 Coroutine = typing.Coroutine
 AsyncIterable = typing.AsyncIterable
 AsyncIterator = typing.AsyncIterator
+<<<<<<< HEAD
 Deque = collections.deque
 DefaultDict = collections.defaultdict
 OrderedDict = typing.OrderedDict
 Counter = typing.Counter
 ChainMap = typing.ChainMap
 Text = str
+=======
+Deque = typing.Deque
+DefaultDict = typing.DefaultDict
+OrderedDict = typing.OrderedDict
+Counter = typing.Counter
+ChainMap = typing.ChainMap
+Text = typing.Text
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 TYPE_CHECKING = typing.TYPE_CHECKING
 
 
 # Breakpoint: https://github.com/python/cpython/pull/118681
 if sys.version_info >= (3, 13, 0, "beta"):
+<<<<<<< HEAD
     from collections.abc import AsyncGenerator, Generator
     from typing import AsyncContextManager, ContextManager
+=======
+    from typing import AsyncContextManager, AsyncGenerator, ContextManager, Generator
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 else:
     def _is_dunder(attr):
         return attr.startswith('__') and attr.endswith('__')
@@ -1071,7 +1099,11 @@ else:
 
         @abc.abstractmethod
         def write(self, data: T_contra, /) -> int:
+<<<<<<< HEAD
             """Write *data* to the output stream and return the number of items written."""
+=======
+            """Write *data* to the output stream and return the number of items written."""  # noqa: E501
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 _NEEDS_SINGLETONMETA = (
@@ -2890,8 +2922,13 @@ else:  # <=3.11
         order_default: bool = False,
         kw_only_default: bool = False,
         frozen_default: bool = False,
+<<<<<<< HEAD
         field_specifiers: tuple[
             type[typing.Any] | typing.Callable[..., typing.Any],
+=======
+        field_specifiers: typing.Tuple[
+            typing.Union[typing.Type[typing.Any], typing.Callable[..., typing.Any]],
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             ...
         ] = (),
         **kwargs: typing.Any,
@@ -3065,7 +3102,11 @@ else:
             message: str,
             /,
             *,
+<<<<<<< HEAD
             category: type[Warning] | None = DeprecationWarning,
+=======
+            category: typing.Optional[typing.Type[Warning]] = DeprecationWarning,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             stacklevel: int = 1,
         ) -> None:
             if not isinstance(message, str):
@@ -3486,7 +3527,11 @@ else:
                     raise AttributeError("Cannot overwrite NamedTuple attribute " + key)
                 elif key not in _special_namedtuple_fields:
                     if key not in nm_tpl._fields:
+<<<<<<< HEAD
                         setattr(nm_tpl, key, val)
+=======
+                        setattr(nm_tpl, key, ns[key])
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
                     try:
                         set_name = type(val).__set_name__
                     except AttributeError:
@@ -3592,7 +3637,11 @@ else:
 if hasattr(collections.abc, "Buffer"):
     Buffer = collections.abc.Buffer
 else:
+<<<<<<< HEAD
     class Buffer(abc.ABC):
+=======
+    class Buffer(abc.ABC):  # noqa: B024
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Base class for classes that implement the buffer protocol.
 
         The buffer protocol allows Python objects to expose a low-level
@@ -3959,7 +4008,11 @@ else:
             and tp is not typing.Protocol
         )
 
+<<<<<<< HEAD
     def get_protocol_members(tp: type, /) -> frozenset[str]:
+=======
+    def get_protocol_members(tp: type, /) -> typing.FrozenSet[str]:
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Return the set of members defined in a Protocol.
 
         Example::

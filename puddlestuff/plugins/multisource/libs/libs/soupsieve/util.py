@@ -1,11 +1,18 @@
 """Utility."""
 from __future__ import annotations
+<<<<<<< HEAD
 
 import re
 import warnings
 from collections.abc import Callable
 from functools import lru_cache, wraps
 from typing import Any
+=======
+from functools import wraps, lru_cache
+import warnings
+import re
+from typing import Callable, Any
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 DEBUG = 0x00001
 NOCACHE = 0x00002

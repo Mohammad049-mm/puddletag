@@ -16,7 +16,11 @@ from requests import Response
 from requests.structures import CaseInsensitiveDict
 
 if TYPE_CHECKING:
+<<<<<<< HEAD
     from typing import Self
+=======
+    from typing_extensions import Self
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 from ytmusicapi.helpers import (
     SUPPORTED_LANGUAGES,

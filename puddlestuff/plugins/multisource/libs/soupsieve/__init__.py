@@ -26,6 +26,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 from __future__ import annotations
+<<<<<<< HEAD
 
 from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, cast
@@ -52,13 +53,30 @@ __all__ = (
     'match',
     'select',
     'select_one'
+=======
+from .__meta__ import __version__, __version_info__  # noqa: F401
+from . import css_parser as cp
+from . import css_match as cm
+from . import css_types as ct
+from .util import DEBUG, NOCACHE, NOSTRICT, SelectorSyntaxError  # noqa: F401
+import bs4
+from typing import Any, Mapping, Iterator, Iterable, cast
+
+__all__ = (
+    'DEBUG', 'NOCACHE', 'NOSTRICT', 'SelectorSyntaxError', 'CustomSelectors', 'SoupSieve',
+    'closest', 'compile', 'filter', 'iselect', 'match', 'select', 'select_one'
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 
 SoupSieve = cm.SoupSieve
 CustomSelectors = ct.CustomSelectors
 
 
+<<<<<<< HEAD
 def compile(
+=======
+def compile(  # noqa: A001
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
     pattern: str,
     namespaces: dict[str, str] | None = None,
     flags: int = 0,
@@ -145,7 +163,11 @@ def match(
     ).match(tag)
 
 
+<<<<<<< HEAD
 def filter(
+=======
+def filter(  # noqa: A001
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
     select: str,
     iterable: Iterable[bs4.Tag],
     namespaces: dict[str, str] | None = None,

@@ -14,6 +14,7 @@ selected against, since the `CSS` object is permanently scoped to that
 
 from __future__ import annotations
 
+<<<<<<< HEAD
 import warnings
 from collections.abc import Iterator, MutableSequence
 from types import ModuleType
@@ -23,15 +24,35 @@ from typing import (
     cast,
 )
 
+=======
+from types import ModuleType
+from typing import (
+    Any,
+    cast,
+    Iterable,
+    Iterator,
+    MutableSequence,
+    Optional,
+    TYPE_CHECKING,
+)
+import warnings
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 from bs4._typing import _NamespaceMapping
 
 if TYPE_CHECKING:
     from soupsieve import SoupSieve
+<<<<<<< HEAD
 
     from bs4 import element
     from bs4.element import ResultSet, Tag
 
 soupsieve: ModuleType | None
+=======
+    from bs4 import element
+    from bs4.element import ResultSet, Tag
+
+soupsieve: Optional[ModuleType]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 try:
     import soupsieve
 except ImportError:
@@ -41,7 +62,11 @@ except ImportError:
     )
 
 
+<<<<<<< HEAD
 class CSS:
+=======
+class CSS(object):
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
     """A proxy object against the ``soupsieve`` library, to simplify its
     CSS selector API.
 
@@ -55,7 +80,11 @@ class CSS:
         intended for use in unit tests.
     """
 
+<<<<<<< HEAD
     def __init__(self, tag: element.Tag, api: ModuleType | None = None):
+=======
+    def __init__(self, tag: element.Tag, api: Optional[ModuleType] = None):
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         if api is None:
             api = soupsieve
         if api is None:
@@ -78,8 +107,13 @@ class CSS:
         return cast(str, self.api.escape(ident))
 
     def _ns(
+<<<<<<< HEAD
         self, ns: _NamespaceMapping | None, select: str
     ) -> _NamespaceMapping | None:
+=======
+        self, ns: Optional[_NamespaceMapping], select: str
+    ) -> Optional[_NamespaceMapping]:
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Normalize a dictionary of namespaces."""
         if not isinstance(select, self.api.SoupSieve) and ns is None:
             # If the selector is a precompiled pattern, it already has
@@ -104,7 +138,11 @@ class CSS:
     def compile(
         self,
         select: str,
+<<<<<<< HEAD
         namespaces: _NamespaceMapping | None = None,
+=======
+        namespaces: Optional[_NamespaceMapping] = None,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         flags: int = 0,
         **kwargs: Any,
     ) -> SoupSieve:
@@ -131,7 +169,11 @@ class CSS:
     def select_one(
         self,
         select: str,
+<<<<<<< HEAD
         namespaces: _NamespaceMapping | None = None,
+=======
+        namespaces: Optional[_NamespaceMapping] = None,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         flags: int = 0,
         **kwargs: Any,
     ) -> element.Tag | None:
@@ -161,7 +203,11 @@ class CSS:
     def select(
         self,
         select: str,
+<<<<<<< HEAD
         namespaces: _NamespaceMapping | None = None,
+=======
+        namespaces: Optional[_NamespaceMapping] = None,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         limit: int = 0,
         flags: int = 0,
         **kwargs: Any,
@@ -198,7 +244,11 @@ class CSS:
     def iselect(
         self,
         select: str,
+<<<<<<< HEAD
         namespaces: _NamespaceMapping | None = None,
+=======
+        namespaces: Optional[_NamespaceMapping] = None,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         limit: int = 0,
         flags: int = 0,
         **kwargs: Any,
@@ -233,10 +283,17 @@ class CSS:
     def closest(
         self,
         select: str,
+<<<<<<< HEAD
         namespaces: _NamespaceMapping | None = None,
         flags: int = 0,
         **kwargs: Any,
     ) -> element.Tag | None:
+=======
+        namespaces: Optional[_NamespaceMapping] = None,
+        flags: int = 0,
+        **kwargs: Any,
+    ) -> Optional[element.Tag]:
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Find the `element.Tag` closest to this one that matches the given selector.
 
         This uses the Soup Sieve library. For more information, see
@@ -265,7 +322,11 @@ class CSS:
     def match(
         self,
         select: str,
+<<<<<<< HEAD
         namespaces: _NamespaceMapping | None = None,
+=======
+        namespaces: Optional[_NamespaceMapping] = None,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         flags: int = 0,
         **kwargs: Any,
     ) -> bool:
@@ -303,7 +364,11 @@ class CSS:
     def filter(
         self,
         select: str,
+<<<<<<< HEAD
         namespaces: _NamespaceMapping | None = None,
+=======
+        namespaces: Optional[_NamespaceMapping] = None,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         flags: int = 0,
         **kwargs: Any,
     ) -> ResultSet[element.Tag]:

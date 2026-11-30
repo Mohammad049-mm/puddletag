@@ -68,6 +68,7 @@ try:
 
     has_simplejson = True
 except ImportError:
+<<<<<<< HEAD
     pass
 
 if has_simplejson:
@@ -76,10 +77,47 @@ else:
     pass
 
 # Keep OrderedDict for backwards compatibility.
+=======
+    import json
+
+if has_simplejson:
+    from simplejson import JSONDecodeError  # type: ignore[import-not-found]
+else:
+    from json import JSONDecodeError
+
+# Keep OrderedDict for backwards compatibility.
+from collections import OrderedDict
+from collections.abc import Callable, Mapping, MutableMapping
+from http import cookiejar as cookielib
+from http.cookies import Morsel
+from io import StringIO
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # --------------
 # Legacy Imports
 # --------------
+<<<<<<< HEAD
+=======
+from urllib.parse import (
+    quote,
+    quote_plus,
+    unquote,
+    unquote_plus,
+    urldefrag,
+    urlencode,
+    urljoin,
+    urlparse,
+    urlsplit,
+    urlunparse,
+)
+from urllib.request import (
+    getproxies,
+    getproxies_environment,
+    parse_http_list,
+    proxy_bypass,
+    proxy_bypass_environment,  # type: ignore[attr-defined]  # https://github.com/python/cpython/issues/145331
+)
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 builtin_str = str
 str = str

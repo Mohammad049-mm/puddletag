@@ -13,6 +13,7 @@
 #   but it's removed in 3.12, so to support the widest possible set of
 #   versions I'm not using it.
 
+<<<<<<< HEAD
 from collections.abc import Callable, Iterable, Mapping
 from re import Pattern
 from typing import (
@@ -27,6 +28,24 @@ from typing import (
 from typing_extensions import (
     Protocol,
     runtime_checkable,
+=======
+from typing_extensions import (
+    runtime_checkable,
+    Protocol,
+    TypeAlias,
+)
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    IO,
+    Iterable,
+    Mapping,
+    Optional,
+    Pattern,
+    TYPE_CHECKING,
+    Union,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 
 if TYPE_CHECKING:
@@ -49,7 +68,11 @@ class _RegularExpressionProtocol(Protocol):
 
     def search(
         self, string: str, pos: int = ..., endpos: int = ...
+<<<<<<< HEAD
     ) -> Any | None: ...
+=======
+    ) -> Optional[Any]: ...
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     @property
     def pattern(self) -> str: ...
@@ -58,11 +81,19 @@ class _RegularExpressionProtocol(Protocol):
 # Aliases for markup in various stages of processing.
 #
 #: The rawest form of markup: either a string, bytestring, or an open filehandle.
+<<<<<<< HEAD
 _IncomingMarkup: TypeAlias = str | bytes | IO[str] | IO[bytes]
 
 #: Markup that is in memory but has (potentially) yet to be converted
 #: to Unicode.
 _RawMarkup: TypeAlias = str | bytes
+=======
+_IncomingMarkup: TypeAlias = Union[str, bytes, IO[str], IO[bytes]]
+
+#: Markup that is in memory but has (potentially) yet to be converted
+#: to Unicode.
+_RawMarkup: TypeAlias = Union[str, bytes]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Aliases for character encodings
 #
@@ -83,10 +114,17 @@ _NamespacePrefix: TypeAlias = str
 _NamespaceURL: TypeAlias = str
 
 #: A mapping of prefixes to namespace URLs.
+<<<<<<< HEAD
 _NamespaceMapping: TypeAlias = dict[_NamespacePrefix, _NamespaceURL]
 
 #: A mapping of namespace URLs to prefixes
 _InvertedNamespaceMapping: TypeAlias = dict[_NamespaceURL, _NamespacePrefix]
+=======
+_NamespaceMapping: TypeAlias = Dict[_NamespacePrefix, _NamespaceURL]
+
+#: A mapping of namespace URLs to prefixes
+_InvertedNamespaceMapping: TypeAlias = Dict[_NamespaceURL, _NamespacePrefix]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Aliases for the attribute values associated with HTML/XML tags.
 #
@@ -100,7 +138,11 @@ _RawAttributeValue: TypeAlias = str
 #: Beautiful Soup expects a `TreeBuilder` to represent a tag's
 #: attribute values.
 _RawAttributeValues: TypeAlias = (
+<<<<<<< HEAD
     "Mapping[str | NamespacedAttribute, _RawAttributeValue]"
+=======
+    "Mapping[Union[str, NamespacedAttribute], _RawAttributeValue]"
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 
 #: An attribute value in its final form, as stored in the
@@ -110,13 +152,21 @@ _AttributeValue: TypeAlias = Union[str, "AttributeValueList"]
 
 #: A dictionary of names to :py:data:`_AttributeValue` objects. This is what
 #: a tag's attributes look like after processing.
+<<<<<<< HEAD
 _AttributeValues: TypeAlias = dict[str, _AttributeValue]
+=======
+_AttributeValues: TypeAlias = Dict[str, _AttributeValue]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 #: The methods that deal with turning :py:data:`_RawAttributeValue` into
 #: :py:data:`_AttributeValue` may be called several times, even after the values
 #: are already processed (e.g. when cloning a tag), so they need to
 #: be able to acommodate both possibilities.
+<<<<<<< HEAD
 _RawOrProcessedAttributeValues: TypeAlias = _RawAttributeValues | _AttributeValues
+=======
+_RawOrProcessedAttributeValues: TypeAlias = Union[_RawAttributeValues, _AttributeValues]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 #: A number of tree manipulation methods can take either a `PageElement` or a
 #: normal Python string (which will be converted to a `NavigableString`).
@@ -151,7 +201,11 @@ _TagMatchFunction: TypeAlias = Callable[["Tag"], bool]
 #: A function that takes a string (or None) and returns a yes-or-no
 #: answer. An `AttributeValueMatchRule` expects this kind of function, if
 #: you're going to pass it a function.
+<<<<<<< HEAD
 _NullableStringMatchFunction: TypeAlias = Callable[[str | None], bool]
+=======
+_NullableStringMatchFunction: TypeAlias = Callable[[Optional[str]], bool]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 #: A function that takes a string and returns a yes-or-no answer.  A
 # `StringMatchRule` expects this kind of function, if you're going to
@@ -160,15 +214,24 @@ _StringMatchFunction: TypeAlias = Callable[[str], bool]
 
 #: Either a tag name, an attribute value or a string can be matched
 #: against a string, bytestring, regular expression, or a boolean.
+<<<<<<< HEAD
 _BaseStrainable: TypeAlias = str | bytes | Pattern[str] | bool
 
 #: A tag can be matched either with the `_BaseStrainable` options, or
 #: using a function that takes the `Tag` as its sole argument.
 _BaseStrainableElement: TypeAlias = _BaseStrainable | _TagMatchFunction
+=======
+_BaseStrainable: TypeAlias = Union[str, bytes, Pattern[str], bool]
+
+#: A tag can be matched either with the `_BaseStrainable` options, or
+#: using a function that takes the `Tag` as its sole argument.
+_BaseStrainableElement: TypeAlias = Union[_BaseStrainable, _TagMatchFunction]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 #: A tag's attribute value can be matched either with the
 #: `_BaseStrainable` options, or using a function that takes that
 #: value as its sole argument.
+<<<<<<< HEAD
 _BaseStrainableAttribute: TypeAlias = _BaseStrainable | _NullableStringMatchFunction
 
 #: A tag can be matched using either a single criterion or a list of
@@ -178,20 +241,43 @@ _StrainableElement: TypeAlias = _BaseStrainableElement | Iterable[_BaseStrainabl
 #: An attribute value can be matched using either a single criterion
 #: or a list of criteria.
 _StrainableAttribute: TypeAlias = _BaseStrainableAttribute | Iterable[_BaseStrainableAttribute]
+=======
+_BaseStrainableAttribute: TypeAlias = Union[_BaseStrainable, _NullableStringMatchFunction]
+
+#: A tag can be matched using either a single criterion or a list of
+#: criteria.
+_StrainableElement: TypeAlias = Union[
+    _BaseStrainableElement, Iterable[_BaseStrainableElement]
+]
+
+#: An attribute value can be matched using either a single criterion
+#: or a list of criteria.
+_StrainableAttribute: TypeAlias = Union[
+    _BaseStrainableAttribute, Iterable[_BaseStrainableAttribute]
+]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 #: An string can be matched using the same techniques as
 #: an attribute value.
 _StrainableString: TypeAlias = _StrainableAttribute
 
 #: A dictionary may be used to match against multiple attribute vlaues at once.
+<<<<<<< HEAD
 _StrainableAttributes: TypeAlias = dict[str, _StrainableAttribute]
+=======
+_StrainableAttributes: TypeAlias = Dict[str, _StrainableAttribute]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 #: Many Beautiful soup methods return a PageElement or an ResultSet of
 #: PageElements. A PageElement is either a Tag or a NavigableString.
 #: These convenience aliases make it easier for IDE users to see which methods
 #: are available on the objects they're dealing with.
 _OneElement: TypeAlias = Union["PageElement", "Tag", "NavigableString"]
+<<<<<<< HEAD
 _AtMostOneElement: TypeAlias = _OneElement | None
+=======
+_AtMostOneElement: TypeAlias = Optional[_OneElement]
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 _AtMostOneTag: TypeAlias = Optional["Tag"]
 _AtMostOneNavigableString: TypeAlias = Optional["NavigableString"]
 _QueryResults: TypeAlias = "ResultSet[_OneElement]"

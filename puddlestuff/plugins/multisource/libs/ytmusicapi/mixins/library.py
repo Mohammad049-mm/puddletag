@@ -10,6 +10,7 @@ from ytmusicapi.models.content.enums import LikeStatus
 from ytmusicapi.parsers.browsing import *
 from ytmusicapi.parsers.library import *
 from ytmusicapi.parsers.playlists import parse_playlist_items
+<<<<<<< HEAD
 from ytmusicapi.type_alias import (
     JsonDict,
     JsonList,
@@ -17,6 +18,9 @@ from ytmusicapi.type_alias import (
     ParseFuncType,
     RequestFuncType,
 )
+=======
+from ytmusicapi.type_alias import JsonDict, JsonList, ParseFuncDictType, ParseFuncType, RequestFuncType
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 from ..exceptions import YTMusicServerError
 from ._protocol import MixinProtocol

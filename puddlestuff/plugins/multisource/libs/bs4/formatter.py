@@ -1,8 +1,13 @@
 from __future__ import annotations
+<<<<<<< HEAD
 
 from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, TypeAlias, Union
 
+=======
+from typing import Callable, Dict, Iterable, Optional, Set, Tuple, TYPE_CHECKING, Union
+from typing_extensions import TypeAlias
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 from bs4.dammit import EntitySubstitution
 
 if TYPE_CHECKING:
@@ -49,6 +54,7 @@ class Formatter(EntitySubstitution):
 
     #: Default values for the various constructor options when the
     #: markup language is HTML.
+<<<<<<< HEAD
     HTML_DEFAULTS: dict[str, set[str]] = dict(
         cdata_containing_tags=set(["script", "style"]),
     )
@@ -57,6 +63,16 @@ class Formatter(EntitySubstitution):
     entity_substitution: _EntitySubstitutionFunction | None  #: :meta private:
     void_element_close_prefix: str  #: :meta private:
     cdata_containing_tags: set[str]  #: :meta private:
+=======
+    HTML_DEFAULTS: Dict[str, Set[str]] = dict(
+        cdata_containing_tags=set(["script", "style"]),
+    )
+
+    language: Optional[str]  #: :meta private:
+    entity_substitution: Optional[_EntitySubstitutionFunction]  #: :meta private:
+    void_element_close_prefix: str  #: :meta private:
+    cdata_containing_tags: Set[str]  #: :meta private:
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
     indent: str  #: :meta private:
 
     #: If this is set to true by the constructor, then attributes whose
@@ -66,8 +82,13 @@ class Formatter(EntitySubstitution):
     empty_attributes_are_booleans: bool
 
     def _default(
+<<<<<<< HEAD
         self, language: str, value: set[str] | None, kwarg: str
     ) -> set[str]:
+=======
+        self, language: str, value: Optional[Set[str]], kwarg: str
+    ) -> Set[str]:
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         if value is not None:
             return value
         if language == self.XML:
@@ -80,12 +101,21 @@ class Formatter(EntitySubstitution):
 
     def __init__(
         self,
+<<<<<<< HEAD
         language: str | None = None,
         entity_substitution: _EntitySubstitutionFunction | None = None,
         void_element_close_prefix: str = "/",
         cdata_containing_tags: set[str] | None = None,
         empty_attributes_are_booleans: bool = False,
         indent: int | str = 1,
+=======
+        language: Optional[str] = None,
+        entity_substitution: Optional[_EntitySubstitutionFunction] = None,
+        void_element_close_prefix: str = "/",
+        cdata_containing_tags: Optional[Set[str]] = None,
+        empty_attributes_are_booleans: bool = False,
+        indent: Union[int,str] = 1,
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
     ):
         r"""Constructor.
 
@@ -128,7 +158,12 @@ class Formatter(EntitySubstitution):
             indent = 0
         indent_str: str
         if isinstance(indent, int):
+<<<<<<< HEAD
             indent = max(indent, 0)
+=======
+            if indent < 0:
+                indent = 0
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             indent_str = " " * indent
         elif isinstance(indent, str):
             indent_str = indent
@@ -170,7 +205,11 @@ class Formatter(EntitySubstitution):
 
     def attributes(
         self, tag: bs4.element.Tag # type:ignore
+<<<<<<< HEAD
     ) -> Iterable[tuple[str, _AttributeValue | None]]:
+=======
+    ) -> Iterable[Tuple[str, Optional[_AttributeValue]]]:
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Reorder a tag's attributes however you want.
 
         By default, attributes are sorted alphabetically. This makes
@@ -184,7 +223,11 @@ class Formatter(EntitySubstitution):
         if tag.attrs is None:
             return []
 
+<<<<<<< HEAD
         items: Iterable[tuple[str, _AttributeValue]] = list(tag.attrs.items())
+=======
+        items: Iterable[Tuple[str, _AttributeValue]] = list(tag.attrs.items())
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         return sorted(
             (k, (None if self.empty_attributes_are_booleans and v == "" else v))
             for k, v in items
@@ -194,6 +237,7 @@ class Formatter(EntitySubstitution):
 class HTMLFormatter(Formatter):
     """A generic Formatter for HTML."""
 
+<<<<<<< HEAD
     REGISTRY: dict[str | None, HTMLFormatter] = {}
 
     def __init__(
@@ -205,6 +249,19 @@ class HTMLFormatter(Formatter):
         indent: int | str = 1,
     ):
         super().__init__(
+=======
+    REGISTRY: Dict[Optional[str], HTMLFormatter] = {}
+
+    def __init__(
+        self,
+        entity_substitution: Optional[_EntitySubstitutionFunction] = None,
+        void_element_close_prefix: str = "/",
+        cdata_containing_tags: Optional[Set[str]] = None,
+        empty_attributes_are_booleans: bool = False,
+        indent: Union[int,str] = 1,
+    ):
+        super(HTMLFormatter, self).__init__(
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             self.HTML,
             entity_substitution,
             void_element_close_prefix,
@@ -217,6 +274,7 @@ class HTMLFormatter(Formatter):
 class XMLFormatter(Formatter):
     """A generic Formatter for XML."""
 
+<<<<<<< HEAD
     REGISTRY: dict[str | None, XMLFormatter] = {}
 
     def __init__(
@@ -228,6 +286,19 @@ class XMLFormatter(Formatter):
         indent: int | str = 1,
     ):
         super().__init__(
+=======
+    REGISTRY: Dict[Optional[str], XMLFormatter] = {}
+
+    def __init__(
+        self,
+        entity_substitution: Optional[_EntitySubstitutionFunction] = None,
+        void_element_close_prefix: str = "/",
+        cdata_containing_tags: Optional[Set[str]] = None,
+        empty_attributes_are_booleans: bool = False,
+        indent: Union[int,str] = 1,
+    ):
+        super(XMLFormatter, self).__init__(
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
             self.XML,
             entity_substitution,
             void_element_close_prefix,

@@ -29,7 +29,11 @@ _URI_RE = re.compile(
 
 _IPV4_PAT = r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}"
 _HEX_PAT = "[0-9A-Fa-f]{1,4}"
+<<<<<<< HEAD
 _LS32_PAT = f"(?:{_HEX_PAT}:{_HEX_PAT}|{_IPV4_PAT})"
+=======
+_LS32_PAT = "(?:{hex}:{hex}|{ipv4})".format(hex=_HEX_PAT, ipv4=_IPV4_PAT)
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
 _subs = {"hex": _HEX_PAT, "ls32": _LS32_PAT}
 _variations = [
     #                            6( h16 ":" ) ls32
@@ -87,6 +91,7 @@ class Url(
     typing.NamedTuple(
         "Url",
         [
+<<<<<<< HEAD
             ("scheme", str | None),
             ("auth", str | None),
             ("host", str | None),
@@ -94,6 +99,15 @@ class Url(
             ("path", str | None),
             ("query", str | None),
             ("fragment", str | None),
+=======
+            ("scheme", typing.Optional[str]),
+            ("auth", typing.Optional[str]),
+            ("host", typing.Optional[str]),
+            ("port", typing.Optional[int]),
+            ("path", typing.Optional[str]),
+            ("query", typing.Optional[str]),
+            ("fragment", typing.Optional[str]),
+>>>>>>> e889c409875786212905e418415b31ba1767bc05
         ],
     )
 ):
