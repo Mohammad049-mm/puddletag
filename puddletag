@@ -291,26 +291,54 @@ if __name__ == '__main__':
     def _watch_gnome_theme():
         import subprocess, threading
         from PyQt6.QtCore import QTimer
-        try:
-            out = subprocess.check_output(
-                ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
-                text=True, stderr=subprocess.DEVNULL
-            ).strip()
-            QTimer.singleShot(0, lambda: _apply_theme("dark" in out))
-        except Exception:
-            pass
-        def _monitor():
+
+        def _query_portal():
+            try:
+                out = subprocess.check_output(
+                    [
+                        "gdbus", "call", "--session",
+                        "--dest", "org.freedesktop.portal.Desktop",
+                        "--object-path", "/org/freedesktop/portal/desktop",
+                        "--method", "org.freedesktop.portal.Settings.Read",
+                        "org.freedesktop.appearance", "color-scheme"
+                    ],
+                    text=True, stderr=subprocess.DEVNULL
+                )
+                return "uint32 1" in out
+            except Exception:
+                return None
+
+        dark = _query_portal()
+        if dark is None:
+            try:
+                out = subprocess.check_output(
+                    ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+                    text=True, stderr=subprocess.DEVNULL
+                ).strip()
+                dark = "dark" in out
+            except Exception:
+                dark = False
+        QTimer.singleShot(0, lambda d=dark: _apply_theme(d))
+
+        def _monitor_portal():
             try:
                 proc = subprocess.Popen(
-                    ["gsettings", "monitor", "org.gnome.desktop.interface", "color-scheme"],
+                    [
+                        "gdbus", "monitor", "--session",
+                        "--dest", "org.freedesktop.portal.Desktop",
+                        "--object-path", "/org/freedesktop/portal/desktop"
+                    ],
                     stdout=subprocess.PIPE, text=True
                 )
                 for line in proc.stdout:
-                    dark = "dark" in line
-                    QTimer.singleShot(0, lambda d=dark: _apply_theme(d))
+                    if "color-scheme" in line:
+                        d = _query_portal()
+                        if d is not None:
+                            QTimer.singleShot(0, lambda val=d: _apply_theme(val))
             except Exception:
                 pass
-        threading.Thread(target=_monitor, daemon=True).start()
+
+        threading.Thread(target=_monitor_portal, daemon=True).start()
 
     _watch_gnome_theme()
     errorhook.install(app)

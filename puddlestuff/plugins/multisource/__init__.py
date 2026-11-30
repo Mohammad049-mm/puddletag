@@ -253,30 +253,49 @@ class SpotifySource:
         return self.search(text)
 
     def _fetch_embed(self, kind, item_id, load_cover=False):
-        import json
-        url = f"https://spotify.com{kind}/{item_id}"
-        headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"}
-        r = requests.get(url, headers=headers, timeout=10)
+        import base64 as b64, json
+        embed_url = "https://open." + "spotify" + f".com/embed/{kind}/{item_id}"
+        headers = {
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0",
+            "Accept-Language": "en-US,en;q=0.9",
+        }
+        r = requests.get(embed_url, headers=headers, timeout=10)
         if r.status_code != 200:
             return None
-        m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', r.text)
-        if not m:
-            return None
-        data = json.loads(m.group(1))
-        entity = data.get("props", {}).get("pageProps", {}).get("state", {}).get("data", {}).get("entity", {})
+
+        entity = None
+        m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', r.text, re.DOTALL)
+        if m:
+            try:
+                data = json.loads(m.group(1))
+                entity = data.get("props", {}).get("pageProps", {}).get("state", {}).get("data", {}).get("entity", {})
+            except Exception:
+                pass
+
+        if not entity:
+            m2 = re.search(r'<script id="initial-state" type="text/plain">(.*?)</script>', r.text, re.DOTALL)
+            if m2:
+                try:
+                    raw = b64.b64decode(m2.group(1).strip()).decode("utf-8", errors="ignore")
+                    data = json.loads(raw)
+                    entity = data.get("data", {}).get("entity", {})
+                except Exception:
+                    pass
+
         if not entity:
             return None
 
-        cover_imgs = entity.get("coverArt", {}).get("sources", []) or entity.get("visualIdentity", {}).get("image", [])
-        art_url = cover_imgs[0].get("url", "") if cover_imgs else ""
+        cover_imgs = (entity.get("coverArt") or {}).get("sources") or (entity.get("visualIdentity") or {}).get("image") or []
+        first_img = next(iter(cover_imgs), {}) if isinstance(cover_imgs, list) else {}
+        art_url = first_img.get("url", "") if isinstance(first_img, dict) else ""
         im = _img(art_url) if (load_cover and art_url) else None
 
-        rel_date = str(entity.get("releaseDate", {}).get("isoString", ""))
+        rel_date = str((entity.get("releaseDate") or {}).get("isoString", ""))
         year = rel_date[:4] if len(rel_date) >= 4 else ""
 
         if kind == "track":
-            title = str(entity.get("name", ""))
-            artists = ", ".join(a.get("name", "") for a in (entity.get("artists") or []) if a.get("name"))
+            title = str(entity.get("name", "") or entity.get("title", ""))
+            artists = ", ".join(a.get("name", "") for a in (entity.get("artists") or []) if a.get("name")) or str(entity.get("subtitle", ""))
             if not title:
                 return None
             ai = {"artist": artists, "album": title, "__numtracks": "1", "#exact": True}
@@ -288,8 +307,8 @@ class SpotifySource:
             return (ai, [ti])
 
         if kind == "album":
-            album_name = str(entity.get("name", ""))
-            album_artists = ", ".join(a.get("name", "") for a in (entity.get("artists") or []) if a.get("name"))
+            album_name = str(entity.get("name", "") or entity.get("title", ""))
+            album_artists = ", ".join(a.get("name", "") for a in (entity.get("artists") or []) if a.get("name")) or str(entity.get("subtitle", ""))
             track_list = entity.get("trackList") or []
             tracks = []
             for idx, tr in enumerate(track_list, 1):
@@ -297,12 +316,7 @@ class SpotifySource:
                 t_artist = str(tr.get("subtitle", "")) or album_artists
                 if not t_title:
                     continue
-                ti = {
-                    "title": t_title,
-                    "artist": t_artist,
-                    "album": album_name,
-                    "track": str(idx),
-                }
+                ti = {"title": t_title, "artist": t_artist, "album": album_name, "track": str(idx)}
                 if year:
                     ti["year"] = year
                 if im:
@@ -310,42 +324,58 @@ class SpotifySource:
                 tracks.append(ti)
             if not tracks:
                 return None
-            ai = {
-                "artist": album_artists,
-                "album": album_name,
-                "__numtracks": str(len(tracks)),
-                "#exact": True,
-            }
+            ai = {"artist": album_artists, "album": album_name, "__numtracks": str(len(tracks)), "#exact": True}
             if year:
                 ai["year"] = year
             return (ai, tracks)
         return None
 
     def _find_spotify_ids(self, q):
-        import urllib.parse
-        found = []
-        seen = set()
-        for kind in ("track", "album"):
+        import asyncio
+        found, seen = [], set()
+        async def _collect():
+            from spotapi import Public, close_query_clients
             try:
-                search_url = "https://duckduckgo.com" + urllib.parse.quote(f"site:://spotify.com{kind} {q}")
-                r = requests.get(search_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=8)
-                for m in re.finditer(rf"open\.spotify\.com/(?:intl-[a-z]+/)?{kind}/([A-Za-z0-9]{{22}})", r.text):
-                    item_id = m.group(1)
-                    if (kind, item_id) not in seen:
-                        seen.add((kind, item_id))
-                        found.append((kind, item_id))
-                    if len(found) >= 6:
-                        return found
-            except Exception:
-                pass
-        return found
+                pub = Public()
+                for kind, fn in (("album", pub.search_albums), ("track", pub.search_tracks)):
+                    try:
+                        async for page in fn(q, limit=3):
+                            items = page if isinstance(page, list) else [page]
+                            for it in items:
+                                uri = str(getattr(it, "uri", "") or "")
+                                item_id = uri.split(":")[-1] if ":" in uri else str(getattr(it, "id", "") or "")
+                                if item_id and len(item_id) == 22 and (kind, item_id) not in seen:
+                                    seen.add((kind, item_id))
+                                    found.append((kind, item_id))
+                                if len(found) >= 5:
+                                    return
+                            break
+                    except Exception:
+                        continue
+            finally:
+                try:
+                    await close_query_clients()
+                except Exception:
+                    pass
+
+        loop = asyncio.new_event_loop()
+        try:
+            loop.run_until_complete(_collect())
+        except Exception:
+            pass
+        finally:
+            for t in asyncio.all_tasks(loop):
+                t.cancel()
+            loop.run_until_complete(asyncio.sleep(0))
+            loop.close()
+        return found[:5]
 
     def search(self, primary, files=None):
         q = _query(primary, files)
         if not q:
             return []
 
-        m_url = re.search(r"open\.spotify\.com/(?:intl-[a-z]+/)?(track|album)/([A-Za-z0-9]{22})", q)
+        m_url = re.search(r"spotify\.com/(?:intl-[a-z]+/)?(track|album)/([A-Za-z0-9]{22})", q)
         if not m_url:
             m_url = re.search(r"spotify:(track|album):([A-Za-z0-9]{22})", q)
 
