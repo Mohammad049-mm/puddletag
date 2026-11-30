@@ -21,7 +21,7 @@ modules:
   - name: python-deps
     buildsystem: simple
     build-commands:
-      - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi
+      - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi spotapi
     build-options:
       build-args:
         - --share=network
