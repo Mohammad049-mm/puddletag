@@ -23,3 +23,7 @@ repo/
 .flatpak-builder/
 *.flatpak
 
+
+.venv/
+.pytest_cache/
+.ruff_cache/
