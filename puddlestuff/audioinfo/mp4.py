@@ -327,7 +327,7 @@ class Tag(util.MockTag):
                     self.__tags[key] = new_val
             except KeyError:
                 # User defined tags.
-                self.__freeform[key] = '----:com.apple.iTunes:%s' % key
+                self.__freeform[key] = f'----:com.apple.iTunes:{key}'
                 self.__tags[key] = settext(value)
             except ValueError:
                 pass
@@ -511,7 +511,7 @@ class Tag(util.MockTag):
         if self.images:
             newtag['covr'] = [_f for _f in map(pic_to_bin, self.images) if _f]
 
-        toremove = [z for z in audio.keys() if
+        toremove = [z for z in audio if
                     z not in newtag and z not in self.__errors]
         for key in toremove:
             del (audio[key])

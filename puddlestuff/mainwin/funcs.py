@@ -5,8 +5,7 @@ from collections import OrderedDict
 from PyQt6.QtCore import QMimeData, QObject, pyqtSignal
 from PyQt6.QtWidgets import QApplication
 
-from .. import about as about
-from .. import actiondlg, findfunc, functions, helperwin, musiclib, steps
+from .. import about, actiondlg, findfunc, functions, helperwin, musiclib, steps
 from ..audioinfo import (
     DIRNAME,
     DIRPATH,
@@ -124,7 +123,7 @@ def copy():
 def copy_whole():
     """ Save all tags of the selected files to the clipboard. """
     tags = []
-    mime = QMimeData()
+    QMimeData()
 
     def usertags(f, images=True):
         ret = f.usertags
@@ -503,7 +502,7 @@ def search_replace(parent=None):
     audio, selected = status['firstselection']
 
     try:
-        text = to_string(list(selected.values())[0])
+        text = to_string(next(iter(selected.values())))
     except IndexError:
         text = translate('Defaults', '')
 
@@ -542,7 +541,7 @@ def tag_to_file():
 
 
 def text_file_to_tag(parent=None):
-    dirpath = status['selectedfiles'][0].dirpath
+    status['selectedfiles'][0].dirpath
 
     win = helperwin.ImportTextFile(parent)
     cparser = PuddleConfig()

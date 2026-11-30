@@ -121,7 +121,7 @@ class MassTagEdit(QDialog):
         win.show()
 
     def addProfile(self, profile):
-        row = self.listbox.count()
+        self.listbox.count()
         self.listbox.addItem(profile.name)
         self._profiles.append(profile)
 
@@ -318,7 +318,7 @@ class MTProfileEdit(QDialog):
         win.show()
 
     def addTSProfile(self, profile):
-        row = self.listbox.count()
+        self.listbox.count()
         self.listbox.addItem(profile.tag_source.name)
         self._tsps.append(profile)
 
@@ -658,7 +658,6 @@ class MassTagWindow(QWidget):
             thread.statusChanged.emit(retrieve_msg.format(str(error)))
 
         def run_masstag():
-            replace_fields = []
             for files in tag_groups:
                 if self.__flag.stop:
                     break

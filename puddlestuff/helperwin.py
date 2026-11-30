@@ -551,9 +551,7 @@ class StatusWidgetItem(QTableWidgetItem):
             self._status = None
 
     def __lt__(self, item):
-        if self.text().upper() < item.text().upper():
-            return True
-        return False
+        return self.text().upper() < item.text().upper()
 
     def reset(self):
         self.setText(self._original[0])
@@ -612,7 +610,7 @@ class StatusWidgetCombo(QComboBox):
             color = QLineEdit().palette().color(QPalette.ColorRole.Base).name()
         else:
             color = brush.color().name()
-        self.setStyleSheet("QComboBox { background-color: %s; }" % color)
+        self.setStyleSheet(f"QComboBox {{ background-color: {color}; }}")
 
     def reset(self):
         self.clear()
@@ -891,7 +889,6 @@ class ExTags(QDialog):
         self._colors = {ADD: QBrush(add),
                         EDIT: QBrush(edit), REMOVE: QBrush(remove)}
 
-        item = self.table.item
         for row in range(self.table.rowCount()):
             field_item = self.get_item(row, 0)
             field_item.statusColors = self._colors

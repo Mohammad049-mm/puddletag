@@ -163,7 +163,7 @@ def test_md5_signature(make_audio, tmp_path):
     # tags.txt: "The MD5 signature of a FLAC file's audio, from its STREAMINFO
     # block, as 32 hexadecimal digits (as metaflac --show-md5sum prints it)."
     path = make_audio('song.flac', tmp_path, title='Song')
-    assert audioinfo.Tag(str(path))['__md5sig'] == '%032x' % mutagen.File(path).info.md5_signature
+    assert audioinfo.Tag(str(path))['__md5sig'] == f'{mutagen.File(path).info.md5_signature:032x}'
 
 
 def test_total_mp4(make_audio, tmp_path):

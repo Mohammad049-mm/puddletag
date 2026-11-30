@@ -57,7 +57,7 @@ def get_os():
         # Second try: Combine name and version
         name = next((osrel[k] for k in ['NAME', 'ID'] if k in osrel), 'Linux')
         version = next((osrel[k] for k in ['VERSION', 'VERSION_ID', 'VERSION_CODENAME'] if k in osrel), '')
-        return '%s %s' % (name, version)
+        return f'{name} {version}'
 
     def get_linux_name():
         """Returns the name of the linux distribution. Hopefully."""
@@ -85,12 +85,12 @@ def get_os():
         # else fall through to the fallback
     if 'Windows' == platform.system():
         win_info = platform.win32_ver()
-        return 'Windows %s' % (win_info[0])
+        return f'Windows {win_info[0]}'
     if 'Darwin' == platform.system():
-        return 'macOS %s' % (platform.mac_ver()[0])
+        return f'macOS {platform.mac_ver()[0]}'
 
     # In case of emergency, hope for the best
-    return '%s %s %s' % (platform.system(), platform.release(), platform.version())
+    return f'{platform.system()} {platform.release()} {platform.version()}'
 
 
 def get_display_server():

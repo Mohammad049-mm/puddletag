@@ -95,7 +95,7 @@ class StoredTags(QScrollArea):
             ret = [(audio['__tag_read'], sort_dict(audio.usertags))]
 
             for tag in tags:
-                if not tag == audio['__tag_read']:
+                if tag != audio['__tag_read']:
                     try:
                         ret.append((tag, sort_dict(tag_versions.tag_values(filepath, tag))))
                     except:
@@ -129,7 +129,7 @@ class StoredTags(QScrollArea):
                         offset += grid.rowCount() + 1
                         continue
                     for row, (tag, value) in enumerate(values):
-                        field = QLabel('%s:' % tag)
+                        field = QLabel(f'{tag}:')
                         field.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
                         grid.addWidget(field, row + offset, 0)
                         vlabel = QLabel(value)

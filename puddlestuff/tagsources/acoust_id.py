@@ -171,7 +171,7 @@ def parse_release_data(rel):
 
 def parse_lookup_result(data, albums=False, fp=None):
     if data['status'] != 'ok':
-        message = data.get('error', {}).get('message', 'status: %s' % data['status'])
+        message = data.get('error', {}).get('message', 'status: {}'.format(data['status']))
         raise acoustid.WebServiceError(message)
     if 'results' not in data:
         raise acoustid.WebServiceError("results not included")
@@ -246,8 +246,8 @@ def find_track(track, release_tracks):
 def retrieve_album_info(album, tracks):
     if not album:
         return album, tracks
-    msg = '<b>%s - %s</b>' % tuple(map(escape_html,
-                                       (album.get('artist', ''), album['album'])))
+    msg = '<b>{} - {}</b>'.format(*tuple(map(escape_html,
+                                       (album.get('artist', ''), album['album']))))
     msg = RETRIEVE_MB_MSG.format(msg)
     write_log(msg)
     set_status(msg)

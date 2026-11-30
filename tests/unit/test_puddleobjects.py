@@ -8,9 +8,21 @@ from PyQt6.QtGui import QAction, QStandardItemModel
 from PyQt6.QtWidgets import QLineEdit, QTreeView, QVBoxLayout
 
 from puddlestuff import puddleobjects
-from puddlestuff.puddleobjects import (PuddleConfig, PuddleHeader, PuddleThread, create_buddy,
-                                      fnmatch, get_icon, get_languages, getfiles, issubfolder,
-                                      natural_sort_key, ratio, removeslash, unique)
+from puddlestuff.puddleobjects import (
+    PuddleConfig,
+    PuddleHeader,
+    PuddleThread,
+    create_buddy,
+    fnmatch,
+    get_icon,
+    get_languages,
+    getfiles,
+    issubfolder,
+    natural_sort_key,
+    ratio,
+    removeslash,
+    unique,
+)
 
 
 @pytest.fixture

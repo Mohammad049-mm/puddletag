@@ -69,7 +69,7 @@ def query(track_info, server_url=None,
     for i in track_info[2:]:
         query_str = query_str + ('%d ' % i)
 
-    url = "%s?%s" % (server_url, urllib.parse.urlencode({
+    url = "{}?{}".format(server_url, urllib.parse.urlencode({
         'cmd': 'cddb query ' + query_str.rstrip(),
         'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
         'proto': proto}))
@@ -121,8 +121,8 @@ def read(category, disc_id, server_url=None,
     if host is None:
         host = hostname
 
-    url = "%s?%s" % (server_url, urllib.parse.urlencode({
-        'cmd': 'cddb read %s %s' % (category, disc_id),
+    url = "{}?{}".format(server_url, urllib.parse.urlencode({
+        'cmd': f'cddb read {category} {disc_id}',
         'hello': ' '.join(str(word) for word in (user, host, client_name, client_version)),
         'proto': proto}))
 

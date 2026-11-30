@@ -444,7 +444,7 @@ def test_version_33_profile(version_33_profile, mainwin, user, loaded, qtbot, di
     # copies of the shortcuts and menus files, where the command was &Delete:
     # the File menu shows Move to Trash all the same, and it works.
     table, paths = loaded
-    file_menu = [a for a in mainwin.menuBar().actions() if a.text() == '&File'][0].menu()
+    file_menu = next(a for a in mainwin.menuBar().actions() if a.text() == '&File').menu()
     texts = [action.text() for action in file_menu.actions()]
     assert 'Move to &Trash' in texts
     assert '&Delete' not in texts

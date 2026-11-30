@@ -101,7 +101,7 @@ class FunctionDialog(CreateFunction):
             widget.updateExample.emit('')
             return
 
-        field = list(selected.keys())[0]
+        field = next(iter(selected.keys()))
         self.example = f
         self._text = f.get(field, '')
 

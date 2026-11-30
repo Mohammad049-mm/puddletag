@@ -14,12 +14,12 @@ import mutagen.id3
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMessageBox
+from test_plugins import click_check_box, listed_plugins, startup_errors
+from test_preferences import tick as tick_list_item
 
 from puddlestuff import audioinfo
 from puddlestuff.constants import SAVEDIR
 from puddlestuff.puddleobjects import ListButtons, PuddleConfig
-from test_plugins import click_check_box, listed_plugins, startup_errors
-from test_preferences import tick as tick_list_item
 
 pytestmark = pytest.mark.ui
 

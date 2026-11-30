@@ -282,7 +282,7 @@ class DirView(QTreeView):
         load = self._load
         self._load = False
         model = self.model()
-        selectindex = self.selectionModel().select
+        self.selectionModel().select
         getindex = model.index
         exists = os.path.exists
 

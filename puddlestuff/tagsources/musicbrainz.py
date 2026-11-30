@@ -172,7 +172,7 @@ def parse_artist_relation(relations):
             if not desc:
                 desc = r['artist']['name']
             else:
-                field = '%s %s' % (desc, field)
+                field = f'{desc} {field}'
                 desc = r['artist']['name']
         if desc and desc not in ret[field]:
             ret[field].append(desc)
@@ -260,7 +260,7 @@ def parse_release(node):
             del info[k]
 
     if 'disambiguation' in info:
-        info['album'] = "%s (%s)" % (info['album'], info['disambiguation'])
+        info['album'] = "{} ({})".format(info['album'], info['disambiguation'])
         del (info['disambiguation'])
 
     tracks = []
@@ -293,7 +293,7 @@ def parse_track_list(node):
             names = [(z['artist']['name'], z.get('joinphrase', ''))
                      for z in feat]
 
-            track['artist'] = ''.join('%s%s' % a for a in names)
+            track['artist'] = ''.join('{}{}'.format(*a) for a in names)
             track['mbrainz_artist_id'] = [z['artist']['id'] for z in feat]
 
         for k, v in list(track.items()):
@@ -363,7 +363,7 @@ def retrieve_cover_links(album_id, extra=None):
     if extra is None:
         url = COVER_SERVER + 'release/' + album_id
     else:
-        url = '%srelease/%s/%s' % (COVER_SERVER, album_id, extra)
+        url = f'{COVER_SERVER}release/{album_id}/{extra}'
     write_log(translate('MusicBrainz', "Retrieving cover: {}").format(url))
     try:
         data = urlopen(url)
@@ -371,7 +371,7 @@ def retrieve_cover_links(album_id, extra=None):
         if e.code == 404:
             raise RetrievalError(translate("MusicBrainz",
                                            "No images exist for this album."), 404)
-        raise e
+        raise
 
     if extra is None:
         return json.loads(data)
@@ -513,22 +513,20 @@ class MusicBrainz:
             return self.search(album, [artist], 100)
 
     def search(self, album, artists='', limit=40):
-        ret = []
-        check_matches = False
         if isempty(artists):
             artist = None
         if len(artists) > 1:
             artist = 'Various Artists'
         elif artists:
             if hasattr(artists, 'items'):
-                artist = list(artists.keys())[0]
+                artist = next(iter(artists.keys()))
             else:
                 artist = artists[0]
 
         if not album and not artist:
             raise RetrievalError('Album or Artist required.')
 
-        write_log('Searching for %s' % album)
+        write_log(f'Searching for {album}')
 
         if hasattr(artists, "items"):
             album_id = find_id(chain(*list(artists.values())), "mbrainz_album_id")

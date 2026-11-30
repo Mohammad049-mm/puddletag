@@ -162,7 +162,7 @@ class WriteError(EnvironmentError):
     as it does a file it can't write instead of closing."""
 
     def __init__(self, error, filename):
-        EnvironmentError.__init__(self, None, '%s: %s' % (type(error).__name__, error), filename)
+        EnvironmentError.__init__(self, None, f'{type(error).__name__}: {error}', filename)
 
 
 def convert_dict(d, keys):
@@ -317,9 +317,9 @@ def write(audio, tags, save_mtime=True, justrename=False):
     tags = deepcopy(tags)
     renamed = False
     if audio.library and (ARTIST in tags or ALBUM in tags):
-        artist = audio.get(ARTIST, '')
+        audio.get(ARTIST, '')
     else:
-        artist = None
+        pass
 
     preview = {}
     if audio.preview:

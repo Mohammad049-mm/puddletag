@@ -915,7 +915,6 @@ class MainWin(QWidget):
 
         def search():
             try:
-                ret = []
                 if text:
                     return self.curSource.keyword_search(text), None
                 else:

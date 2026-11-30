@@ -206,7 +206,7 @@ def get_class(mutagen_file, filetype, attrib_fields, header_error=None):
                     apeinfo.append([k, str(getattr(info, v))])
                 except AttributeError:
                     continue
-            return [('File', fileinfo), ("%s Info" % self.filetype, apeinfo)]
+            return [('File', fileinfo), (f"{self.filetype} Info", apeinfo)]
 
         @keys_deco
         def keys(self):

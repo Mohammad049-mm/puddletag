@@ -78,7 +78,7 @@ def mtp_from_file(filename=CONFIG, tag_sources=None):
 
     ts_profiles = []
     for num in range(numsources):
-        section = 'config%s' % num
+        section = f'config{num}'
         get = lambda key, default: cparser.get(section, key, default)
 
         source_name = get('source', '')
@@ -114,7 +114,7 @@ def save_mtp(mtp, filename=CONFIG):
 
     cparser.set(info_section, 'numsources', len(mtp.profiles))
     for num, tsp in enumerate(mtp.profiles):
-        section = 'config%s' % num
+        section = f'config{num}'
         name = tsp.tag_source.name if tsp.tag_source else (tsp.missing_source or '')
         cparser.set(section, 'source', name)
         cparser.set(section, 'if_no_result', tsp.if_no_result)

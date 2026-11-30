@@ -484,7 +484,6 @@ class MainWin(QMainWindow):
         if tagmodel.has_previews(parent=self, msg=preview_msg):
             e.ignore()
             return False
-        controls = PuddleDock._controls
         for control in PuddleDock._controls.values():
             if hasattr(control, 'saveSettings'):
                 try:

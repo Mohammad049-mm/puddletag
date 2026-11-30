@@ -162,7 +162,7 @@ class CoverButton(QPushButton):
         menu = QMenu(self)
 
         def create(title, short, index):
-            text = '[%s] %s' % (short, title)
+            text = f'[{short}] {title}'
             action = QAction(text, self)
             action.triggered.connect(lambda: self.setCurrentIndex(index))
             return action
@@ -202,16 +202,13 @@ class PuddleConfig:
         self.filename = filename
 
     def get(self, section, key, default, getint=False):
-        settings = self.data
         try:
             value = self.data[section][key]
         except KeyError:
             return default
 
         if isinstance(default, bool):
-            if value is True or value == 'True':
-                return True
-            return False
+            return bool(value is True or value == 'True')
         elif getint or isinstance(default, int):
             try:
                 return int(value)
@@ -245,7 +242,7 @@ class PuddleConfig:
                 print(f'Unexpected error while reading config file {self.filename}: {e}')
 
     def save(self):
-        actions = self.data.get('puddleactions')
+        self.data.get('puddleactions')
         filename = self.filename
         if not os.path.exists(filename):
             dirname = os.path.dirname(filename)
@@ -360,10 +357,10 @@ def ratio(str1, str2):
     # example, "the something" should be considered equal to
     # "something, the".
     for word in SD_END_WORDS:
-        if str1.endswith(', %s' % word):
-            str1 = '%s %s' % (word, str1[:-len(word) - 2])
-        if str2.endswith(', %s' % word):
-            str2 = '%s %s' % (word, str2[:-len(word) - 2])
+        if str1.endswith(f', {word}'):
+            str1 = f'{word} {str1[:-len(word) - 2]}'
+        if str2.endswith(f', {word}'):
+            str2 = f'{word} {str2[:-len(word) - 2]}'
 
     # Change the weight for certain string portions matched by a set
     # of regular expressions. We gradually change the strings and build
@@ -424,13 +421,9 @@ def issubfolder(parent, child, level=1):
     parent, child = removeslash(parent), removeslash(child)
     sep = os.path.sep
     if level is not None:
-        if child.startswith(parent + sep) and dirlevels(parent) + level == dirlevels(child):
-            return True
-        return False
+        return bool(child.startswith(parent + sep) and dirlevels(parent) + level == dirlevels(child))
     else:
-        if child.startswith(parent + sep) and dirlevels(parent) < dirlevels(child):
-            return True
-        return False
+        return bool(child.startswith(parent + sep) and dirlevels(parent) < dirlevels(child))
 
 
 HORIZONTAL = 1
@@ -720,7 +713,7 @@ def translate_filename_pattern(pat):
                     stuff = '^' + stuff[1:]
                 elif stuff[0] == '^':
                     stuff = '\\' + stuff
-                res = '%s[%s]' % (res, stuff)
+                res = f'{res}[{stuff}]'
         else:
             res = res + re.escape(c)
     # return res + '\Z(?ms)'
@@ -2161,7 +2154,7 @@ class PicWin(QDialog):
         self.label.setPixmap(pixmap)
         if hasattr(pixmap, 'size'):
             size = pixmap.size()
-            res = ": %sx%s" % (size.width(), size.height())
+            res = f": {size.width()}x{size.height()}"
             self.setWindowTitle(self.windowTitle() + res)
             if size.height() < maxsize.height() and size.width() < maxsize.width():
                 self.setMinimumSize(size)

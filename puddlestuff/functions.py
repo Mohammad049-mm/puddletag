@@ -265,7 +265,7 @@ def left(text, n):
     try:
         n = int(n)
     except (TypeError, ValueError):
-        raise FuncError('Integer expected, got "%s"' % str(n))
+        raise FuncError(f'Integer expected, got "{n!s}"')
     return text[:n]
 
 
@@ -501,7 +501,7 @@ def num(text, n_len, add_sep=false):
     tracknum = tracknum.lstrip('0')
 
     if total and check_truth(add_sep):
-        return "%s/%s" % (tracknum.zfill(n_len), total)
+        return f"{tracknum.zfill(n_len)}/{total}"
     else:
         return tracknum.zfill(n_len)
 
@@ -574,7 +574,7 @@ only as &whole word, check'''
         chars = r'\,\.\(\) \!\[\]'
 
     if whole:
-        pat = re.compile(r'(?<![^%s])%s(?![^%s])' % (chars, word, chars), matchcase)
+        pat = re.compile(rf'(?<![^{chars}]){word}(?![^{chars}])', matchcase)
     else:
         pat = re.compile(word, matchcase)
 
@@ -736,7 +736,7 @@ def right(text, n):
     try:
         n = int(n)
     except (TypeError, ValueError):
-        raise FuncError('Integer expected, got "%s"' % str(n))
+        raise FuncError(f'Integer expected, got "{n!s}"')
     if n == 0:
         return ''
     return text[-int(n):]
@@ -857,7 +857,6 @@ def tag_dir(m_tags, pattern, r_tags, state=None):
     if r_tags.dirpath in state['tag_dir']:
         return
 
-    dirpath = r_tags.dirpath
     if pattern.endswith('/') and len(pattern) > 1:
         pattern = pattern[:-1]
 

@@ -125,9 +125,8 @@ def query(category, discid):
                 discinfo['artist'], discinfo['title'] = dtitle
             else:
                 discinfo['title'] = dtitle[0].strip()
-        elif key == 'DYEAR':
-            if value:
-                discinfo['year'] = value
+        elif key == 'DYEAR' and value:
+            discinfo['year'] = value
 
     return discinfo, tracktitles
 

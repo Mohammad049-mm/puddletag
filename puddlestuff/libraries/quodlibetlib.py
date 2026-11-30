@@ -61,7 +61,7 @@ def strtime(seconds):
 
 
 time_fields = ['~#added', '~#lastplayed', '~#laststarted']
-timefunc = lambda key: lambda value: {'__%s' % key[2:]: strtime(value)}
+timefunc = lambda key: lambda value: {f'__{key[2:]}': strtime(value)}
 mapping = {key: timefunc(key) for key in time_fields}
 
 mapping.update({
@@ -77,7 +77,7 @@ mapping.update({
 })
 
 time_fields = ['__added', '__lastplayed', '__laststarted', ]
-timefunc = lambda key: lambda value: {'~#%s' % key[2:]: lngtime(value)}
+timefunc = lambda key: lambda value: {f'~#{key[2:]}': lngtime(value)}
 revmapping = {key: timefunc(key) for key in time_fields}
 revmapping.update({
     'track': lambda value: {'tracknumber': value},

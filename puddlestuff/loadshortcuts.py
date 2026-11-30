@@ -1,12 +1,9 @@
-<<<<<<< HEAD
-=======
 # -*- coding: utf-8 -*-
 import copy
 import difflib
 import inspect
 import json
 import logging
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 import os
 import re
 import shutil

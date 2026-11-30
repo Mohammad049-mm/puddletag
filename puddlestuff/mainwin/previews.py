@@ -23,11 +23,7 @@ class PreviewAction(QAction):
     def setEnabled(self, value):
         has_prev = any(getattr(f, 'preview', None) for f in status['selectedfiles'])
         if (status['previewmode'] or has_prev) and value:
-<<<<<<< HEAD
-            super().setEnabled(True)
-=======
             super(PreviewAction, self).setEnabled(True)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         else:
             super().setEnabled(False)
 

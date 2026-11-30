@@ -30,7 +30,7 @@ def parse_dialogs():
 
     def tr(s):
         s = s.replace('"', r'\"')
-        return 'translate("Dialogs", "%s")' % s
+        return f'translate("Dialogs", "{s}")'
 
     controls = [z.control for z in [tagpanel, artwork, dirview, filterwin,
                                     tagsources, storedtags, logdialog, masstag]]
@@ -44,7 +44,7 @@ def parse_functions():
     func_strings = []
 
     def tr(s):
-        return 'translate("Functions", "%s")' % s.replace('"', r'\"')
+        return 'translate("Functions", "{}")'.format(s.replace('"', r'\"'))
 
     for f in findfunc.functions:
         try:
@@ -65,7 +65,7 @@ def parse_shortcuts():
 
     def tr(s):
         s = s.replace('"', r'\"')
-        return 'translate("Menus", "%s")' % s
+        return f'translate("Menus", "{s}")'
 
     f = tempfile.NamedTemporaryFile('rb+')
     fn = f.name

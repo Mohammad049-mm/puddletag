@@ -101,7 +101,7 @@ def parse_track(t, title_prefix=''):
         if person.get('role', '') == 'Featuring':
             featuring.append(name)
         else:
-            people.append("%s:%s" % (person['name'], person['role']))
+            people.append("{}:{}".format(person['name'], person['role']))
 
     if featuring:
         title = title + ' featuring ' + ', '.join(featuring)
@@ -112,10 +112,10 @@ def parse_track(t, title_prefix=''):
     for i, a in enumerate(t.get('artists', [])):
         if a_len > 1 and a.get('join'):
             space = '' if a['join'] == ',' else ' '
-            artist.append('%s%s%s ' % (a['name'], space, a['join']))
+            artist.append('{}{}{} '.format(a['name'], space, a['join']))
         else:
             if i < a_len - 1:
-                artist.append('%s & ' % a['name'])
+                artist.append('{} & '.format(a['name']))
             else:
                 artist.append(a['name'])
     info['artist'] = ''.join(artist).strip()
@@ -163,7 +163,7 @@ def parse_album_json(data):
     info['artist'] = [z['name'] for z in data.get('artists', [])]
     info['artist'] = " & ".join([_f for _f in info['artist'] if _f])
     info['involvedpeople_album'] = \
-        ';'.join('%s:%s' % (z['name'], z['role'])
+        ';'.join('{}:{}'.format(z['name'], z['role'])
                  for z in data.get('extraartists', []))
     info['label'] = [z['name'] for z in data.get('labels', [])]
     info['catno'] = list(dict.fromkeys(

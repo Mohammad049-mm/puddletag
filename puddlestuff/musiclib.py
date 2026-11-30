@@ -62,9 +62,7 @@ class MusicLibError(Exception):
 
 class TreeWidgetItem(QTreeWidgetItem):
     def __lt__(self, item):
-        if self.text(0).upper() < item.text(0).upper():
-            return True
-        return False
+        return self.text(0).upper() < item.text(0).upper()
 
 
 class ParentItem(TreeWidgetItem):
@@ -134,7 +132,7 @@ class LibChooseDialog(QDialog):
         self.libattrs = []
         for libname in libraries.__all__:
             try:
-                lib = __import__('puddlestuff.libraries.%s' % libname,
+                lib = __import__(f'puddlestuff.libraries.{libname}',
                                  fromlist=['puddlestuff', 'libraries'])
                 if not hasattr(lib, 'InitWidget'):
                     raise Exception(translate('MusicLib', 'Invalid library'))

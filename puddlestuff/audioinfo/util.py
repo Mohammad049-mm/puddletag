@@ -20,7 +20,7 @@ from .constants import *
 try:
     from .. import version_string
 
-    app_name = 'puddletag v%s' % version_string
+    app_name = f'puddletag v{version_string}'
 except ImportError:
     app_name = 'puddletag'
 
@@ -322,7 +322,7 @@ def info_to_dict(info):
     Ef. info.channels will become '__channels' in the returned
     dictionary. Info.length becomes '__length' and so on.
     """
-    attrs = dir(info)
+    dir(info)
     tags = {}
     try:
         sample_rate = info.sample_rate
@@ -391,7 +391,7 @@ def info_to_dict(info):
         pass
 
     try:
-        tags['__md5sig'] = '%032x' % info.md5_signature
+        tags['__md5sig'] = f'{info.md5_signature:032x}'
     except AttributeError:
         pass
 
@@ -556,7 +556,7 @@ def str_filesize(size):
     if val < 2:
         return '%d %s' % (size / (1024 ** val), _sizes[val])
     else:
-        return '%.2f %s' % (size / (1024.0 ** val), _sizes[val])
+        return f'{size / (1024.0 ** val):.2f} {_sizes[val]}'
 
 
 def strfrequency(value):
@@ -652,9 +652,8 @@ def tag_to_json(audio, fields=None):
             elif '__image' in tags:
                 tags['__image'] = list(map(img_to_b64, tags['__image']))
     except AttributeError:
-        if not fields or '__image' in fields:
-            if '__image' in tags:
-                tags['__image'] = list(map(img_to_b64, tags['__image']))
+        if (not fields or '__image' in fields) and '__image' in tags:
+            tags['__image'] = list(map(img_to_b64, tags['__image']))
 
     return tags
 
@@ -690,7 +689,7 @@ def unicode_list(value):
     """
     if not value:
         return []
-    if isinstance(value, str) or isinstance(value, int):
+    if isinstance(value, (str, int)):
         return [str(value)]
     else:
         return [to_string(v, 'replace') for v in value if v]
@@ -709,7 +708,7 @@ class FieldNameError(EnvironmentError):
     write, and puts back the values the file has."""
 
     def __init__(self, field, tag, filename):
-        EnvironmentError.__init__(self, None, "%s tags can't store a field named %s" % (tag, field), filename)
+        EnvironmentError.__init__(self, None, f"{tag} tags can't store a field named {field}", filename)
         self.field = field
         self.tag = tag
 
@@ -794,8 +793,7 @@ class MockTag:
     def ext(self, val):
         if val:
             val = path_to_string(val)
-            self.filepath = '%s%s%s' % (path.splitext(self.filepath)[0],
-                                        path.extsep, val)
+            self.filepath = f'{path.splitext(self.filepath)[0]}{path.extsep}{val}'
         else:
             self.filepath = path.splitext(self.filepath)[0]
 
@@ -857,7 +855,7 @@ class MockTag:
             del (self[key])
 
     def get(self, key, default=None):
-        return self[key] if key in self else default
+        return self.get(key, default)
 
     def items(self):
         return [(key, self[key]) for key in self]
@@ -876,8 +874,8 @@ class MockTag:
     def set_attrs(self, attrs, tags=None):
         if tags is None:
             tags = self
-        [setattr(self, z, tags['__%s' % z]) for z in attrs if
-         '__%s' % z in tags]
+        [setattr(self, z, tags[f'__{z}']) for z in attrs if
+         f'__{z}' in tags]
 
     def stringtags(self):
         return stringtags(self)

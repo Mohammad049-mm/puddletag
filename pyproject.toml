@@ -50,3 +50,9 @@ skip = [
     "./venv",
     "__pycache__",
 ]
+
+[tool.ruff]
+extend-exclude = ["**/libs/**"]
+
+[tool.ruff.lint]
+ignore = ["LOG015", "RUF012", "B008", "UP031", "N999", "EXE002", "BLE001", "SIM102"]

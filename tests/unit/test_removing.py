@@ -24,7 +24,7 @@ REMOVED = ['comment', 'custom', 'genre']
 def native(path):
     """The keys of the file's tag, as mutagen reads them."""
     tags = mutagen.File(str(path)).tags
-    return [] if tags is None else sorted(str(key) for key in tags.keys())
+    return [] if tags is None else sorted(str(key) for key in tags)
 
 
 @pytest.mark.parametrize('how', ['blank', 'cut', 'remove_fields'])

@@ -179,13 +179,13 @@ class DBParser(ContentHandler):
             parser.parse(filename)
         except ValueError:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = f"{filename} does not exist."
             else:
-                msg = "%s is not a valid Rhythmbox XML database." % filename
+                msg = f"{filename} is not a valid Rhythmbox XML database."
             raise musiclib.MusicLibError(0, msg)
         except OSError as detail:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = f"{filename} does not exist."
             else:
                 msg = detail.strerror()
             raise musiclib.MusicLibError(0, msg)
@@ -208,7 +208,7 @@ class DBParser(ContentHandler):
         if name == 'rhythmdb':
             version = attrs.get('version')
             self.head = '<?xml version="1.0" standalone="yes"?>\n' \
-                        '  <rhythmdb version="%s">' % str(version)
+                        f'  <rhythmdb version="{version!s}">'
             self.startElement = startelement
 
 
@@ -238,13 +238,13 @@ class RhythmDB(ContentHandler):
             parser.parse(filename)
         except ValueError:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = f"{filename} does not exist."
             else:
-                msg = "%s is not a valid Rhythmbox XML database." % filename
+                msg = f"{filename} is not a valid Rhythmbox XML database."
             raise musiclib.MusicLibError(0, msg)
         except OSError as detail:
             if not os.path.exists(filename):
-                msg = "%s does not exist." % filename
+                msg = f"{filename} does not exist."
             else:
                 msg = detail.strerror()
             raise musiclib.MusicLibError(0, msg)
@@ -266,7 +266,7 @@ class RhythmDB(ContentHandler):
         if name == 'rhythmdb':
             version = attrs.get('version')
             self.head = '<?xml version="1.0" standalone="yes"?>\n' \
-                        '  <rhythmdb version="%s">' % str(version)
+                        f'  <rhythmdb version="{version!s}">'
             self.startElement = startelement
 
     def characters(self, ch):
@@ -431,23 +431,21 @@ class RhythmDB(ContentHandler):
                             tagname = key[len('___'):]
                         else:
                             temp = RECONVERSION[key](tagvalue)
-                            tagname = list(temp.keys())[0]
+                            tagname = next(iter(temp.keys()))
                             tagvalue = temp[tagname]
                     except TypeError:
                         tagname = RECONVERSION[key]
                     except KeyError:
                         continue
-                    entry.append('    <%s>%s</%s>\n' % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname)))
+                    entry.append(f'    <{self._escapedText(tagname)}>{self._escapedText(tagvalue)}</{self._escapedText(tagname)}>\n')
                 entry.append('  </entry>\n')
                 f.write("".join(entry))
                 entry = []
 
         entry = []
         for value in self.extravalues:
-            entry.append('  <entry type ="%s">\n' % value['name'])
-            [entry.append('    <%s>%s</%s>\n' %
-                          (self._escapedText(val), self._escapedText(value[val]),
-                           self._escapedText(val))) for val in value]
+            entry.append('  <entry type ="{}">\n'.format(value['name']))
+            [entry.append(f'    <{self._escapedText(val)}>{self._escapedText(value[val])}</{self._escapedText(val)}>\n') for val in value]
             entry.append("  </entry>\n")
             f.write("".join(entry))
             entry = []
@@ -529,8 +527,8 @@ class InitWidget(QWidget):
         dbpath = str(self.dbpath.text())
         try:
             return RhythmDB(dbpath)
-        except musiclib.MusicLibError as e:
-            raise e
+        except musiclib.MusicLibError:
+            raise
         except Exception as e:
             raise musiclib.MusicLibError(0,
                 translate("Rhythmbox", '{} is an invalid Rhythmbox music library file.').format(dbpath)
@@ -543,4 +541,4 @@ if __name__ == '__main__':
     # import pdb
     # pdb.set_trace()
     print([i for i, z in enumerate(y) if len(z) > 1])
-    print(list(x.keys())[0], x[list(x.keys())[0]], y[34])
+    print(next(iter(x.keys())), x[next(iter(x.keys()))], y[34])

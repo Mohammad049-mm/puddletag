@@ -276,7 +276,7 @@ class Playlist(QWidget):
 class TagMappings(QWidget):
 
     def __init__(self, parent=None):
-        filename = os.path.join(PuddleConfig().savedir, 'mappings')
+        os.path.join(PuddleConfig().savedir, 'mappings')
         self._mappings = audioinfo.mapping
 
         QWidget.__init__(self, parent)

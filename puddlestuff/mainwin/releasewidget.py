@@ -332,10 +332,7 @@ class TreeModel(QtCore.QAbstractItemModel):
 
     def canFetchMore(self, index):
         item = index.internalPointer()
-        if item in self.rootItem.childItems and not item.childItems \
-                and item.hasTracks and not item.failed:
-            return True
-        return False
+        return bool(item in self.rootItem.childItems and not item.childItems and item.hasTracks and not item.failed)
 
     def columnCount(self, parent):
         if parent.isValid():
@@ -427,9 +424,7 @@ class TreeModel(QtCore.QAbstractItemModel):
         return False
 
     def isTrack(self, item):
-        if (item == self.rootItem) or (item in self.rootItem.childItems):
-            return False
-        return True
+        return not (item == self.rootItem or item in self.rootItem.childItems)
 
     def flags(self, index):
         item = index.internalPointer()
@@ -618,7 +613,6 @@ class ReleaseWidget(QTreeView):
     def emitExactMatches(self, item, files):
         if not item.hasTracks:
             return
-        preview = {}
         from ..masstag import match_files
         tracks = item.tracks()
         copies = []
@@ -691,7 +685,7 @@ class ReleaseWidget(QTreeView):
                 if '#extrainfo' in item.itemData:
                     desc, url = item.itemData['#extrainfo']
                     self.infoChanged.emit(
-                        '<a href="%s">%s</a>' % (url, desc))
+                        f'<a href="{url}">{desc}</a>')
                     break
             else:
                 self.infoChanged.emit('')

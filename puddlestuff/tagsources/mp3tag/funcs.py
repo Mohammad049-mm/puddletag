@@ -40,7 +40,7 @@ def findinline(cursor, text, n=1, exit=None):
     cursor.log('findinline %s %d\n' % (text, n))
     line = cursor.line[cursor.charno:]
     i = 1
-    t_len = len(text)
+    len(text)
     start = 0
     while line.find(text, start) != -1:
         pos = line.find(text, start) + len(text)
@@ -175,19 +175,19 @@ def joinuntil(cursor, text):
 
 def killtag(cursor, tag, repl=' '):
     if repl:
-        cursor.log('Killing HTML tag %s with %s\n' % (tag, repl))
+        cursor.log(f'Killing HTML tag {tag} with {repl}\n')
     else:
-        cursor.log('Killing HTML tag %s\n' % tag)
+        cursor.log(f'Killing HTML tag {tag}\n')
 
     if tag == '*':
         parser = TagProcessor()
         parser.feed(cursor.line)
-        text = '%s%s%s' % (' ', repl.join(parser.pieces), ' ')
+        text = '{}{}{}'.format(' ', repl.join(parser.pieces), ' ')
         cursor.log(cursor.line + ' becomes ' + text + '\n')
         cursor.line = text
         return
     else:
-        regexp = re.compile(r'</?%s(\s[^>]*)?>' % re.escape(tag), re.IGNORECASE)
+        regexp = re.compile(rf'</?{re.escape(tag)}(\s[^>]*)?>', re.IGNORECASE)
         cursor.line = regexp.sub(lambda m: repl, cursor.line)
 
 
@@ -210,7 +210,7 @@ def moveline(cursor, num, exit=None):
 
 
 def outputto(cursor, text):
-    cursor.log('Outputting %s' % text)
+    cursor.log(f'Outputting {text}')
     cursor.field = text
 
 
@@ -228,7 +228,7 @@ def regexpreplace(cursor, regexp, s):
 
 
 def say(cursor, text):
-    cursor.log('say %s' % text)
+    cursor.log(f'say {text}')
     cursor.cache += text
 
 
@@ -245,7 +245,7 @@ def saynextnumber(cursor):
     m = re.search(r'\d+', cursor.line[cursor.charno:])
     if m is None:
         return
-    cursor.log('Saying number %s\n' % m.group())
+    cursor.log(f'Saying number {m.group()}\n')
     cursor.cache += m.group()
     cursor.charno += m.end()
 
@@ -280,24 +280,24 @@ def sayregexp(cursor, rexp, separator=' ', check=None):
 
 def sayrest(cursor):
     cursor.log('Saying the rest of line from position %d.' % cursor.charno)
-    cursor.log('Line: %s.' % cursor.line)
-    cursor.log('Saying: %s\n' % cursor.line[cursor.charno:])
+    cursor.log(f'Line: {cursor.line}.')
+    cursor.log(f'Saying: {cursor.line[cursor.charno:]}\n')
     cursor.cache += cursor.line[cursor.charno:]
     cursor.charno = len(cursor.line)
 
 
 def sayuntil(cursor, text):
     cursor.log('SayUntil start: %d' % cursor.charno)
-    cursor.log('Line: %s.' % cursor.line)
+    cursor.log(f'Line: {cursor.line}.')
     line = cursor.line[cursor.charno:]
     index = line.find(text)
     if index != -1:
         cursor.cache += line[:index]
-        cursor.log('Saying: %s\n' % line[:index])
+        cursor.log(f'Saying: {line[:index]}\n')
         cursor.charno = cursor.charno + index
     else:
-        cursor.log('%s not found.\n' % text)
-        cursor.log('Saying: %s\n' % line)
+        cursor.log(f'{text} not found.\n')
+        cursor.log(f'Saying: {line}\n')
         cursor.cache += line
         cursor.charno = len(cursor.line)
 

@@ -679,7 +679,7 @@ def get_uslt(frames):
         return ret if isinstance(ret, str) else \
             str(ret, 'utf8', 'replace')
 
-    ret = ['%s|%s|%s' % (text(frame, 'lang'), text(frame, 'desc'),
+    ret = ['{}|{}|{}'.format(text(frame, 'lang'), text(frame, 'desc'),
                           text(frame, 'text')) for frame in frames]
     return lambda: ret
 
@@ -1073,7 +1073,7 @@ def tag_factory(id3_filetype):
             self.set_attrs(ATTRIBUTES, self.__tags)
 
             try:
-                self.__tags['__tag_read'] = 'ID3v%s.%s' % audio.tags.version[:2]
+                self.__tags['__tag_read'] = 'ID3v{}.{}'.format(*audio.tags.version[:2])
             except AttributeError:
                 self.__tags['__tag_read'] = ''
             self.mut_obj = audio
@@ -1178,7 +1178,6 @@ def tag_factory(id3_filetype):
 
         def to_encoding(self, encoding=UTF8):
             frames = []
-            saved = []
             for frame in self._shown_frames().values():
                 if hasattr(frame, 'encoding'):
                     frames.append((frame, frame.encoding))

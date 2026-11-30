@@ -847,7 +847,7 @@ class Function:
             topass = get_function_arguments("", func,
                                             [text] + self.args, reserved, False, *[s_audio, state])
 
-        first_arg = [z for z in varnames if z not in reserved][0]
+        first_arg = next(z for z in varnames if z not in reserved)
 
         if not first_arg.startswith('m_'):
             text = [to_string(z) for z in to_list(m_text)]

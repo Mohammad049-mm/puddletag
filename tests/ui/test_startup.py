@@ -160,7 +160,7 @@ def test_menus_edited_by_hand_in_2_5_0_survive_the_upgrade(menus_edited_in_2_5_0
     # menus.txt: "Your file as it was is kept beside it as ``menus.bak`` or
     # ``shortcuts.bak``, and the log (``~/.config/puddletag/puddletag.log``)
     # says what was merged and which of your changes couldn't be kept."
-    file_menu = [a for a in mainwin.menuBar().actions() if a.text() == '&File'][0].menu()
+    file_menu = next(a for a in mainwin.menuBar().actions() if a.text() == '&File').menu()
     texts = [action.text() for action in file_menu.actions()]
     assert '&Play' not in texts
     assert 'Move to &Trash' in texts and 'Remove from &List' in texts

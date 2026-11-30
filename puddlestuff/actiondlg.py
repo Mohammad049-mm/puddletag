@@ -357,7 +357,7 @@ class FunctionDialog(QWidget):
             filename = FUNC_SETTINGS
         cparser = PuddleConfig(filename)
         function = self.func.function
-        section = '%s_%s' % (function.__module__, function.__name__)
+        section = f'{function.__module__}_{function.__name__}'
         arguments = cparser.get(section, 'arguments', [])
         fields = cparser.get(section, 'fields', [])
         if not fields:
@@ -368,10 +368,10 @@ class FunctionDialog(QWidget):
         if not filename:
             filename = FUNC_SETTINGS
         function = self.func.function
-        section = '%s_%s' % (function.__module__, function.__name__)
+        section = f'{function.__module__}_{function.__name__}'
 
         cparser = PuddleConfig(filename)
-        args = self.argValues()
+        self.argValues()
         cparser.set(section, 'arguments', self.func.args)
         cparser.set(section, 'fields', self.func.tag)
 
@@ -393,15 +393,12 @@ class FunctionDialog(QWidget):
                 state = {'__counter': '0', '__total_files': files}
                 val = apply_actions([self.func], audio, state, fields)
             except findfunc.ParseError as e:
-                val = '<b>%s</b>' % (e.message)
+                val = f'<b>{e.message}</b>'
             self.updateExample.emit(val)
 
     def _sanitize(self, ctype, value):
         if ctype == 'check':
-            if value is True or value == 'True':
-                return True
-            else:
-                return False
+            return bool(value is True or value == 'True')
 
     def setArguments(self, fields=None, args=None):
         if fields is not None:

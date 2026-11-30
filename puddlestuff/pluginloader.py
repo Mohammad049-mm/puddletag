@@ -88,7 +88,6 @@ def load_plugins(plugins=None, parent=None):
     modules = []
     functions_no_preview = []
 
-    join = os.path.join
     if plugins is None:
         plugins = []
         [plugins.extend(get_plugins(d)) for d in PLUGIN_DIRS]
@@ -134,7 +133,7 @@ class InfoWidget(QLabel):
                   translate('Plugin Settings', 'Version')]
         properties = [NAME, AUTHOR, DESC, VERSION]
 
-        text = '<br />'.join(['<b>%s:</b> %s' % (disp, info[prop]) for
+        text = '<br />'.join([f'<b>{disp}:</b> {info[prop]}' for
                               disp, prop in zip(labels, properties)])
         self.setText(text)
 
