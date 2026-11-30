@@ -2,20 +2,23 @@
 Contains objects used throughout puddletag
 """
 
+import errno
 import json
 import logging
 import os
 import re
+import secrets
+import stat
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
 from collections.abc import Callable, Generator
-from copy import copy
+from copy import copy, deepcopy
 from functools import partial, total_ordering
 from glob import glob
 from io import StringIO
 from itertools import groupby  # for unique function.
-from typing import Any
+from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
 
 from PyQt6.QtCore import (
     QBuffer,
@@ -27,6 +30,7 @@ from PyQt6.QtCore import (
     QIODevice,
     QKeyCombination,
     QLocale,
+    QLockFile,
     QMimeData,
     QObject,
     QRectF,
@@ -186,7 +190,30 @@ class CoverButton(QPushButton):
         return self._index
 
 
-class PuddleConfig:
+from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
+
+from PyQt6.QtCore import (
+    QBuffer,
+    QByteArray,
+    QCollator,
+    QDir,
+    QEvent,
+    QFile,
+    QIODevice,
+    QKeyCombination,
+    QLocale,
+    QLockFile,
+    QMimeData,
+    QObject,
+    QRectF,
+    QSettings,
+    QSize,
+    Qt,
+    QThread,
+    QTimer,
+    pyqtSignal,
+)
+from PyQt6.QtGui import QAction, QBrush, QIcon, QImage, QKeySequence, QPixmap
     """Module that allows you to values from INI config files, similar to
     Qt's Settings module (Created it because PyQt5.4.3 has problems with
     saving and loading lists.
@@ -194,7 +221,10 @@ class PuddleConfig:
     Only two functions of interest:
 
     get -> load a key from a specified section
-    set -> save a key section"""
+    set -> save a key section
+
+    A file it can't read is renamed with .bad- and the date and time
+    added, and recorded in damaged_configs."""
 
     def __init__(self, filename=None):
         if not filename:
@@ -204,7 +234,7 @@ class PuddleConfig:
     def get(self, section, key, default, getint=False):
         try:
             value = self.data[section][key]
-        except KeyError:
+        except (KeyError, TypeError):
             return default
 
         if isinstance(default, bool):
@@ -223,26 +253,97 @@ class PuddleConfig:
         settings = self.data
         if isinstance(value, (str, bytes)):
             value = str(value)
-        if section in self.data:
-            settings[section][key] = value
-        else:
+        if not isinstance(settings.get(section), dict):
             settings[section] = {}
-            settings[section][key] = value
+        settings[section][key] = value
         self.save()
 
-    def reload(self):
-        self.data = defaultdict(dict)
-        if os.path.exists(self.filename):
-            try:
-                with open(self.filename, 'r', encoding='utf-8') as config_file:
-                    self.data.update(json.load(config_file))
-            except json.JSONDecodeError as e:
-                print(f'Error parsing config file {self.filename}: {e}')
-            except Exception as e:
-                print(f'Unexpected error while reading config file {self.filename}: {e}')
+    def _keep_aside(self, prefix, reason):
+        """Rename the damaged file so that nothing saves over it, and
+        record it. Returns False when another puddletag moved it first. A
+        link stays: the file it points to is renamed, beside itself."""
+        filename = self.filename
+        real = os.path.realpath(filename) if os.path.islink(filename) else filename
+        stamp = time.strftime('%Y%m%d-%H%M%S')
+        kept = f'{real}.bad-{stamp}'
+        number = 2
+        # os.rename replaces an existing target.
+        while os.path.lexists(kept):
+            kept = f'{real}.bad-{stamp}-{number}'
+            number += 1
+        try:
+            os.rename(real, kept)
+        except FileNotFoundError:
+            return False
+        except OSError as e:
+            if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
+                return True
+            message = (f"{prefix} {filename}: {reason}; left it as it is, "
+                       f"it can't be renamed: {e}")
+            kept = None
+        else:
+            message = f'{prefix} {filename}: {reason}; kept it as {kept}'
+        damaged_configs.append(DamagedConfig(filename, kept, reason))
+        print(message)
+        logging.warning(message)
+        return True
 
-    def save(self):
-        self.data.get('puddleactions')
+    def _read(self):
+        """The settings in the file: {} when it is missing or empty, None
+        when it is damaged (and kept aside)."""
+        prefix = 'Error parsing config file'
+        try:
+            try:
+                with open(self.filename, 'rb') as config_file:
+                    raw = config_file.read()
+            except FileNotFoundError:
+                return {}
+            except OSError as e:
+                prefix = 'Error reading config file'
+                raise ValueError(str(e))
+            try:
+                text = raw.decode('utf-8-sig')
+            except UnicodeDecodeError as e:
+                raise ValueError(str(e))
+            if not text.strip():
+                return {}
+            try:
+                settings = json.loads(text)
+            except json.JSONDecodeError as e:
+                raise ValueError(str(e))
+            if not isinstance(settings, dict):
+                raise ValueError(f"its top level is a {type(settings).__name__}, not an object")
+            return settings
+        except ValueError as e:
+            if not self._keep_aside(prefix, str(e)):
+                return {}
+            return None
+
+    def reload(self):
+from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
+
+from PyQt6.QtCore import (
+    QBuffer,
+    QByteArray,
+    QCollator,
+    QDir,
+    QEvent,
+    QFile,
+    QIODevice,
+    QKeyCombination,
+    QLocale,
+    QLockFile,
+    QMimeData,
+    QObject,
+    QRectF,
+    QSettings,
+    QSize,
+    Qt,
+    QThread,
+    QTimer,
+    pyqtSignal,
+)
+from PyQt6.QtGui import QAction, QBrush, QIcon, QImage, QKeySequence, QPixmap
         filename = self.filename
         if not os.path.exists(filename):
             dirname = os.path.dirname(filename)
@@ -251,20 +352,52 @@ class PuddleConfig:
             except:
                 pass
 
-        # Encode first and swap the file in whole, so a value json can't
-        # encode or a crash mid-write never leaves the config empty.
-        text = json.dumps(dict(self.data), indent=2)
-        temp = f'{filename}.tmp'
+        # Held from the read to the rename: another puddletag saving this
+        # file meanwhile waits, then reads what this one wrote.
+        lock = QLockFile(os.path.realpath(filename) + '.lock')
+        if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
+            logging.warning(f'Saving {filename} without waiting any longer for another '
+                            f'puddletag, which has been saving it for {LOCK_WAIT_MS // 1000} seconds')
         try:
-            with open(temp, 'w') as f:
-                f.write(text)
-            os.replace(temp, filename)
-        except BaseException:
-            try:
-                os.remove(temp)
-            except OSError:
-                pass
-            raise
+            merged = self._read()
+            if merged is None:
+                merged = deepcopy(self._ondisk)
+            for change in changes:
+                kind, section = change[:2]
+                if kind == 'remove_section':
+                    merged.pop(section, None)
+                elif kind == 'add_section':
+                    merged.setdefault(section, {})
+                elif kind == 'set_section':
+                    merged[section] = deepcopy(change[2])
+                elif kind == 'set':
+                    if not isinstance(merged.get(section), dict):
+                        merged[section] = {}
+                    merged[section][change[2]] = deepcopy(change[3])
+                elif isinstance(merged.get(section), dict):
+                    merged[section].pop(change[2], None)
+
+            # Encode first, so a value json can't encode leaves the file
+            # as it is.
+            text = json.dumps(merged, indent=2)
+            write_atomic(filename, text)
+        finally:
+            lock.unlock()
+
+        # Take on what the other writers saved, keeping the section dicts
+        # callers may hold.
+        self._ondisk = json.loads(text)
+        fresh = json.loads(text)
+        for section in list(self.data):
+            if section not in fresh:
+                del self.data[section]
+        for section, value in fresh.items():
+            current = self.data.get(section)
+            if isinstance(current, dict) and isinstance(value, dict):
+                current.clear()
+                current.update(value)
+            else:
+                self.data[section] = value
 
 
     @property
@@ -744,10 +877,7 @@ def gettaglist():
 def settaglist(tags):
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
-    f = open(filename, 'w')
-    text = '\n'.join(sorted([z for z in tags if not z.startswith('__')]))
-    f.write(text)
-    f.close()
+    write_atomic(filename, '\n'.join(sorted([z for z in tags if not z.startswith('__')])))
 
 
 def action_files():
@@ -771,9 +901,7 @@ def action_files():
 
         for fileobj, filename in zip(files, filenames):
             filename = os.path.join(ACTIONDIR, filename.rsplit('/', maxsplit=1)[1])
-            f = open(filename, 'w')
-            f.write(fileobj.read())
-            f.close()
+            write_atomic(filename, fileobj.read())
         files = sorted(glob(os.path.join(ACTIONDIR, '*.action')))
 
     files = [z for z in order if z in files] + \

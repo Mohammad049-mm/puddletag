@@ -5,6 +5,7 @@ web ones, so nothing goes to the network. Synthetic files and albums.
 """
 import json
 import os
+import re
 import threading
 from pathlib import Path
 
@@ -1433,12 +1434,17 @@ def test_the_chosen_profile_is_kept_after_a_restart(mainwin, user, qtbot, restar
     assert window2.profile.name == 'B'
 
 
-def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart):
+def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart, dialogs):
     # Synthetic expectation (tut5.txt says nothing on Configure Profiles' other
     # buttons; their tooltips say Duplicate, Edit, Remove, Move Up, Move Down):
     # a folder named like a profile file, which os.remove refuses even as root,
     # doesn't stop OK, and the next start skips it. tut5:33 "the Masstagging
-    # window's log names the file".
+    # window's log names the file". menus.txt: "One it can't read, cut short
+    # by a crash or broken by a hand edit, is renamed with ``.bad-`` and the
+    # date and time added to its name (``puddletag.conf.bad-20261129-164500``),
+    # so nothing saves over it: puddletag goes on without what the file held,
+    # writes what was wrong to its log, and names the files it found while
+    # starting once its window is up."
     window = open_mass_tagging(user, mainwin, qtbot)
     create_profile(user, qtbot, window, 'A', one)
     folder = os.path.join(CONFIGDIR, 'masstagging')
@@ -1447,10 +1453,38 @@ def test_ok_goes_on_past_a_file_it_cannot_remove(mainwin, user, qtbot, restart):
     ok(user, qtbot, profiles)
     assert profile_files() == (['A.mtp', 'Stale.mtp', 'order'], ['A'])
 
+    dialogs.answer('QMessageBox.warning', QMessageBox.StandardButton.Ok)
     new = restart()
     [window2] = new.findChildren(MassTagWindow)
     assert combo_rows(window2) == ['A']
     assert 'Stale.mtp' in window2._log.toPlainText()
+    [kept] = [name for name in os.listdir(folder) if re.fullmatch(r'Stale\.mtp\.bad-\d{8}-\d{6}', name)]
+    [(name, args, kwargs)] = dialogs.calls
+    assert name == 'QMessageBox.warning'
+    assert os.path.join(folder, 'Stale.mtp') in args[2]
+    assert os.path.join(folder, kept) in args[2]
+
+
+# A modification time long past, 2001-09-09, set on a file to tell whether
+# it is written again.
+EARLIER = 1_000_000_000 * 10 ** 9
+
+
+def test_ok_leaves_the_file_of_a_profile_it_did_not_change(mainwin, user, qtbot):
+    # tut5.txt: "Each profile can be edited, duplicated, removed or moved
+    # with the buttons beside the list. Nothing is saved until you click
+    # **OK**." The docs are silent on a profile OK finds as it was: its
+    # file isn't written again, as the maintainer decided. Synthetic
+    # profile.
+    window = open_mass_tagging(user, mainwin, qtbot)
+    create_profile(user, qtbot, window, 'Alpha', one)
+    path = os.path.join(CONFIGDIR, 'masstagging', 'Alpha.mtp')
+    os.utime(path, ns=(EARLIER, EARLIER))
+    profiles = open_profiles(user, qtbot, window)
+    ok(user, qtbot, profiles)
+
+    assert os.stat(path).st_mtime_ns == EARLIER
+    assert profile_files() == (['Alpha.mtp', 'order'], ['Alpha'])
 
 
 def two_sources_editor(user, qtbot, window):

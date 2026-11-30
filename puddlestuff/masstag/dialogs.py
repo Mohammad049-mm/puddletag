@@ -44,6 +44,7 @@ from ..puddleobjects import (
     PuddleThread,
     create_buddy,
     winsettings,
+    write_atomic,
 )
 from ..translations import translate
 
@@ -183,18 +184,17 @@ class MassTagEdit(QDialog):
                 i += 1
             filenames[filename] = profile
             order.append(profile.name)
-        files = glob.glob(os.path.join(dirpath, '*.mtp'))
-        for f in files:
-            if f not in filenames:
+        for filename, profile in filenames.items():
+            save_mtp(profile, os.path.join(dirpath, filename))
+        # After the writes, so a profile renamed in a save that fails
+        # keeps its old file.
+        for f in glob.glob(os.path.join(dirpath, '*.mtp')):
+            if os.path.basename(f) not in filenames:
                 try:
                     os.remove(f)
                 except OSError:
                     pass
-        for filename, profile in filenames.items():
-            save_mtp(profile, os.path.join(dirpath, filename))
-        f = open(os.path.join(dirpath, 'order'), 'w')
-        f.write('\n'.join(order))
-        f.close()
+        write_atomic(os.path.join(dirpath, 'order'), '\n'.join(order))
 
     def setProfiles(self, profiles):
         self._profiles = list(profiles)

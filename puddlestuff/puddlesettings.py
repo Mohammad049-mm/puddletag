@@ -43,6 +43,7 @@ from .puddleobjects import (
     get_languages,
     savewinsize,
     winsettings,
+    write_atomic,
 )
 from .shortcutsettings import ActionEditorDialog
 from .translations import translate
@@ -385,8 +386,7 @@ class TagMappings(QWidget):
             if os.path.exists(filename):
                 os.remove(filename)
             return
-        with open(filename, 'w') as f:
-            f.write('\n'.join(','.join(row) for row in self._rows()))
+        write_atomic(filename, '\n'.join(','.join(row) for row in self._rows()))
 
     def duplicate(self):
         table = self._table

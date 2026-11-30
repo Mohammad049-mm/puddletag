@@ -37,6 +37,7 @@ from . import (
     tagsources,
 )
 from . import loadshortcuts as ls
+from . import bugreport, genres, m3u, mainwin, puddleobjects, steps, tagmodel
 from .audioinfo import PATH, encode_fn, lnglength, str_filesize, strlength
 from .mainwin import funcs as mainfuncs
 from .masstag import dialogs
@@ -689,6 +690,21 @@ class MainWin(QMainWindow):
         update_settings()
 
         QApplication.processEvents()
+
+        damaged = list(puddleobjects.damaged_configs)
+        puddleobjects.damaged_configs.clear()
+        if damaged:
+            lines = []
+            for entry in damaged:
+                if entry.kept:
+                    lines.append(f'{entry.path} → {entry.kept}')
+                else:
+                    lines.append(translate('Errors', "{} (left as it is: it can't be renamed)").format(entry.path))
+            QMessageBox.warning(self, "puddletag", '\n\n'.join([translate(
+                'Errors', "puddletag couldn't read these settings files, so it started "
+                "without the settings they hold. Each is kept under the name after "
+                "the arrow, and the log, {}, says what was wrong:").format(constants.LOG_FILENAME),
+                '\n'.join(lines)]))
 
     def savePlayList(self):
         tags = status['selectedfiles']

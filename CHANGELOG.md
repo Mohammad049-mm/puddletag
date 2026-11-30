@@ -379,6 +379,14 @@ announces each new release.
   polls sources again with every selected file.
 - An MP3 with no album gain stored no longer shows `__albumgain` as
   `None`.
+- A settings file, action or Mass Tagging profile puddletag can't read,
+  cut short by a crash or broken by a hand edit, is kept beside it as
+  `<name>.bad-<date>-<time>` and named in a message at start-up; before,
+  just starting puddletag wrote an almost empty `puddletag.conf` over
+  it. Saving a setting keeps what another running puddletag saved
+  meanwhile, even at the same moment, and every settings file, action
+  and profile is saved whole: a save cut short by a full disk or a crash
+  leaves the file as it was (#987).
 
 ### Security
 
