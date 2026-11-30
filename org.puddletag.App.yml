@@ -21,7 +21,9 @@ modules:
   - name: python-deps
     buildsystem: simple
     build-commands:
-      - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi spotapi
+      - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi
+      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} spotapi
+      - python3 -c "import sys; sys.path.insert(0, '${FLATPAK_DEST}/lib/python3.13/site-packages'); import spotapi"
     build-options:
       build-args:
         - --share=network
