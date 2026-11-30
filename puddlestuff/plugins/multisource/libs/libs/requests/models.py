@@ -84,12 +84,8 @@ from .utils import (
 
 if TYPE_CHECKING:
     from http.cookiejar import CookieJar
-<<<<<<< HEAD
-    from typing import Self
-=======
 
     from typing_extensions import Self
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     from . import _types as _t
     from .adapters import HTTPAdapter
@@ -163,13 +159,9 @@ class RequestEncodingMixin:
         if parameters are supplied as a dict.
         """
 
-<<<<<<< HEAD
-        if isinstance(data, (str, bytes)) or isinstance(data, _SupportsRead):
-=======
         if isinstance(data, (str, bytes)):
             return data
         elif isinstance(data, _SupportsRead):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             return data
         elif hasattr(data, "__iter__"):
             result: list[tuple[bytes, bytes]] = []
@@ -818,11 +810,7 @@ class Response:
     def __enter__(self) -> Self:
         return self
 
-<<<<<<< HEAD
-    def __exit__(self, *args: object) -> None:
-=======
     def __exit__(self, *args: Any) -> None:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         self.close()
 
     def __getstate__(self) -> dict[str, Any]:
@@ -838,13 +826,8 @@ class Response:
             setattr(self, name, value)
 
         # pickled objects do not have .raw
-<<<<<<< HEAD
-        self._content_consumed = True
-        self.raw = None
-=======
         setattr(self, "_content_consumed", True)
         setattr(self, "raw", None)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __repr__(self) -> str:
         return f"<Response [{self.status_code}]>"

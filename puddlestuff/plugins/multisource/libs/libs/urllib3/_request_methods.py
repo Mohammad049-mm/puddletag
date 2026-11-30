@@ -12,13 +12,8 @@ from .response import BaseHTTPResponse
 __all__ = ["RequestMethods"]
 
 _TYPE_ENCODE_URL_FIELDS = typing.Union[
-<<<<<<< HEAD
-    typing.Sequence[tuple[str, str | bytes]],
-    typing.Mapping[str, str | bytes],
-=======
     typing.Sequence[tuple[str, typing.Union[str, bytes]]],
     typing.Mapping[str, typing.Union[str, bytes]],
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 ]
 
 

@@ -23,11 +23,7 @@ from ..exceptions import (
 from .util import reraise
 
 if typing.TYPE_CHECKING:
-<<<<<<< HEAD
-    from typing import Self
-=======
     from typing_extensions import Self
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     from ..connectionpool import ConnectionPool
     from ..response import BaseHTTPResponse
@@ -357,12 +353,8 @@ class Retry:
         seconds = max(seconds, 0)
 
         # Check the seconds do not exceed the specified maximum
-<<<<<<< HEAD
-        seconds = min(seconds, self.retry_after_max)
-=======
         if seconds > self.retry_after_max:
             seconds = self.retry_after_max
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         return seconds
 

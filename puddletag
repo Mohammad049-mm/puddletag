@@ -10,6 +10,7 @@ from optparse import OptionParser
 # damit der System-Dunkelmodus automatisch erkannt wird.
 if "gnome" in os.environ.get("XDG_CURRENT_DESKTOP", "").lower():
     os.environ.setdefault("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
+    os.environ.setdefault("QT_STYLE_OVERRIDE", "Fusion")
 
 
 
@@ -251,6 +252,67 @@ if __name__ == '__main__':
     QGuiApplication.setDesktopFileName("org.puddletag.App")
     QGuiApplication.setApplicationName("org.puddletag.App")
     app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    def _apply_theme(is_dark: bool):
+        from PyQt6.QtGui import QColor, QPalette
+        if is_dark:
+            p = QPalette()
+            p.setColor(QPalette.ColorRole.Window, QColor(45, 45, 45))
+            p.setColor(QPalette.ColorRole.WindowText, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.Base, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.AlternateBase, QColor(38, 38, 38))
+            p.setColor(QPalette.ColorRole.ToolTipBase, QColor(45, 45, 45))
+            p.setColor(QPalette.ColorRole.ToolTipText, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.Text, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.Button, QColor(52, 52, 52))
+            p.setColor(QPalette.ColorRole.ButtonText, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.BrightText, QColor(255, 80, 80))
+            p.setColor(QPalette.ColorRole.Highlight, QColor(53, 132, 228))
+            p.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
+            app.setPalette(p)
+        else:
+            p = QPalette()
+            p.setColor(QPalette.ColorRole.Window, QColor(246, 245, 244))
+            p.setColor(QPalette.ColorRole.WindowText, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.Base, QColor(255, 255, 255))
+            p.setColor(QPalette.ColorRole.AlternateBase, QColor(242, 242, 242))
+            p.setColor(QPalette.ColorRole.ToolTipBase, QColor(255, 255, 255))
+            p.setColor(QPalette.ColorRole.ToolTipText, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.Text, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.Button, QColor(238, 238, 236))
+            p.setColor(QPalette.ColorRole.ButtonText, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.BrightText, QColor(200, 0, 0))
+            p.setColor(QPalette.ColorRole.Highlight, QColor(53, 132, 228))
+            p.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
+            app.setPalette(p)
+        for w in app.topLevelWidgets():
+            w.update()
+
+    def _watch_gnome_theme():
+        import subprocess, threading
+        from PyQt6.QtCore import QTimer
+        try:
+            out = subprocess.check_output(
+                ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+                text=True, stderr=subprocess.DEVNULL
+            ).strip()
+            QTimer.singleShot(0, lambda: _apply_theme("dark" in out))
+        except Exception:
+            pass
+        def _monitor():
+            try:
+                proc = subprocess.Popen(
+                    ["gsettings", "monitor", "org.gnome.desktop.interface", "color-scheme"],
+                    stdout=subprocess.PIPE, text=True
+                )
+                for line in proc.stdout:
+                    dark = "dark" in line
+                    QTimer.singleShot(0, lambda d=dark: _apply_theme(d))
+            except Exception:
+                pass
+        threading.Thread(target=_monitor, daemon=True).start()
+
+    _watch_gnome_theme()
     errorhook.install(app)
     options, filenames = parse_cmd_options()
     init(options, app)

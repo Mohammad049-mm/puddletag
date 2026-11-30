@@ -30,17 +30,6 @@ from .utils import set_logging_handler
 from .version import VERSION, __version__
 
 __all__ = (
-<<<<<<< HEAD
-    "VERSION",
-    "CharsetMatch",
-    "CharsetMatches",
-    "__version__",
-    "detect",
-    "from_bytes",
-    "from_fp",
-    "from_path",
-    "is_binary",
-=======
     "from_fp",
     "from_path",
     "from_bytes",
@@ -50,7 +39,6 @@ __all__ = (
     "CharsetMatches",
     "__version__",
     "VERSION",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     "set_logging_handler",
 )
 

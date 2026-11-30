@@ -9,16 +9,7 @@ from typing import Any
 from requests.structures import CaseInsensitiveDict
 
 from ytmusicapi.auth.oauth.credentials import Credentials, OAuthCredentials
-<<<<<<< HEAD
-from ytmusicapi.auth.oauth.models import (
-    BaseTokenDict,
-    Bearer,
-    DefaultScope,
-    RefreshableTokenDict,
-)
-=======
 from ytmusicapi.auth.oauth.models import BaseTokenDict, Bearer, DefaultScope, RefreshableTokenDict
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 @dataclass(kw_only=True)

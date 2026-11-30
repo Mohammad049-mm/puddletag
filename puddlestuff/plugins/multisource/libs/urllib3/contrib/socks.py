@@ -119,11 +119,7 @@ class SOCKSConnection(HTTPConnection):
                 **extra_kw,
             )
 
-<<<<<<< HEAD
-        except TimeoutError as e:
-=======
         except SocketTimeout as e:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             raise ConnectTimeoutError(
                 self,
                 f"Connection to {self.host} timed out. (connect timeout={self.timeout})",

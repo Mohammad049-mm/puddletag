@@ -1,24 +1,16 @@
 from __future__ import annotations
 
-<<<<<<< HEAD
-from functools import cache
-=======
 from functools import lru_cache
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 from logging import getLogger
 from re import compile as re_compile
 from unicodedata import category as unicode_category
 
-<<<<<<< HEAD
-from .constant import (
-=======
 
 from .constant import (
     COMMON_CJK_CHARACTERS,
     COMMON_SAFE_ASCII_CHARACTERS,
     TRACE,
     CompatibleFamillyRange,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     _ACCENTUATED,
     _ARABIC,
     _ARABIC_ISOLATED_FORM,
@@ -26,13 +18,8 @@ from .constant import (
     _CJK,
     _COMPATIBLE_RANGE_FAMILIES,
     _COMPATIBLE_WITH_ANY_RANGE_FAMILIES,
-<<<<<<< HEAD
-    _HALFWIDTH_KATAKANA,
-    _HANGUL,
-=======
     _HANGUL,
     _HALFWIDTH_KATAKANA,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     _HIRAGANA,
     _KATAKANA,
     _LATIN,
@@ -41,32 +28,16 @@ from .constant import (
     _SENTENCE_OPEN_PUNCTUATION,
     _SUPERSCRIPT,
     _THAI,
-<<<<<<< HEAD
-    COMMON_CJK_CHARACTERS,
-    COMMON_SAFE_ASCII_CHARACTERS,
-    TRACE,
-    CompatibleFamillyRange,
-)
-from .utils import (
-    _character_flags,
-=======
 )
 from .utils import (
     _character_flags,
     is_emoticon as is_emoticon,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     is_punctuation,
     is_separator,
     is_symbol,
     remove_accent,
     unicode_range,
 )
-<<<<<<< HEAD
-from .utils import (
-    is_emoticon as is_emoticon,
-)
-=======
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Combined bitmask for CJK/Hangul/Katakana/Hiragana/Thai glyph detection.
 _GLYPH_MASK: int = _CJK | _HANGUL | _KATAKANA | _HIRAGANA | _THAI
@@ -76,36 +47,6 @@ class CharInfo:
     """Pre-computed character properties shared across all detectors."""
 
     __slots__ = (
-<<<<<<< HEAD
-        "accentuated",
-        "alpha",
-        "case_variable",
-        "character",
-        "common_cjk",
-        "digit",
-        "emoticon",
-        "flags",
-        "is_arabic",
-        "is_ascii",
-        "is_cjk",
-        "is_glyph",
-        "is_halfwidth_katakana",
-        "is_katakana",
-        "is_ligature",
-        "is_sentence_open_punctuation",
-        "is_superscript",
-        "latin",
-        "lower",
-        "printable",
-        "punct",
-        "range",
-        "safe",
-        "sep",
-        "space",
-        "sym",
-        "unaccented",
-        "upper",
-=======
         "character",
         "printable",
         "alpha",
@@ -134,7 +75,6 @@ class CharInfo:
         "safe",
         "common_cjk",
         "unaccented",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     character: str
@@ -328,11 +268,7 @@ class CharInfo:
 
 # Per-codepoint cache of CharInfo instances
 # At most UTF-8 size allocated.
-<<<<<<< HEAD
-@cache
-=======
 @lru_cache(maxsize=None)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 def _char_info(character: str) -> CharInfo:
     """Build (once per codepoint) and cache the CharInfo for *character*."""
     return CharInfo(character)
@@ -376,17 +312,10 @@ class MessDetectorPlugin:
 
 class TooManySymbolOrPunctuationPlugin(MessDetectorPlugin):
     __slots__ = (
-<<<<<<< HEAD
-        "_character_count",
-        "_last_printable_char",
-        "_punctuation_count",
-        "_symbol_count",
-=======
         "_punctuation_count",
         "_symbol_count",
         "_character_count",
         "_last_printable_char",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     def __init__(self) -> None:
@@ -426,11 +355,7 @@ class TooManySymbolOrPunctuationPlugin(MessDetectorPlugin):
 
 
 class TooManyAccentuatedPlugin(MessDetectorPlugin):
-<<<<<<< HEAD
-    __slots__ = ("_accentuated_count", "_character_count")
-=======
     __slots__ = ("_character_count", "_accentuated_count")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __init__(self) -> None:
         self._character_count: int = 0
@@ -457,11 +382,7 @@ class TooManyAccentuatedPlugin(MessDetectorPlugin):
 
 
 class UnprintablePlugin(MessDetectorPlugin):
-<<<<<<< HEAD
-    __slots__ = ("_character_count", "_has_escape", "_unprintable_count")
-=======
     __slots__ = ("_unprintable_count", "_character_count", "_has_escape")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __init__(self) -> None:
         self._unprintable_count: int = 0
@@ -499,17 +420,10 @@ class UnprintablePlugin(MessDetectorPlugin):
 
 class SuspiciousDuplicateAccentPlugin(MessDetectorPlugin):
     __slots__ = (
-<<<<<<< HEAD
-        "_character_count",
-        "_last_latin_character",
-        "_last_was_accentuated",
-        "_successive_count",
-=======
         "_successive_count",
         "_character_count",
         "_last_latin_character",
         "_last_was_accentuated",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     def __init__(self) -> None:
@@ -550,17 +464,10 @@ class SuspiciousDuplicateAccentPlugin(MessDetectorPlugin):
 
 class SuspiciousRange(MessDetectorPlugin):
     __slots__ = (
-<<<<<<< HEAD
-        "_character_count",
-        "_last_printable_range",
-        "_last_printable_seen",
-        "_suspicious_successive_range_count",
-=======
         "_suspicious_successive_range_count",
         "_character_count",
         "_last_printable_seen",
         "_last_printable_range",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     def __init__(self) -> None:
@@ -614,27 +521,6 @@ class SuspiciousRange(MessDetectorPlugin):
 
 class SuperWeirdWordPlugin(MessDetectorPlugin):
     __slots__ = (
-<<<<<<< HEAD
-        "_bad_character_count",
-        "_bad_word_count",
-        "_buffer_accent_count",
-        "_buffer_first_lower",
-        "_buffer_glyph_count",
-        "_buffer_has_internal_ligature",
-        "_buffer_has_non_ascii",
-        "_buffer_last_char",
-        "_buffer_last_char_accentuated",
-        "_buffer_last_char_ligature",
-        "_buffer_length",
-        "_buffer_upper_count",
-        "_character_count",
-        "_foreign_long_count",
-        "_foreign_long_watch",
-        "_invalid_word_count",
-        "_is_current_word_bad",
-        "_is_current_word_invalid",
-        "_word_count",
-=======
         "_word_count",
         "_bad_word_count",
         "_foreign_long_count",
@@ -654,7 +540,6 @@ class SuperWeirdWordPlugin(MessDetectorPlugin):
         "_buffer_has_internal_ligature",
         "_is_current_word_invalid",
         "_invalid_word_count",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     def __init__(self) -> None:
@@ -853,15 +738,9 @@ class SuspiciousKatakanaPlugin(MessDetectorPlugin):
     """Detect implausible halfwidth Katakana and uncommon CJK combinations."""
 
     __slots__ = (
-<<<<<<< HEAD
-        "_cjk_count",
-        "_halfwidth_katakana_count",
-        "_katakana_count",
-=======
         "_katakana_count",
         "_halfwidth_katakana_count",
         "_cjk_count",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         "_uncommon_cjk_count",
     )
 
@@ -904,15 +783,6 @@ class SuspiciousKatakanaPlugin(MessDetectorPlugin):
 class ArchaicUpperLowerPlugin(MessDetectorPlugin):
     __slots__ = (
         "_buf",
-<<<<<<< HEAD
-        "_character_count",
-        "_character_count_since_last_sep",
-        "_current_ascii_only",
-        "_last_alpha_seen_lower",
-        "_last_alpha_seen_upper",
-        "_successive_upper_lower_count",
-        "_successive_upper_lower_count_final",
-=======
         "_character_count_since_last_sep",
         "_successive_upper_lower_count",
         "_successive_upper_lower_count_final",
@@ -920,7 +790,6 @@ class ArchaicUpperLowerPlugin(MessDetectorPlugin):
         "_last_alpha_seen_upper",
         "_last_alpha_seen_lower",
         "_current_ascii_only",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     def __init__(self) -> None:
@@ -1026,11 +895,7 @@ class ArabicIsolatedFormPlugin(MessDetectorPlugin):
         return isolated_form_usage
 
 
-<<<<<<< HEAD
-@cache
-=======
 @lru_cache(maxsize=None)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 def is_suspiciously_successive_range(
     unicode_range_a: str | None, unicode_range_b: str | None
 ) -> bool:

@@ -4,11 +4,7 @@ import os
 import typing
 
 # use http.client.HTTPException for consistency with non-emscripten
-<<<<<<< HEAD
-from http.client import HTTPException as HTTPException
-=======
 from http.client import HTTPException as HTTPException  # noqa: F401
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 from http.client import ResponseNotReady
 
 from ..._base_connection import _TYPE_BODY

@@ -3,32 +3,6 @@ from __future__ import annotations
 # Use of this source code is governed by the MIT license.
 __license__ = "MIT"
 
-<<<<<<< HEAD
-import re
-import sys
-import warnings
-from collections import defaultdict
-from collections.abc import Iterable
-from re import Pattern
-from types import ModuleType
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Dict,
-    List,
-    Optional,
-    Set,
-    Tuple,
-    Type,
-    cast,
-)
-
-from bs4._typing import (
-    _AttributeValues,
-    _RawAttributeValue,
-)
-from bs4._warnings import XMLParsedAsHTMLWarning
-=======
 from collections import defaultdict
 import re
 from types import ModuleType
@@ -47,7 +21,6 @@ from typing import (
 )
 import warnings
 import sys
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 from bs4.element import (
     AttributeDict,
     AttributeValueList,
@@ -55,13 +28,8 @@ from bs4.element import (
     ContentMetaAttributeValue,
     RubyParenthesisString,
     RubyTextString,
-<<<<<<< HEAD
-    Script,
-    Stylesheet,
-=======
     Stylesheet,
     Script,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     TemplateString,
     nonwhitespace_re,
 )
@@ -70,10 +38,6 @@ from bs4.element import (
 # backwards compatibility.
 from bs4.exceptions import ParserRejectedMarkup
 
-<<<<<<< HEAD
-if TYPE_CHECKING:
-    from bs4 import BeautifulSoup
-=======
 from bs4._typing import (
     _AttributeValues,
     _RawAttributeValue,
@@ -87,22 +51,12 @@ if TYPE_CHECKING:
         NavigableString,
         Tag,
     )
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     from bs4._typing import (
         _AttributeValue,
         _Encoding,
         _Encodings,
-<<<<<<< HEAD
-        _RawMarkup,
-        _RawOrProcessedAttributeValues,
-    )
-    from bs4.element import (
-        NavigableString,
-        Tag,
-=======
         _RawOrProcessedAttributeValues,
         _RawMarkup,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
 __all__ = [
@@ -121,16 +75,6 @@ HTML = "html"
 HTML_5 = "html5"
 
 __all__ = [
-<<<<<<< HEAD
-    "DetectsXMLParsedAsHTML",
-    "HTMLTreeBuilder",
-    "ParserRejectedMarkup", # backwards compatibility only as of 4.13.0
-    "TreeBuilder",
-    "TreeBuilderRegistry",
-]
-
-class TreeBuilderRegistry:
-=======
     "TreeBuilderRegistry",
     "TreeBuilder",
     "HTMLTreeBuilder",
@@ -140,18 +84,12 @@ class TreeBuilderRegistry:
 ]
 
 class TreeBuilderRegistry(object):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """A way of looking up TreeBuilder subclasses by their name or by desired
     features.
     """
 
-<<<<<<< HEAD
-    builders_for_feature: dict[str, list[type[TreeBuilder]]]
-    builders: list[type[TreeBuilder]]
-=======
     builders_for_feature: Dict[str, List[Type[TreeBuilder]]]
     builders: List[Type[TreeBuilder]]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __init__(self) -> None:
         self.builders_for_feature = defaultdict(list)
@@ -167,11 +105,7 @@ class TreeBuilderRegistry(object):
             self.builders_for_feature[feature].insert(0, treebuilder_class)
         self.builders.insert(0, treebuilder_class)
 
-<<<<<<< HEAD
-    def lookup(self, *features: str) -> type[TreeBuilder] | None:
-=======
     def lookup(self, *features: str) -> Optional[Type[TreeBuilder]]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Look up a TreeBuilder subclass with the desired features.
 
         :param features: A list of features to look for. If none are
@@ -222,11 +156,7 @@ class TreeBuilderRegistry(object):
 builder_registry: TreeBuilderRegistry = TreeBuilderRegistry()
 
 
-<<<<<<< HEAD
-class TreeBuilder:
-=======
 class TreeBuilder(object):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """Turn a textual document into a Beautiful Soup object tree.
 
     This is an abstract superclass which smooths out the behavior of
@@ -273,15 +203,6 @@ class TreeBuilder(object):
 
     def __init__(
         self,
-<<<<<<< HEAD
-        multi_valued_attributes: dict[str, set[str]] = USE_DEFAULT,
-        preserve_whitespace_tags: set[str] = USE_DEFAULT,
-        store_line_numbers: bool = USE_DEFAULT,
-        string_containers: dict[str, type[NavigableString]] = USE_DEFAULT,
-        empty_element_tags: set[str] = USE_DEFAULT,
-        attribute_dict_class: type[AttributeDict] = AttributeDict,
-        attribute_value_list_class: type[AttributeValueList] = AttributeValueList,
-=======
         multi_valued_attributes: Dict[str, Set[str]] = USE_DEFAULT,
         preserve_whitespace_tags: Set[str] = USE_DEFAULT,
         store_line_numbers: bool = USE_DEFAULT,
@@ -289,7 +210,6 @@ class TreeBuilder(object):
         empty_element_tags: Set[str] = USE_DEFAULT,
         attribute_dict_class: Type[AttributeDict] = AttributeDict,
         attribute_value_list_class: Type[AttributeValueList] = AttributeValueList,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ):
         self.soup = None
         if multi_valued_attributes is self.USE_DEFAULT:
@@ -321,16 +241,6 @@ class TreeBuilder(object):
     is_xml: bool = False
     picklable: bool = False
 
-<<<<<<< HEAD
-    soup: BeautifulSoup | None  #: :meta private:
-
-    #: A tag will be considered an empty-element
-    #: tag when and only when it has no contents.
-    empty_element_tags: set[str] | None = None  #: :meta private:
-    cdata_list_attributes: dict[str, set[str]]  #: :meta private:
-    preserve_whitespace_tags: set[str]  #: :meta private:
-    string_containers: dict[str, type[NavigableString]]  #: :meta private:
-=======
     soup: Optional[BeautifulSoup]  #: :meta private:
 
     #: A tag will be considered an empty-element
@@ -339,21 +249,10 @@ class TreeBuilder(object):
     cdata_list_attributes: Dict[str, Set[str]]  #: :meta private:
     preserve_whitespace_tags: Set[str]  #: :meta private:
     string_containers: Dict[str, Type[NavigableString]]  #: :meta private:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     tracks_line_numbers: bool  #: :meta private:
 
     #: A value for these tag/attribute combinations is a space- or
     #: comma-separated list of CDATA, rather than a single CDATA.
-<<<<<<< HEAD
-    DEFAULT_CDATA_LIST_ATTRIBUTES: dict[str, set[str]] = defaultdict(set)
-
-    #: Whitespace should be preserved inside these tags.
-    DEFAULT_PRESERVE_WHITESPACE_TAGS: set[str] = set()
-
-    #: The textual contents of tags with these names should be
-    #: instantiated with some class other than `bs4.element.NavigableString`.
-    DEFAULT_STRING_CONTAINERS: dict[str, type[bs4.element.NavigableString]] = {} # type:ignore
-=======
     DEFAULT_CDATA_LIST_ATTRIBUTES: Dict[str, Set[str]] = defaultdict(set)
 
     #: Whitespace should be preserved inside these tags.
@@ -362,17 +261,12 @@ class TreeBuilder(object):
     #: The textual contents of tags with these names should be
     #: instantiated with some class other than `bs4.element.NavigableString`.
     DEFAULT_STRING_CONTAINERS: Dict[str, Type[bs4.element.NavigableString]] = {} # type:ignore
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: By default, tags are treated as empty-element tags if they have
     #: no contents--that is, using XML rules. HTMLTreeBuilder
     #: defines a different set of DEFAULT_EMPTY_ELEMENT_TAGS based on the
     #: HTML 4 and HTML5 standards.
-<<<<<<< HEAD
-    DEFAULT_EMPTY_ELEMENT_TAGS: set[str] | None = None
-=======
     DEFAULT_EMPTY_ELEMENT_TAGS: Optional[Set[str]] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: Most parsers don't keep track of line numbers.
     TRACKS_LINE_NUMBERS: bool = False
@@ -391,10 +285,7 @@ class TreeBuilder(object):
 
         By default, this does nothing.
         """
-<<<<<<< HEAD
-=======
         pass
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def can_be_empty_element(self, tag_name: str) -> bool:
         """Might a tag with this name be an empty-element tag?
@@ -426,17 +317,10 @@ class TreeBuilder(object):
     def prepare_markup(
         self,
         markup: _RawMarkup,
-<<<<<<< HEAD
-        user_specified_encoding: _Encoding | None = None,
-        document_declared_encoding: _Encoding | None = None,
-        exclude_encodings: _Encodings | None = None,
-    ) -> Iterable[tuple[_RawMarkup, _Encoding | None, _Encoding | None, bool]]:
-=======
         user_specified_encoding: Optional[_Encoding] = None,
         document_declared_encoding: Optional[_Encoding] = None,
         exclude_encodings: Optional[_Encodings] = None,
     ) -> Iterable[Tuple[_RawMarkup, Optional[_Encoding], Optional[_Encoding], bool]]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Run any preliminary steps necessary to make incoming markup
         acceptable to the parser.
 
@@ -522,11 +406,7 @@ class TreeBuilder(object):
 
         # There is at least a possibility that we need to modify one of
         # the attribute values.
-<<<<<<< HEAD
-        universal: set[str] = self.cdata_list_attributes.get("*", set())
-=======
         universal: Set[str] = self.cdata_list_attributes.get("*", set())
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         tag_specific = self.cdata_list_attributes.get(tag_name.lower(), None)
         for attr in list(modified_attrs.keys()):
             modified_value: _AttributeValue
@@ -571,11 +451,7 @@ class SAXTreeBuilder(TreeBuilder):
             DeprecationWarning,
             stacklevel=2,
         )
-<<<<<<< HEAD
-        super().__init__(*args, **kwargs)
-=======
         super(SAXTreeBuilder, self).__init__(*args, **kwargs)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def feed(self, markup: _RawMarkup) -> None:
         raise NotImplementedError()
@@ -583,11 +459,7 @@ class SAXTreeBuilder(TreeBuilder):
     def close(self) -> None:
         pass
 
-<<<<<<< HEAD
-    def startElement(self, name: str, attrs: dict[str, str]) -> None:
-=======
     def startElement(self, name: str, attrs: Dict[str, str]) -> None:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         attrs = AttributeDict((key[1], value) for key, value in list(attrs.items()))
         # print("Start %s, %r" % (name, attrs))
         assert self.soup is not None
@@ -599,20 +471,12 @@ class SAXTreeBuilder(TreeBuilder):
         self.soup.handle_endtag(name)
 
     def startElementNS(
-<<<<<<< HEAD
-        self, nsTuple: tuple[str, str], nodeName: str, attrs: dict[str, str]
-=======
         self, nsTuple: Tuple[str, str], nodeName: str, attrs: Dict[str, str]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> None:
         # Throw away (ns, nodeName) for now.
         self.startElement(nodeName, attrs)
 
-<<<<<<< HEAD
-    def endElementNS(self, nsTuple: tuple[str, str], nodeName: str) -> None:
-=======
     def endElementNS(self, nsTuple: Tuple[str, str], nodeName: str) -> None:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         # Throw away (ns, nodeName) for now.
         self.endElement(nodeName)
         # handler.endElementNS((ns, node.nodeName), node.nodeName)
@@ -644,11 +508,7 @@ class HTMLTreeBuilder(TreeBuilder):
 
     #: Some HTML tags are defined as having no contents. Beautiful Soup
     #: treats these specially.
-<<<<<<< HEAD
-    DEFAULT_EMPTY_ELEMENT_TAGS: set[str] | None = set(
-=======
     DEFAULT_EMPTY_ELEMENT_TAGS: Optional[Set[str]] = set(
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         [
             # These are from HTML5.
             "area",
@@ -683,11 +543,7 @@ class HTMLTreeBuilder(TreeBuilder):
     #: Soup does not treat these elements differently from other elements,
     #: but it may do so eventually, and this information is available if
     #: you need to use it.
-<<<<<<< HEAD
-    DEFAULT_BLOCK_ELEMENTS: set[str] = set(
-=======
     DEFAULT_BLOCK_ELEMENTS: Set[str] = set(
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         [
             "address",
             "article",
@@ -743,11 +599,7 @@ class HTMLTreeBuilder(TreeBuilder):
     #:
     #: TODO: Arguably <noscript> could go here but it seems
     #: qualitatively different from the other tags.
-<<<<<<< HEAD
-    DEFAULT_STRING_CONTAINERS: dict[str, type[bs4.element.NavigableString]] = { # type:ignore
-=======
     DEFAULT_STRING_CONTAINERS: Dict[str, Type[bs4.element.NavigableString]] = { # type:ignore
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         "rt": RubyTextString,
         "rp": RubyParenthesisString,
         "style": Stylesheet,
@@ -762,11 +614,7 @@ class HTMLTreeBuilder(TreeBuilder):
     #: encounter one of these attributes, we will parse its value into
     #: a list of values if possible. Upon output, the list will be
     #: converted back into a string.
-<<<<<<< HEAD
-    DEFAULT_CDATA_LIST_ATTRIBUTES: dict[str, set[str]] = {
-=======
     DEFAULT_CDATA_LIST_ATTRIBUTES: Dict[str, Set[str]] = {
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         "*": {"class", "accesskey", "dropzone"},
         "a": {"rel", "rev"},
         "link": {"rel", "rev"},
@@ -805,22 +653,13 @@ class HTMLTreeBuilder(TreeBuilder):
         # that the programmer who instantiates the TreeBuilder
         # specifies meta['content'] or meta['charset'] as
         # cdata_list_attributes.
-<<<<<<< HEAD
-        content: str | None = cast(str | None, tag.get("content"))
-        charset: str | None = cast(str | None, tag.get("charset"))
-=======
         content: Optional[str] = cast(Optional[str], tag.get("content"))
         charset: Optional[str] = cast(Optional[str], tag.get("charset"))
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         # But we can accommodate meta['http-equiv'] being made a
         # cdata_list_attribute (again, very unlikely) without much
         # trouble.
-<<<<<<< HEAD
-        http_equiv: list[str] = tag.get_attribute_list("http-equiv")
-=======
         http_equiv: List[str] = tag.get_attribute_list("http-equiv")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         # We are interested in <meta> tags that say what encoding the
         # document was originally in. This means HTML 5-style <meta>
@@ -849,11 +688,7 @@ class HTMLTreeBuilder(TreeBuilder):
         return substituted
 
 
-<<<<<<< HEAD
-class DetectsXMLParsedAsHTML:
-=======
 class DetectsXMLParsedAsHTML(object):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """A mixin class for any class (a TreeBuilder, or some class used by a
     TreeBuilder) that's in a position to detect whether an XML
     document is being incorrectly parsed as HTML, and issue an
@@ -867,17 +702,10 @@ class DetectsXMLParsedAsHTML(object):
     """
 
     #: Regular expression for seeing if string markup has an <html> tag.
-<<<<<<< HEAD
-    LOOKS_LIKE_HTML: Pattern[str] = re.compile("<[^ +]html", re.IGNORECASE)
-
-    #: Regular expression for seeing if byte markup has an <html> tag.
-    LOOKS_LIKE_HTML_B: Pattern[bytes] = re.compile(b"<[^ +]html", re.IGNORECASE)
-=======
     LOOKS_LIKE_HTML: Pattern[str] = re.compile("<[^ +]html", re.I)
 
     #: Regular expression for seeing if byte markup has an <html> tag.
     LOOKS_LIKE_HTML_B: Pattern[bytes] = re.compile(b"<[^ +]html", re.I)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: The start of an XML document string.
     XML_PREFIX: str = "<?xml"
@@ -887,21 +715,12 @@ class DetectsXMLParsedAsHTML(object):
 
     # This is typed as str, not `ProcessingInstruction`, because this
     # check may be run before any Beautiful Soup objects are created.
-<<<<<<< HEAD
-    _first_processing_instruction: str | None  #: :meta private:
-    _root_tag_name: str | None  #: :meta private:
-
-    @classmethod
-    def warn_if_markup_looks_like_xml(
-        cls, markup: _RawMarkup | None, stacklevel: int = 3
-=======
     _first_processing_instruction: Optional[str]  #: :meta private:
     _root_tag_name: Optional[str]  #: :meta private:
 
     @classmethod
     def warn_if_markup_looks_like_xml(
         cls, markup: Optional[_RawMarkup], stacklevel: int = 3
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> bool:
         """Perform a check on some markup to see if it looks like XML
         that's not XHTML. If so, issue a warning.
@@ -1010,11 +829,7 @@ def register_treebuilders_from(module: ModuleType) -> None:
 # builder registrations will take precedence. In general, we want lxml
 # to take precedence over html5lib, because it's faster. And we only
 # want to use HTMLParser as a last resort.
-<<<<<<< HEAD
-from . import _htmlparser
-=======
 from . import _htmlparser # noqa: E402
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 register_treebuilders_from(_htmlparser)
 try:

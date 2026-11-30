@@ -3,19 +3,7 @@ from __future__ import annotations
 import codecs
 from typing import Any
 
-<<<<<<< HEAD
-from .core import (
-    IDNAError,
-    _max_domain_length,
-    _unicode_dots_re,
-    alabel,
-    decode,
-    encode,
-    ulabel,
-)
-=======
 from .core import IDNAError, _max_domain_length, _unicode_dots_re, alabel, decode, encode, ulabel
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 class Codec(codecs.Codec):

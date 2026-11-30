@@ -191,11 +191,7 @@ class EmscriptenHttpResponseWrapper(BaseHTTPResponse):
 
     def release_conn(self) -> None:
         if not self._pool or not self._connection:
-<<<<<<< HEAD
-            return
-=======
             return None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         self._pool._put_conn(self._connection)
         self._connection = None

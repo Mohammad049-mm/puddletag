@@ -26,12 +26,8 @@ from .util.url import Url, parse_url
 
 if typing.TYPE_CHECKING:
     import ssl
-<<<<<<< HEAD
-    from typing import Self
-=======
 
     from typing_extensions import Self
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 __all__ = ["PoolManager", "ProxyManager", "proxy_from_url"]
 

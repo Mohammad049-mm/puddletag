@@ -3,21 +3,12 @@
 from __future__ import annotations
 
 __all__ = [
-<<<<<<< HEAD
-    "__commit_id__",
-    "__version__",
-    "__version_tuple__",
-    "commit_id",
-    "version",
-    "version_tuple",
-=======
     "__version__",
     "__version_tuple__",
     "version",
     "version_tuple",
     "__commit_id__",
     "commit_id",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 ]
 
 version: str

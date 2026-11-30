@@ -6,11 +6,7 @@ import typing
 from ..exceptions import LocationParseError
 from .timeout import _DEFAULT_TIMEOUT, _TYPE_TIMEOUT
 
-<<<<<<< HEAD
-_TYPE_SOCKET_OPTIONS = list[tuple[int, int, int | bytes]]
-=======
 _TYPE_SOCKET_OPTIONS = list[tuple[int, int, typing.Union[int, bytes]]]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 if typing.TYPE_CHECKING:
     from .._base_connection import BaseHTTPConnection

@@ -43,27 +43,17 @@ __all__ = [
     "StopParsing",
 
     # Warnings
-<<<<<<< HEAD
-=======
     "AttributeResemblesVariableWarning",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     "GuessedAtParserWarning",
     "MarkupResemblesLocatorWarning",
     "UnusualUsageWarning",
     "XMLParsedAsHTMLWarning",
 ]
 
-<<<<<<< HEAD
-import io
-import sys
-import warnings
-from collections import Counter
-=======
 from collections import Counter
 import io
 import sys
 import warnings
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # The very first thing we do is give a useful error if someone is
 # running this code under Python 2.
@@ -72,18 +62,6 @@ if sys.version_info.major < 3:
         "You are trying to use a Python 3-specific version of Beautiful Soup under Python 2. This will not work. The final version of Beautiful Soup to support Python 2 was 4.9.3."
     )
 
-<<<<<<< HEAD
-from collections import Counter as CounterType
-from collections.abc import Iterator, Sequence, Sized
-from typing import (
-    Any,
-    Dict,
-    List,
-    Optional,
-    Type,
-    Union,
-    cast,
-=======
 from .builder import (
     builder_registry,
     TreeBuilder,
@@ -127,7 +105,6 @@ from typing import (
     Optional,
     Type,
     Union,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 
 from bs4._typing import (
@@ -139,16 +116,6 @@ from bs4._typing import (
     _RawAttributeValues,
     _RawMarkup,
 )
-<<<<<<< HEAD
-from bs4._warnings import (
-    AttributeResemblesVariableWarning,
-    GuessedAtParserWarning,
-    MarkupResemblesLocatorWarning,
-    UnusualUsageWarning,
-    XMLParsedAsHTMLWarning,
-)
-=======
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Import all warnings and exceptions into the main package.
 from bs4.exceptions import (
@@ -156,40 +123,6 @@ from bs4.exceptions import (
     ParserRejectedMarkup,
     StopParsing,
 )
-<<<<<<< HEAD
-
-from ._deprecation import (
-    _deprecated,
-)
-from .builder import (
-    TreeBuilder,
-    builder_registry,
-)
-from .builder._htmlparser import HTMLParserTreeBuilder
-from .css import CSS
-from .dammit import UnicodeDammit
-from .element import (
-    DEFAULT_OUTPUT_ENCODING,
-    PYTHON_SPECIFIC_ENCODINGS,
-    CData,
-    Comment,
-    Declaration,
-    Doctype,
-    NavigableString,
-    PageElement,
-    ProcessingInstruction,
-    ResultSet,
-    Script,
-    Stylesheet,
-    Tag,
-    TemplateString,
-)
-from .filter import (
-    ElementFilter,
-    SoupStrainer,
-)
-from .formatter import Formatter
-=======
 from bs4._warnings import (
     AttributeResemblesVariableWarning,
     GuessedAtParserWarning,
@@ -197,7 +130,6 @@ from bs4._warnings import (
     UnusualUsageWarning,
     XMLParsedAsHTMLWarning,
 )
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 class BeautifulSoup(Tag):
@@ -245,27 +177,6 @@ class BeautifulSoup(Tag):
     ASCII_SPACES: str = "\x20\x0a\x09\x0c\x0d"
 
     # FUTURE PYTHON:
-<<<<<<< HEAD
-    element_classes: dict[type[PageElement], type[PageElement]]  #: :meta private:
-    builder: TreeBuilder  #: :meta private:
-    is_xml: bool
-    known_xml: bool | None
-    parse_only: SoupStrainer | None  #: :meta private:
-
-    # These members are only used while parsing markup.
-    markup: _RawMarkup | None  #: :meta private:
-    current_data: list[str]  #: :meta private:
-    currentTag: Tag | None  #: :meta private:
-    tagStack: list[Tag]  #: :meta private:
-    open_tag_counter: CounterType[str]  #: :meta private:
-    preserve_whitespace_tag_stack: list[Tag]  #: :meta private:
-    string_container_stack: list[Tag]  #: :meta private:
-    _most_recent_element: PageElement | None  #: :meta private:
-
-    #: Beautiful Soup's best guess as to the character encoding of the
-    #: original document.
-    original_encoding: _Encoding | None
-=======
     element_classes: Dict[Type[PageElement], Type[PageElement]]  #: :meta private:
     builder: TreeBuilder  #: :meta private:
     is_xml: bool
@@ -285,16 +196,11 @@ class BeautifulSoup(Tag):
     #: Beautiful Soup's best guess as to the character encoding of the
     #: original document.
     original_encoding: Optional[_Encoding]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: The character encoding, if any, that was explicitly defined
     #: in the original document. This may or may not match
     #: `BeautifulSoup.original_encoding`.
-<<<<<<< HEAD
-    declared_html_encoding: _Encoding | None
-=======
     declared_html_encoding: Optional[_Encoding]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: This is True if the markup that was parsed contains
     #: U+FFFD REPLACEMENT_CHARACTER characters which were not present
@@ -305,21 +211,12 @@ class BeautifulSoup(Tag):
     def __init__(
         self,
         markup: _IncomingMarkup = "",
-<<<<<<< HEAD
-        features: str | Sequence[str] | None = None,
-        builder: TreeBuilder | type[TreeBuilder] | None = None,
-        parse_only: SoupStrainer | None = None,
-        from_encoding: _Encoding | None = None,
-        exclude_encodings: _Encodings | None = None,
-        element_classes: dict[type[PageElement], type[PageElement]] | None = None,
-=======
         features: Optional[Union[str, Sequence[str]]] = None,
         builder: Optional[Union[TreeBuilder, Type[TreeBuilder]]] = None,
         parse_only: Optional[SoupStrainer] = None,
         from_encoding: Optional[_Encoding] = None,
         exclude_encodings: Optional[_Encodings] = None,
         element_classes: Optional[Dict[Type[PageElement], Type[PageElement]]] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: Any,
     ):
         """Constructor.
@@ -413,11 +310,7 @@ class BeautifulSoup(Tag):
                 "XML."
             )
 
-<<<<<<< HEAD
-        def deprecated_argument(old_name: str, new_name: str) -> Any | None:
-=======
         def deprecated_argument(old_name: str, new_name: str) -> Optional[Any]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             if old_name in kwargs:
                 warnings.warn(
                     'The "%s" argument to the BeautifulSoup constructor '
@@ -458,11 +351,7 @@ class BeautifulSoup(Tag):
         original_builder = builder
         original_features = features
 
-<<<<<<< HEAD
-        builder_class: type[TreeBuilder] | None = None
-=======
         builder_class: Optional[Type[TreeBuilder]] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         if isinstance(builder, type):
             # A builder class was passed in; it needs to be instantiated.
             builder_class = builder
@@ -589,10 +478,7 @@ class BeautifulSoup(Tag):
                 break
             except ParserRejectedMarkup as e:
                 rejections.append(e)
-<<<<<<< HEAD
-=======
                 pass
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         if not success:
             other_exceptions = [str(e) for e in rejections]
@@ -619,11 +505,7 @@ class BeautifulSoup(Tag):
         clone.original_encoding = self.original_encoding
         return clone
 
-<<<<<<< HEAD
-    def __getstate__(self) -> dict[str, Any]:
-=======
     def __getstate__(self) -> Dict[str, Any]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         # Frequently a tree builder can't be pickled.
         d = dict(self.__dict__)
         if "builder" in d and d["builder"] is not None and not self.builder.picklable:
@@ -635,18 +517,11 @@ class BeautifulSoup(Tag):
         # If _most_recent_element is present, it's a Tag object left
         # over from initial parse. It might not be picklable and we
         # don't need it.
-<<<<<<< HEAD
-        d.pop("_most_recent_element", None)
-        return d
-
-    def __setstate__(self, state: dict[str, Any]) -> None:
-=======
         if "_most_recent_element" in d:
             del d["_most_recent_element"]
         return d
 
     def __setstate__(self, state: Dict[str, Any]) -> None:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         # If necessary, restore the TreeBuilder by looking it up.
         self.__dict__ = state
         if isinstance(self.builder, type):
@@ -815,21 +690,12 @@ class BeautifulSoup(Tag):
     def new_tag(
         self,
         name: str,
-<<<<<<< HEAD
-        namespace: str | None = None,
-        nsprefix: str | None = None,
-        attrs: _RawAttributeValues | None = None,
-        sourceline: int | None = None,
-        sourcepos: int | None = None,
-        string: str | None = None,
-=======
         namespace: Optional[str] = None,
         nsprefix: Optional[str] = None,
         attrs: Optional[_RawAttributeValues] = None,
         sourceline: Optional[int] = None,
         sourcepos: Optional[int] = None,
         string: Optional[str] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwattrs: _RawAttributeValue,
     ) -> Tag:
         """Create a new Tag associated with this BeautifulSoup object.
@@ -855,11 +721,7 @@ class BeautifulSoup(Tag):
 
         # Assume that this is either Tag or a subclass of Tag. If not,
         # the user brought type-unsafety upon themselves.
-<<<<<<< HEAD
-        tag_class = cast(type[Tag], tag_class)
-=======
         tag_class = cast(Type[Tag], tag_class)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         tag = tag_class(
             None,
             self.builder,
@@ -876,13 +738,8 @@ class BeautifulSoup(Tag):
         return tag
 
     def string_container(
-<<<<<<< HEAD
-        self, base_class: type[NavigableString] | None = None
-    ) -> type[NavigableString]:
-=======
         self, base_class: Optional[Type[NavigableString]] = None
     ) -> Type[NavigableString]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Find the class that should be instantiated to hold a given kind of
         string.
 
@@ -894,11 +751,7 @@ class BeautifulSoup(Tag):
         # The user may want us to use some other class (hopefully a
         # custom subclass) instead of the one we'd use normally.
         container = cast(
-<<<<<<< HEAD
-            type[NavigableString], self.element_classes.get(container, container)
-=======
             Type[NavigableString], self.element_classes.get(container, container)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         )
 
         # On top of that, we may be inside a tag that needs a special
@@ -910,11 +763,7 @@ class BeautifulSoup(Tag):
         return container
 
     def new_string(
-<<<<<<< HEAD
-        self, s: str, subclass: type[NavigableString] | None = None
-=======
         self, s: str, subclass: Optional[Type[NavigableString]] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> NavigableString:
         """Create a new `NavigableString` associated with this `BeautifulSoup`
         object.
@@ -928,11 +777,7 @@ class BeautifulSoup(Tag):
         container = self.string_container(subclass)
         return container(s)
 
-<<<<<<< HEAD
-    def insert_before(self, *args: _InsertableElement) -> list[PageElement]:
-=======
     def insert_before(self, *args: _InsertableElement) -> List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """This method is part of the PageElement API, but `BeautifulSoup` doesn't implement
         it because there is nothing before or after it in the parse tree.
         """
@@ -940,21 +785,13 @@ class BeautifulSoup(Tag):
             "BeautifulSoup objects don't support insert_before()."
         )
 
-<<<<<<< HEAD
-    def insert_after(self, *args: _InsertableElement) -> list[PageElement]:
-=======
     def insert_after(self, *args: _InsertableElement) -> List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """This method is part of the PageElement API, but `BeautifulSoup` doesn't implement
         it because there is nothing before or after it in the parse tree.
         """
         raise NotImplementedError("BeautifulSoup objects don't support insert_after().")
 
-<<<<<<< HEAD
-    def popTag(self) -> Tag | None:
-=======
     def popTag(self) -> Optional[Tag]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Internal method called by _popToTag when a tag is closed.
 
         :meta private:
@@ -994,11 +831,7 @@ class BeautifulSoup(Tag):
         if tag.name in self.builder.string_containers:
             self.string_container_stack.append(tag)
 
-<<<<<<< HEAD
-    def endData(self, containerClass: type[NavigableString] | None = None) -> None:
-=======
     def endData(self, containerClass: Optional[Type[NavigableString]] = None) -> None:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Method called by the TreeBuilder when the end of a data segment
         occurs.
 
@@ -1042,13 +875,8 @@ class BeautifulSoup(Tag):
     def object_was_parsed(
         self,
         o: PageElement,
-<<<<<<< HEAD
-        parent: Tag | None = None,
-        most_recent_element: PageElement | None = None,
-=======
         parent: Optional[Tag] = None,
         most_recent_element: Optional[PageElement] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> None:
         """Method called by the TreeBuilder to integrate an object into the
         parse tree.
@@ -1058,11 +886,7 @@ class BeautifulSoup(Tag):
         if parent is None:
             parent = self.currentTag
         assert parent is not None
-<<<<<<< HEAD
-        previous_element: PageElement | None
-=======
         previous_element: Optional[PageElement]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         if most_recent_element is not None:
             previous_element = most_recent_element
         else:
@@ -1121,11 +945,7 @@ class BeautifulSoup(Tag):
         descendant.next_element = None
         descendant.next_sibling = None
 
-<<<<<<< HEAD
-        target: Tag | None = el
-=======
         target: Optional[Tag] = el
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         while True:
             if target is None:
                 break
@@ -1136,13 +956,8 @@ class BeautifulSoup(Tag):
             target = target.parent
 
     def _popToTag(
-<<<<<<< HEAD
-        self, name: str, nsprefix: str | None = None, inclusivePop: bool = True
-    ) -> Tag | None:
-=======
         self, name: str, nsprefix: Optional[str] = None, inclusivePop: bool = True
     ) -> Optional[Tag]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Pops the tag stack up to and including the most recent
         instance of the given tag.
 
@@ -1180,15 +995,6 @@ class BeautifulSoup(Tag):
     def handle_starttag(
         self,
         name: str,
-<<<<<<< HEAD
-        namespace: str | None,
-        nsprefix: str | None,
-        attrs: _RawAttributeValues,
-        sourceline: int | None = None,
-        sourcepos: int | None = None,
-        namespaces: dict[str, str] | None = None,
-    ) -> Tag | None:
-=======
         namespace: Optional[str],
         nsprefix: Optional[str],
         attrs: _RawAttributeValues,
@@ -1196,7 +1002,6 @@ class BeautifulSoup(Tag):
         sourcepos: Optional[int] = None,
         namespaces: Optional[Dict[str, str]] = None,
     ) -> Optional[Tag]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Called by the tree builder when a new tag is encountered.
 
         :param name: Name of the tag.
@@ -1231,11 +1036,7 @@ class BeautifulSoup(Tag):
         tag_class = self.element_classes.get(Tag, Tag)
         # Assume that this is either Tag or a subclass of Tag. If not,
         # the user brought type-unsafety upon themselves.
-<<<<<<< HEAD
-        tag_class = cast(type[Tag], tag_class)
-=======
         tag_class = cast(Type[Tag], tag_class)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         tag = tag_class(
             self,
             self.builder,
@@ -1257,11 +1058,7 @@ class BeautifulSoup(Tag):
         self.pushTag(tag)
         return tag
 
-<<<<<<< HEAD
-    def handle_endtag(self, name: str, nsprefix: str | None = None) -> None:
-=======
     def handle_endtag(self, name: str, nsprefix: Optional[str] = None) -> None:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Called by the tree builder when an ending tag is encountered.
 
         :param name: Name of the tag.
@@ -1283,17 +1080,10 @@ class BeautifulSoup(Tag):
 
     def decode(
         self,
-<<<<<<< HEAD
-        indent_level: int | None = None,
-        eventual_encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
-        formatter: Formatter | str = "minimal",
-        iterator: Iterator[PageElement] | None = None,
-=======
         indent_level: Optional[int] = None,
         eventual_encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
         formatter: Union[Formatter, str] = "minimal",
         iterator: Optional[Iterator[PageElement]] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: Any,
     ) -> str:
         """Returns a string representation of the parse tree
@@ -1315,11 +1105,7 @@ class BeautifulSoup(Tag):
         if self.is_xml:
             # Print the XML declaration
             encoding_part = ""
-<<<<<<< HEAD
-            declared_encoding: str | None = eventual_encoding
-=======
             declared_encoding: Optional[str] = eventual_encoding
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             if eventual_encoding in PYTHON_SPECIFIC_ENCODINGS:
                 # This is a special Python encoding; it can't actually
                 # go into an XML document because it means nothing
@@ -1339,13 +1125,8 @@ class BeautifulSoup(Tag):
         # case someone is still passing a boolean in as the first
         # argument to this method (or a keyword argument with the old
         # name), we can handle it and put out a DeprecationWarning.
-<<<<<<< HEAD
-        warning: str | None = None
-        pretty_print: bool | None = None
-=======
         warning: Optional[str] = None
         pretty_print: Optional[bool] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         if isinstance(indent_level, bool):
             if indent_level is True:
                 indent_level = 0
@@ -1366,11 +1147,7 @@ class BeautifulSoup(Tag):
             warnings.warn(warning, DeprecationWarning, stacklevel=2)
         elif indent_level is False or pretty_print is False:
             indent_level = None
-<<<<<<< HEAD
-        return prefix + super().decode(
-=======
         return prefix + super(BeautifulSoup, self).decode(
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             indent_level, eventual_encoding, formatter, iterator
         )
 
@@ -1391,11 +1168,7 @@ class BeautifulStoneSoup(BeautifulSoup):
             DeprecationWarning,
             stacklevel=2,
         )
-<<<<<<< HEAD
-        super().__init__(*args, **kwargs)
-=======
         super(BeautifulStoneSoup, self).__init__(*args, **kwargs)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 
 # If this file is run as a script, act as an HTML pretty-printer.
@@ -1403,8 +1176,4 @@ if __name__ == "__main__":
     import sys
 
     soup = BeautifulSoup(sys.stdin)
-<<<<<<< HEAD
-    print(soup.prettify())
-=======
     print((soup.prettify()))
->>>>>>> e889c409875786212905e418415b31ba1767bc05

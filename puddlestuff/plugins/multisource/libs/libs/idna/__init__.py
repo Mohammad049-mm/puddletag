@@ -23,19 +23,12 @@ from .intranges import intranges_contain
 from .package_data import __version__
 
 __all__ = [
-<<<<<<< HEAD
-=======
     "__version__",
     "unicode_version",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     "IDNABidiError",
     "IDNAError",
     "InvalidCodepoint",
     "InvalidCodepointContext",
-<<<<<<< HEAD
-    "__version__",
-=======
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     "alabel",
     "check_bidi",
     "check_hyphen_ok",
@@ -46,10 +39,6 @@ __all__ = [
     "encode",
     "intranges_contain",
     "ulabel",
-<<<<<<< HEAD
-    "unicode_version",
-=======
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     "uts46_remap",
     "valid_contextj",
     "valid_contexto",

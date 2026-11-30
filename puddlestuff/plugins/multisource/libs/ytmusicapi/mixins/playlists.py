@@ -8,17 +8,7 @@ from ytmusicapi.models.content.enums import PlaylistSortOrder, PlaylistVoteEditO
 from ytmusicapi.navigation import *
 from ytmusicapi.parsers.browsing import parse_content_list, parse_playlist
 from ytmusicapi.parsers.playlists import *
-<<<<<<< HEAD
-from ytmusicapi.type_alias import (
-    JsonDict,
-    JsonList,
-    ParseFuncType,
-    RequestFuncBodyType,
-    RequestFuncType,
-)
-=======
 from ytmusicapi.type_alias import JsonDict, JsonList, ParseFuncType, RequestFuncBodyType, RequestFuncType
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 from ._protocol import MixinProtocol
 from ._utils import *

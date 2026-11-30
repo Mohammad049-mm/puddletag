@@ -8,11 +8,7 @@ import typing
 from ..exceptions import ProxySchemeUnsupported
 
 if typing.TYPE_CHECKING:
-<<<<<<< HEAD
-    from typing import Self
-=======
     from typing_extensions import Self
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     from .ssl_ import _TYPE_PEER_CERT_RET, _TYPE_PEER_CERT_RET_DICT
 
@@ -76,11 +72,7 @@ class SSLTransport:
     def __enter__(self) -> Self:
         return self
 
-<<<<<<< HEAD
-    def __exit__(self, *_: object) -> None:
-=======
     def __exit__(self, *_: typing.Any) -> None:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         self.close()
 
     def fileno(self) -> int:

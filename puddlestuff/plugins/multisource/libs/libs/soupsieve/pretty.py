@@ -67,10 +67,6 @@ SelectorList(
 
 """
 from __future__ import annotations
-<<<<<<< HEAD
-
-=======
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 import re
 from typing import Any
 

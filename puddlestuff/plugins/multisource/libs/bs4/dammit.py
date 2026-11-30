@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 # -*- coding: utf-8 -*-
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 """Beautiful Soup bonus library: Unicode, Dammit
 
 This library converts a bytestream to Unicode through any means
@@ -15,22 +12,6 @@ to reflect a new encoding; that's the job of `TreeBuilder`.
 # Use of this source code is governed by the MIT license.
 __license__ = "MIT"
 
-<<<<<<< HEAD
-import codecs
-import re
-import warnings
-from collections import defaultdict
-from collections.abc import Iterator
-from html.entities import codepoint2name, html5
-from logging import Logger, getLogger
-from re import Pattern
-from types import ModuleType
-from typing import (
-    Literal,
-    cast,
-)
-
-=======
 from html.entities import codepoint2name
 from collections import defaultdict
 import codecs
@@ -51,15 +32,11 @@ from typing import (
     cast,
 )
 from typing_extensions import Literal
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 from bs4._typing import (
     _Encoding,
     _Encodings,
 )
-<<<<<<< HEAD
-=======
 import warnings
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Import a library to autodetect character encodings. We'll support
 # any of a number of libraries that all support the same API:
@@ -67,17 +44,10 @@ import warnings
 # * cchardet
 # * chardet
 # * charset-normalizer
-<<<<<<< HEAD
-chardet_module: ModuleType | None = None
-try:
-    #  PyPI package: cchardet
-    import cchardet  # type:ignore
-=======
 chardet_module: Optional[ModuleType] = None
 try:
     #  PyPI package: cchardet
     import cchardet # type:ignore
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     chardet_module = cchardet
 except ImportError:
@@ -90,11 +60,7 @@ except ImportError:
     except ImportError:
         try:
             # PyPI package: charset-normalizer
-<<<<<<< HEAD
-            import charset_normalizer  # type:ignore
-=======
             import charset_normalizer # type:ignore
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
             chardet_module = charset_normalizer
         except ImportError:
@@ -102,11 +68,7 @@ except ImportError:
             pass
 
 
-<<<<<<< HEAD
-def _chardet_dammit(s: bytes) -> str | None:
-=======
 def _chardet_dammit(s: bytes) -> Optional[str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """Try as hard as possible to detect the encoding of a bytestring."""
     if chardet_module is None or isinstance(s, str):
         return None
@@ -122,16 +84,6 @@ html_meta: str = (
 )
 
 # TODO-TYPING: The Pattern type here could use more refinement, but it's tricky.
-<<<<<<< HEAD
-encoding_res: dict[type, dict[str, Pattern]] = dict()
-encoding_res[bytes] = {
-    "html": re.compile(html_meta.encode("ascii"), re.IGNORECASE),
-    "xml": re.compile(xml_encoding.encode("ascii"), re.IGNORECASE),
-}
-encoding_res[str] = {
-    "html": re.compile(html_meta, re.IGNORECASE),
-    "xml": re.compile(xml_encoding, re.IGNORECASE),
-=======
 encoding_res: Dict[Type, Dict[str, Pattern]] = dict()
 encoding_res[bytes] = {
     "html": re.compile(html_meta.encode("ascii"), re.I),
@@ -140,7 +92,6 @@ encoding_res[bytes] = {
 encoding_res[str] = {
     "html": re.compile(html_meta, re.I),
     "xml": re.compile(xml_encoding, re.I),
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 }
 
 
@@ -153,28 +104,17 @@ class EntitySubstitutionMeta(type):
     _CLASS_VARIABLES_POPULATED: bool = False
 
     @property
-<<<<<<< HEAD
-    def HTML_ENTITY_TO_CHARACTER(self) -> dict[str, str]:
-=======
     def HTML_ENTITY_TO_CHARACTER(self) -> Dict[str, str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """A mapping of entity names like "angmsdaa" to Unicode
         strings like "⦨".
         """
         if not self._CLASS_VARIABLES_POPULATED:
             self._populate_class_variables()
         return self._HTML_ENTITY_TO_CHARACTER
-<<<<<<< HEAD
-    _HTML_ENTITY_TO_CHARACTER: dict[str, str]
-
-    @property
-    def CHARACTER_TO_HTML_ENTITY(self) -> dict[str, str]:
-=======
     _HTML_ENTITY_TO_CHARACTER: Dict[str, str]
 
     @property
     def CHARACTER_TO_HTML_ENTITY(self) -> Dict[str, str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """A mapping of Unicode strings like "⦨" to entity names like
         "angmsdaa". When a single Unicode string has multiple entity
         names, we try to choose the most commonly-used name.
@@ -182,11 +122,7 @@ class EntitySubstitutionMeta(type):
         if not self._CLASS_VARIABLES_POPULATED:
             self._populate_class_variables()
         return self._CHARACTER_TO_HTML_ENTITY
-<<<<<<< HEAD
-    _CHARACTER_TO_HTML_ENTITY: dict[str, str]
-=======
     _CHARACTER_TO_HTML_ENTITY: Dict[str, str]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     @property
     def CHARACTER_TO_HTML_ENTITY_RE(self) -> Pattern[str]:
@@ -336,11 +272,7 @@ class EntitySubstitution(metaclass=EntitySubstitutionMeta):
     #: A map of Unicode strings to the corresponding named XML entities.
     #:
     #: :meta hide-value:
-<<<<<<< HEAD
-    CHARACTER_TO_XML_ENTITY: dict[str, str] = {
-=======
     CHARACTER_TO_XML_ENTITY: Dict[str, str] = {
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         "'": "apos",
         '"': "quot",
         "&": "amp",
@@ -349,11 +281,7 @@ class EntitySubstitution(metaclass=EntitySubstitutionMeta):
     }
 
     # Matches any named or numeric HTML entity.
-<<<<<<< HEAD
-    ANY_ENTITY_RE = re.compile("&(#\\d+|#x[0-9a-fA-F]+|\\w+);", re.IGNORECASE)
-=======
     ANY_ENTITY_RE = re.compile("&(#\\d+|#x[0-9a-fA-F]+|\\w+);", re.I)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: A regular expression matching an angle bracket or an ampersand that
     #: is not part of an XML or HTML entity.
@@ -621,19 +549,11 @@ class EncodingDetector:
     def __init__(
         self,
         markup: bytes,
-<<<<<<< HEAD
-        known_definite_encodings: _Encodings | None = None,
-        is_html: bool | None = False,
-        exclude_encodings: _Encodings | None = None,
-        user_encodings: _Encodings | None = None,
-        override_encodings: _Encodings | None = None,
-=======
         known_definite_encodings: Optional[_Encodings] = None,
         is_html: Optional[bool] = False,
         exclude_encodings: Optional[_Encodings] = None,
         user_encodings: Optional[_Encodings] = None,
         override_encodings: Optional[_Encodings] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ):
         self.known_definite_encodings = list(known_definite_encodings or [])
         if override_encodings:
@@ -648,11 +568,7 @@ class EncodingDetector:
         self.exclude_encodings = set([x.lower() for x in exclude_encodings])
         self.chardet_encoding = None
         self.is_html = False if is_html is None else is_html
-<<<<<<< HEAD
-        self.declared_encoding: str | None = None
-=======
         self.declared_encoding: Optional[str] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         # First order of business: strip a byte-order mark.
         self.markup, self.sniffed_encoding = self.strip_byte_order_mark(markup)
@@ -660,15 +576,6 @@ class EncodingDetector:
     known_definite_encodings: _Encodings
     user_encodings: _Encodings
     exclude_encodings: _Encodings
-<<<<<<< HEAD
-    chardet_encoding: _Encoding | None
-    is_html: bool
-    declared_encoding: _Encoding | None
-    markup: bytes
-    sniffed_encoding: _Encoding | None
-
-    def _usable(self, encoding: _Encoding | None, tried: set[_Encoding]) -> bool:
-=======
     chardet_encoding: Optional[_Encoding]
     is_html: bool
     declared_encoding: Optional[_Encoding]
@@ -676,7 +583,6 @@ class EncodingDetector:
     sniffed_encoding: Optional[_Encoding]
 
     def _usable(self, encoding: Optional[_Encoding], tried: Set[_Encoding]) -> bool:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Should we even bother to try this encoding?
 
         :param encoding: Name of an encoding.
@@ -700,11 +606,7 @@ class EncodingDetector:
         :yield: A sequence of strings. Each is the name of an encoding
            that *might* work to convert a bytestring into Unicode.
         """
-<<<<<<< HEAD
-        tried: set[_Encoding] = set()
-=======
         tried: Set[_Encoding] = set()
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         # First, try the known definite encodings
         for e in self.known_definite_encodings:
@@ -750,11 +652,7 @@ class EncodingDetector:
                 yield e
 
     @classmethod
-<<<<<<< HEAD
-    def strip_byte_order_mark(cls, data: bytes) -> tuple[bytes, _Encoding | None]:
-=======
     def strip_byte_order_mark(cls, data: bytes) -> Tuple[bytes, Optional[_Encoding]]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """If a byte-order mark is present, strip it and return the encoding it implies.
 
         :param data: A bytestring that may or may not begin with a
@@ -794,17 +692,10 @@ class EncodingDetector:
     @classmethod
     def find_declared_encoding(
         cls,
-<<<<<<< HEAD
-        markup: bytes | str,
-        is_html: bool = False,
-        search_entire_document: bool = False,
-    ) -> _Encoding | None:
-=======
         markup: Union[bytes, str],
         is_html: bool = False,
         search_entire_document: bool = False,
     ) -> Optional[_Encoding]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Given a document, tries to find an encoding declared within the
         text of the document itself.
 
@@ -836,11 +727,7 @@ class EncodingDetector:
 
         xml_re = res["xml"]
         html_re = res["html"]
-<<<<<<< HEAD
-        declared_encoding: _Encoding | None = None
-=======
         declared_encoding: Optional[_Encoding] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         declared_encoding_match = xml_re.search(markup, endpos=xml_endpos)
         if not declared_encoding_match and is_html:
             declared_encoding_match = html_re.search(markup, endpos=html_endpos)
@@ -897,21 +784,12 @@ class UnicodeDammit:
     def __init__(
         self,
         markup: bytes,
-<<<<<<< HEAD
-        known_definite_encodings: _Encodings | None = [],
-        smart_quotes_to: Literal["ascii", "xml", "html"] | None = None,
-        is_html: bool = False,
-        exclude_encodings: _Encodings | None = [],
-        user_encodings: _Encodings | None = None,
-        override_encodings: _Encodings | None = None,
-=======
         known_definite_encodings: Optional[_Encodings] = [],
         smart_quotes_to: Optional[Literal["ascii", "xml", "html"]] = None,
         is_html: bool = False,
         exclude_encodings: Optional[_Encodings] = [],
         user_encodings: Optional[_Encodings] = None,
         override_encodings: Optional[_Encodings] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ):
         self.smart_quotes_to = smart_quotes_to
         self.tried_encodings = []
@@ -983,11 +861,7 @@ class UnicodeDammit:
     #: The Unicode version of the markup, following conversion. This
     #: is set to None if there was simply no way to convert the
     #: bytestring to Unicode (as with binary data).
-<<<<<<< HEAD
-    unicode_markup: str | None
-=======
     unicode_markup: Optional[str]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: This is True if `UnicodeDammit.unicode_markup` contains
     #: U+FFFD REPLACEMENT_CHARACTER characters which were not present
@@ -997,16 +871,6 @@ class UnicodeDammit:
 
     #: Unicode, Dammit's best guess as to the original character
     #: encoding of `UnicodeDammit.markup`.
-<<<<<<< HEAD
-    original_encoding: _Encoding | None
-
-    #: The strategy used to handle Microsoft smart quotes.
-    smart_quotes_to: str | None
-
-    #: The (encoding, error handling strategy) 2-tuples that were used to
-    #: try and convert the markup to Unicode.
-    tried_encodings: list[tuple[_Encoding, str]]
-=======
     original_encoding: Optional[_Encoding]
 
     #: The strategy used to handle Microsoft smart quotes.
@@ -1015,7 +879,6 @@ class UnicodeDammit:
     #: The (encoding, error handling strategy) 2-tuples that were used to
     #: try and convert the markup to Unicode.
     tried_encodings: List[Tuple[_Encoding, str]]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     log: Logger  #: :meta private:
 
@@ -1059,11 +922,7 @@ class UnicodeDammit:
     #: by the heuristics in `find_codec`.
     #:
     #: :meta hide-value:
-<<<<<<< HEAD
-    CHARSET_ALIASES: dict[str, _Encoding] = {
-=======
     CHARSET_ALIASES: Dict[str, _Encoding] = {
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         "macintosh": "mac-roman",
         "x-sjis": "shift-jis",
     }
@@ -1079,11 +938,7 @@ class UnicodeDammit:
 
     def _convert_from(
         self, proposed: _Encoding, errors: str = "strict"
-<<<<<<< HEAD
-    ) -> str | None:
-=======
     ) -> Optional[str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Attempt to convert the markup to the proposed encoding.
 
         :param proposed: The name of a character encoding.
@@ -1131,11 +986,7 @@ class UnicodeDammit:
         return str(data, encoding, errors)
 
     @property
-<<<<<<< HEAD
-    def declared_html_encoding(self) -> _Encoding | None:
-=======
     def declared_html_encoding(self) -> Optional[_Encoding]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """If the markup is an HTML document, returns the encoding, if any,
         declared *inside* the document.
         """
@@ -1143,11 +994,7 @@ class UnicodeDammit:
             return None
         return self.detector.declared_encoding
 
-<<<<<<< HEAD
-    def find_codec(self, charset: _Encoding) -> str | None:
-=======
     def find_codec(self, charset: _Encoding) -> Optional[str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Look up the Python codec corresponding to a given character set.
 
         :param charset: The name of a character set.
@@ -1164,11 +1011,7 @@ class UnicodeDammit:
             return value.lower()
         return None
 
-<<<<<<< HEAD
-    def _codec(self, charset: _Encoding) -> str | None:
-=======
     def _codec(self, charset: _Encoding) -> Optional[str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         if not charset:
             return charset
         codec = None
@@ -1182,11 +1025,7 @@ class UnicodeDammit:
     #: A partial mapping of ISO-Latin-1 to HTML entities/XML numeric entities.
     #:
     #: :meta hide-value:
-<<<<<<< HEAD
-    MS_CHARS: dict[bytes, str | tuple[str, str]] = {
-=======
     MS_CHARS: Dict[bytes, Union[str, Tuple[str, str]]] = {
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         b"\x80": ("euro", "20AC"),
         b"\x81": " ",
         b"\x82": ("sbquo", "201A"),
@@ -1229,11 +1068,7 @@ class UnicodeDammit:
     #: quotes.
     #:
     #: :meta private:
-<<<<<<< HEAD
-    MS_CHARS_TO_ASCII: dict[bytes, str] = {
-=======
     MS_CHARS_TO_ASCII: Dict[bytes, str] = {
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         b"\x80": "EUR",
         b"\x81": " ",
         b"\x82": ",",
@@ -1374,11 +1209,7 @@ class UnicodeDammit:
     #: Windows-1252.
     #:
     #: :meta hide-value:
-<<<<<<< HEAD
-    WINDOWS_1252_TO_UTF8: dict[int, bytes] = {
-=======
     WINDOWS_1252_TO_UTF8: Dict[int, bytes] = {
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         0x80: b"\xe2\x82\xac",  # €
         0x82: b"\xe2\x80\x9a",  # ‚
         0x83: b"\xc6\x92",  # ƒ
@@ -1406,11 +1237,7 @@ class UnicodeDammit:
         0x9C: b"\xc5\x93",  # œ
         0x9E: b"\xc5\xbe",  # ž
         0x9F: b"\xc5\xb8",  # Ÿ
-<<<<<<< HEAD
-        0xA0: b"\xc2\xa0",
-=======
         0xA0: b"\xc2\xa0",  #
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         0xA1: b"\xc2\xa1",  # ¡
         0xA2: b"\xc2\xa2",  # ¢
         0xA3: b"\xc2\xa3",  # £
@@ -1519,11 +1346,7 @@ class UnicodeDammit:
     # U+AFFFF, U+BFFFE, U+BFFFF, U+CFFFE, U+CFFFF, U+DFFFE,
     # U+DFFFF, U+EFFFE, U+EFFFF, U+FFFFE, U+FFFFF, U+10FFFE,
     # or U+10FFFF."
-<<<<<<< HEAD
-    ENUMERATED_NONCHARACTERS: set[int] = set([0xfffe, 0xffff,
-=======
     ENUMERATED_NONCHARACTERS: Set[int] = set([0xfffe, 0xffff,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
                                               0x1fffe, 0x1ffff,
                                               0x2fffe, 0x2ffff,
                                               0x3fffe, 0x3ffff,
@@ -1542,11 +1365,7 @@ class UnicodeDammit:
                                               0x10fffe, 0x10ffff])
 
     #: :meta private:
-<<<<<<< HEAD
-    MULTIBYTE_MARKERS_AND_SIZES: list[tuple[int, int, int]] = [
-=======
     MULTIBYTE_MARKERS_AND_SIZES: List[Tuple[int, int, int]] = [
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         (0xC2, 0xDF, 2),  # 2-byte characters start with a byte C2-DF
         (0xE0, 0xEF, 3),  # 3-byte characters start with E0-EF
         (0xF0, 0xF4, 4),  # 4-byte characters start with F0-F4
@@ -1559,11 +1378,7 @@ class UnicodeDammit:
     LAST_MULTIBYTE_MARKER: int = MULTIBYTE_MARKERS_AND_SIZES[-1][1]
 
     @classmethod
-<<<<<<< HEAD
-    def numeric_character_reference(cls, numeric:int) -> tuple[str, bool]:
-=======
     def numeric_character_reference(cls, numeric:int) -> Tuple[str, bool]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """This (mostly) implements the algorithm described in "Numeric character
         reference end state" from the HTML spec:
         https://html.spec.whatwg.org/multipage/parsing.html#numeric-character-reference-end-state

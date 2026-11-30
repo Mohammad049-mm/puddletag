@@ -6,45 +6,18 @@ __license__ = "MIT"
 import inspect
 import re
 import warnings
-<<<<<<< HEAD
-from collections.abc import Callable, Iterable, Iterator, Mapping, MutableSequence
-from re import Pattern
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Generic,
-    Self,
-    TypeAlias,
-    TypeVar,
-    Union,
-    cast,
-    overload,
-)
-
-=======
 
 from bs4.css import CSS
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 from bs4._deprecation import (
     _deprecated,
     _deprecated_alias,
     _deprecated_function_alias,
 )
-<<<<<<< HEAD
-from bs4._warnings import AttributeResemblesVariableWarning
-from bs4.css import CSS
-=======
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 from bs4.formatter import (
     Formatter,
     HTMLFormatter,
     XMLFormatter,
 )
-<<<<<<< HEAD
-
-if TYPE_CHECKING:
-    from bs4 import BeautifulSoup
-=======
 from bs4._warnings import AttributeResemblesVariableWarning
 
 from typing import (
@@ -81,7 +54,6 @@ if TYPE_CHECKING:
         _EntitySubstitutionFunction,
         _FormatterOrName,
     )
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     from bs4._typing import (
         _AtMostOneElement,
         _AtMostOneNavigableString,
@@ -102,19 +74,6 @@ if TYPE_CHECKING:
         _StrainableElement,
         _StrainableString,
     )
-<<<<<<< HEAD
-    from bs4.builder import TreeBuilder
-    from bs4.filter import ElementFilter
-    from bs4.formatter import (
-        _EntitySubstitutionFunction,
-        _FormatterOrName,
-    )
-
-_OneOrMoreStringTypes: TypeAlias = type["NavigableString"] | Iterable[type["NavigableString"]]
-
-_FindMethodName: TypeAlias = Union["_StrainableElement", "ElementFilter"]
-_OptionalFindMethodName: TypeAlias = _FindMethodName | None
-=======
 
 _OneOrMoreStringTypes: TypeAlias = Union[
     Type["NavigableString"], Iterable[Type["NavigableString"]]
@@ -122,7 +81,6 @@ _OneOrMoreStringTypes: TypeAlias = Union[
 
 _FindMethodName: TypeAlias = Union["_StrainableElement", "ElementFilter"]
 _OptionalFindMethodName: TypeAlias = Optional[_FindMethodName]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
 # Deprecated module-level attributes.
 # See https://peps.python.org/pep-0562/
@@ -162,11 +120,7 @@ nonwhitespace_re: Pattern[str] = re.compile(r"\S+")
 #:
 #: Source:
 #: Python documentation, `Python Specific Encodings <https://docs.python.org/3/library/codecs.html#python-specific-encodings>`_
-<<<<<<< HEAD
-PYTHON_SPECIFIC_ENCODINGS: set[_Encoding] = set(
-=======
 PYTHON_SPECIFIC_ENCODINGS: Set[_Encoding] = set(
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     [
         "idna",
         "mbcs",
@@ -190,17 +144,6 @@ class NamespacedAttribute(str):
     that were used to create it.
     """
 
-<<<<<<< HEAD
-    prefix: str | None
-    name: str | None
-    namespace: str | None
-
-    def __new__(
-        cls,
-        prefix: str | None,
-        name: str | None = None,
-        namespace: str | None = None,
-=======
     prefix: Optional[str]
     name: Optional[str]
     namespace: Optional[str]
@@ -210,7 +153,6 @@ class NamespacedAttribute(str):
         prefix: Optional[str],
         name: Optional[str] = None,
         namespace: Optional[str] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> Self:
         if not name:
             # This is the default namespace. Its name "has no value"
@@ -282,11 +224,7 @@ class CharsetMetaAttributeValue(AttributeValueWithCharsetSubstitution):
         return eventual_encoding
 
 
-<<<<<<< HEAD
-class AttributeValueList(list[str]):
-=======
 class AttributeValueList(List[str]):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """Class for the list used to hold the values of attributes which
     have multiple values (such as HTML's 'class'). It's just a regular
     list, but you can subclass it and pass it in to the TreeBuilder
@@ -295,11 +233,7 @@ class AttributeValueList(List[str]):
     """
 
 
-<<<<<<< HEAD
-class AttributeDict(dict[Any,Any]):
-=======
 class AttributeDict(Dict[Any,Any]):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """Superclass for the dictionary used to hold a tag's
     attributes. You can use this, but it's just a regular dict with no
     special logic.
@@ -397,11 +331,7 @@ class ContentMetaAttributeValue(AttributeValueWithCharsetSubstitution):
     #: Match the 'charset' argument inside the 'content' attribute
     #: of a <meta> tag.
     #: :meta private:
-<<<<<<< HEAD
-    CHARSET_RE: Pattern[str] = re.compile(r"((^|;)\s*charset=)([^;]*)", re.MULTILINE)
-=======
     CHARSET_RE: Pattern[str] = re.compile(r"((^|;)\s*charset=)([^;]*)", re.M)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     def __new__(cls, original_value: str) -> Self:
         cls.CHARSET_RE.search(original_value)
@@ -423,11 +353,7 @@ class ContentMetaAttributeValue(AttributeValueWithCharsetSubstitution):
         return self.CHARSET_RE.sub(rewrite, self.original_value)
 
 
-<<<<<<< HEAD
-class PageElement:
-=======
 class PageElement(object):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """An abstract class representing a single element in the parse tree.
 
     `NavigableString`, `Tag`, etc. are all subclasses of
@@ -441,21 +367,13 @@ class PageElement(object):
     #: it's contained in an XML document or an HTML document. But for
     #: `Tag` objects (q.v.) we can store this information at parse time.
     #: :meta private:
-<<<<<<< HEAD
-    known_xml: bool | None = None
-=======
     known_xml: Optional[bool] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: Whether or not this element has been decomposed from the tree
     #: it was created in.
     _decomposed: bool
 
-<<<<<<< HEAD
-    parent: Tag | None
-=======
     parent: Optional[Tag]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     next_element: _AtMostOneElement
     previous_element: _AtMostOneElement
     next_sibling: _AtMostOneElement
@@ -467,11 +385,7 @@ class PageElement(object):
 
     def setup(
         self,
-<<<<<<< HEAD
-        parent: Tag | None = None,
-=======
         parent: Optional[Tag] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         previous_element: _AtMostOneElement = None,
         next_element: _AtMostOneElement = None,
         previous_sibling: _AtMostOneElement = None,
@@ -519,11 +433,7 @@ class PageElement(object):
         if self.previous_sibling is not None:
             self.previous_sibling.next_sibling = self
 
-<<<<<<< HEAD
-    def format_string(self, s: str, formatter: _FormatterOrName | None) -> str:
-=======
     def format_string(self, s: str, formatter: Optional[_FormatterOrName]) -> str:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Format the given string using the given formatter.
 
         :param s: A string.
@@ -537,11 +447,7 @@ class PageElement(object):
         return output
 
     def formatter_for_name(
-<<<<<<< HEAD
-        self, formatter_name: _FormatterOrName | _EntitySubstitutionFunction
-=======
         self, formatter_name: Union[_FormatterOrName, _EntitySubstitutionFunction]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> Formatter:
         """Look up or create a Formatter for the given identifier,
         if necessary.
@@ -557,11 +463,7 @@ class PageElement(object):
         if isinstance(formatter_name, Formatter):
             return formatter_name
         c: type[Formatter]
-<<<<<<< HEAD
-        registry: Mapping[str | None, Formatter]
-=======
         registry: Mapping[Optional[str], Formatter]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         if self._is_xml:
             c = XMLFormatter
             registry = XMLFormatter.REGISTRY
@@ -598,11 +500,7 @@ class PageElement(object):
     nextSibling = _deprecated_alias("nextSibling", "next_sibling", "4.0.0")
     previousSibling = _deprecated_alias("previousSibling", "previous_sibling", "4.0.0")
 
-<<<<<<< HEAD
-    def __deepcopy__(self, memo: dict[Any, Any], recursive: bool = False) -> Self:
-=======
     def __deepcopy__(self, memo: Dict[Any, Any], recursive: bool = False) -> Self:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         raise NotImplementedError()
 
     def __copy__(self) -> Self:
@@ -637,11 +535,7 @@ class PageElement(object):
         self,
         separator: str = "",
         strip: bool = False,
-<<<<<<< HEAD
-        types: Iterable[type[NavigableString]] = default,
-=======
         types: Iterable[Type[NavigableString]] = default,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> str:
         """Get all child strings of this PageElement, concatenated using the
         given separator.
@@ -703,11 +597,7 @@ class PageElement(object):
         wrap_inside.append(me)
         return wrap_inside
 
-<<<<<<< HEAD
-    def extract(self, _self_index: int | None = None) -> Self:
-=======
     def extract(self, _self_index: Optional[int] = None) -> Self:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Destructively rips this element out of the tree.
 
         :param _self_index: The location of this element in its parent's
@@ -810,11 +700,7 @@ class PageElement(object):
         "_lastRecursiveChild", "_last_descendant", "4.0.0"
     )
 
-<<<<<<< HEAD
-    def insert_before(self, *args: _InsertableElement) -> list[PageElement]:
-=======
     def insert_before(self, *args: _InsertableElement) -> List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Makes the given element(s) the immediate predecessor of this one.
 
         All the elements will have the same `PageElement.parent` as
@@ -830,11 +716,7 @@ class PageElement(object):
             raise ValueError("Element has no parent, so 'before' has no meaning.")
         if any(x is self for x in args):
             raise ValueError("Can't insert an element before itself.")
-<<<<<<< HEAD
-        results: list[PageElement] = []
-=======
         results: List[PageElement] = []
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         for predecessor in args:
             # Extract first so that the index won't be screwed up if they
             # are siblings.
@@ -845,11 +727,7 @@ class PageElement(object):
 
         return results
 
-<<<<<<< HEAD
-    def insert_after(self, *args: _InsertableElement) -> list[PageElement]:
-=======
     def insert_after(self, *args: _InsertableElement) -> List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Makes the given element(s) the immediate successor of this one.
 
         The elements will have the same `PageElement.parent` as this
@@ -868,11 +746,7 @@ class PageElement(object):
             raise ValueError("Can't insert an element after itself.")
 
         offset = 0
-<<<<<<< HEAD
-        results: list[PageElement] = []
-=======
         results: List[PageElement] = []
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         for successor in args:
             # Extract first so that the index won't be screwed up if they
             # are siblings.
@@ -887,21 +761,12 @@ class PageElement(object):
     def new_tag(
         self,
         name: str,
-<<<<<<< HEAD
-        namespace: str | None = None,
-        nsprefix: str | None = None,
-        attrs: _RawAttributeValues | None = None,
-        sourceline: int | None = None,
-        sourcepos: int | None = None,
-        string: str | None = None,
-=======
         namespace: Optional[str] = None,
         nsprefix: Optional[str] = None,
         attrs: Optional[_RawAttributeValues] = None,
         sourceline: Optional[int] = None,
         sourcepos: Optional[int] = None,
         string: Optional[str] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwattrs: _RawAttributeValue,
     ) -> Tag:
         """Create a new Tag associated with the same BeautifulSoup object as this PageElement is."""
@@ -910,11 +775,7 @@ class PageElement(object):
             raise ValueError("Cannot call new_tag on a PageElement not contained in a BeautifulSoup object")
         return root.new_tag(name, namespace, nsprefix, attrs, sourceline, sourcepos, string, **kwattrs)
 
-<<<<<<< HEAD
-    def new_string(self, s: str, subclass: type[NavigableString] | None = None
-=======
     def new_string(self, s: str, subclass: Optional[Type[NavigableString]] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
                    ) -> NavigableString:
         """Create a new NavigableString associated with the same BeautifulSoup object as this PageElement is."""
         root = self._root_object
@@ -923,15 +784,9 @@ class PageElement(object):
         return root.new_string(s, subclass)
 
     @property
-<<<<<<< HEAD
-    def _root_object(self) -> BeautifulSoup | None:
-        """Find the BeautifulSoup object used to create this PageElement, assuming it's still attached."""
-        parent:Tag | None = self.parent
-=======
     def _root_object(self) -> Optional[BeautifulSoup]:
         """Find the BeautifulSoup object used to create this PageElement, assuming it's still attached."""
         parent:Optional[Tag] = self.parent
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         while parent is not None and not parent._is_root:
             parent = parent.parent
         if parent is None:
@@ -960,11 +815,7 @@ class PageElement(object):
     def find_next(
             self,
             name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-            attrs: _StrainableAttributes | None = None,
-=======
             attrs: Optional[_StrainableAttributes] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             string: None=None,
             **kwargs: _StrainableAttribute,
     ) -> _AtMostOneTag:
@@ -973,17 +824,10 @@ class PageElement(object):
     def find_next(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _AtMostOneTag | _AtMostOneNavigableString | _AtMostOneElement:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_AtMostOneTag,_AtMostOneNavigableString,_AtMostOneElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Find the first PageElement that matches the given criteria and
         appears later in the document than this PageElement.
 
@@ -1007,11 +851,7 @@ class PageElement(object):
         attrs: None = None,
         *,
         string: _StrainableString,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeNavigableStrings:
         ...
@@ -1021,15 +861,9 @@ class PageElement(object):
     def find_all_next(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: None = None,
-        limit: int | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: None = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -1037,19 +871,11 @@ class PageElement(object):
     def find_all_next(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _SomeTags | _SomeNavigableStrings | _QueryResults:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_SomeTags,_SomeNavigableStrings,_QueryResults]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Find all `PageElement` objects that match the given criteria and
         appear later in the document than this `PageElement`.
 
@@ -1090,11 +916,7 @@ class PageElement(object):
     def find_next_sibling(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         string: None = None,
         **kwargs: _StrainableAttribute,
     ) -> _AtMostOneTag:
@@ -1103,17 +925,10 @@ class PageElement(object):
     def find_next_sibling(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _AtMostOneTag | _AtMostOneNavigableString | _AtMostOneElement:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_AtMostOneTag,_AtMostOneNavigableString,_AtMostOneElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Find the closest sibling to this PageElement that matches the
         given criteria and appears later in the document.
 
@@ -1139,11 +954,7 @@ class PageElement(object):
         attrs: None = None,
         *,
         string: _StrainableString,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeNavigableStrings:
         ...
@@ -1153,15 +964,9 @@ class PageElement(object):
     def find_next_siblings(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: None = None,
-        limit: int | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: None = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -1169,19 +974,11 @@ class PageElement(object):
     def find_next_siblings(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _SomeTags | _SomeNavigableStrings | _QueryResults:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_SomeTags,_SomeNavigableStrings,_QueryResults]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Find all siblings of this `PageElement` that match the given criteria
         and appear later in the document.
 
@@ -1227,11 +1024,7 @@ class PageElement(object):
     def find_previous(
             self,
             name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-            attrs: _StrainableAttributes | None = None,
-=======
             attrs: Optional[_StrainableAttributes] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             string: None=None,
             **kwargs: _StrainableAttribute,
     ) -> _AtMostOneTag:
@@ -1240,17 +1033,10 @@ class PageElement(object):
     def find_previous(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _AtMostOneTag | _AtMostOneNavigableString | _AtMostOneElement:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_AtMostOneTag,_AtMostOneNavigableString,_AtMostOneElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Look backwards in the document from this `PageElement` and find the
         first `PageElement` that matches the given criteria.
 
@@ -1274,11 +1060,7 @@ class PageElement(object):
         attrs: None = None,
         *,
         string: _StrainableString,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeNavigableStrings:
         ...
@@ -1288,15 +1070,9 @@ class PageElement(object):
     def find_all_previous(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: None = None,
-        limit: int | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: None = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -1304,19 +1080,11 @@ class PageElement(object):
     def find_all_previous(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _SomeTags | _SomeNavigableStrings | _QueryResults:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_SomeTags,_SomeNavigableStrings,_QueryResults]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Look backwards in the document from this `PageElement` and find all
         `PageElement` that match the given criteria.
 
@@ -1362,11 +1130,7 @@ class PageElement(object):
     def find_previous_sibling(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         string: None = None,
         **kwargs: _StrainableAttribute,
     ) -> _AtMostOneTag:
@@ -1375,17 +1139,10 @@ class PageElement(object):
     def find_previous_sibling(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _AtMostOneTag | _AtMostOneNavigableString | _AtMostOneElement:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_AtMostOneTag,_AtMostOneNavigableString,_AtMostOneElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Returns the closest sibling to this `PageElement` that matches the
         given criteria and appears earlier in the document.
 
@@ -1413,11 +1170,7 @@ class PageElement(object):
         attrs: None = None,
         *,
         string: _StrainableString,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeNavigableStrings:
         ...
@@ -1427,15 +1180,9 @@ class PageElement(object):
     def find_previous_siblings(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: None = None,
-        limit: int | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: None = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -1443,19 +1190,11 @@ class PageElement(object):
     def find_previous_siblings(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _SomeTags | _SomeNavigableStrings | _QueryResults:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_SomeTags,_SomeNavigableStrings,_QueryResults]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Returns all siblings to this PageElement that match the
         given criteria and appear earlier in the document.
 
@@ -1487,11 +1226,7 @@ class PageElement(object):
     def find_parent(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _AtMostOneTag:
         """Find the closest parent of this PageElement that matches the given
@@ -1521,13 +1256,8 @@ class PageElement(object):
     def find_parents(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        limit: int | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         """Find all parents of this `PageElement` that match the given criteria.
@@ -1570,13 +1300,8 @@ class PageElement(object):
         # specific here.
         method: Callable,
         name: _OptionalFindMethodName,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None,
-        string: _StrainableString | None,
-=======
         attrs: Optional[_StrainableAttributes],
         string: Optional[_StrainableString],
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _AtMostOneElement:
         r: _AtMostOneElement = None
@@ -1613,15 +1338,9 @@ class PageElement(object):
     def _find_all(
         self,
         name: _OptionalFindMethodName,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None,
-        string: _StrainableString | None,
-        limit: int | None,
-=======
         attrs: Optional[_StrainableAttributes],
         string: Optional[_StrainableString],
         limit: Optional[int],
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         generator: Iterator[PageElement],
         **kwargs: _StrainableAttribute,
     ) -> _QueryResults:
@@ -1827,11 +1546,7 @@ class NavigableString(str, PageElement):
     #: in an HTML comment.
     SUFFIX: str = ""
 
-<<<<<<< HEAD
-    def __new__(cls, value: str | bytes) -> Self:
-=======
     def __new__(cls, value: Union[str, bytes]) -> Self:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Create a new NavigableString.
 
         When unpickling a NavigableString, this method is called with
@@ -1847,11 +1562,7 @@ class NavigableString(str, PageElement):
         u.setup()
         return u
 
-<<<<<<< HEAD
-    def __deepcopy__(self, memo: dict[Any, Any], recursive: bool = False) -> Self:
-=======
     def __deepcopy__(self, memo: Dict[Any, Any], recursive: bool = False) -> Self:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """A copy of a NavigableString has the same contents and class
         as the original, but it is not connected to the parse tree.
 
@@ -1861,28 +1572,16 @@ class NavigableString(str, PageElement):
         """
         return type(self)(self)
 
-<<<<<<< HEAD
-    def __getnewargs__(self) -> tuple[str]:
-=======
     def __getnewargs__(self) -> Tuple[str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         return (str(self),)
 
     # TODO-TYPING This should be SupportsIndex|slice but SupportsIndex
     # is introduced in 3.8. This can be changed once 3.7 support is dropped.
-<<<<<<< HEAD
-    def __getitem__(self, key: int|slice) -> str: # type:ignore
-        """Raise an exception """
-        if isinstance(key, str):
-            raise TypeError(f"string indices must be integers, not '{key.__class__.__name__}'. Are you treating a NavigableString like a Tag?")
-        return super().__getitem__(key)
-=======
     def __getitem__(self, key: Union[int|slice]) -> str: # type:ignore
         """Raise an exception """
         if isinstance(key, str):
             raise TypeError("string indices must be integers, not '{0}'. Are you treating a NavigableString like a Tag?".format(key.__class__.__name__))
         return super(NavigableString, self).__getitem__(key)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     @property
     def string(self) -> str:
@@ -1998,11 +1697,7 @@ class PreformattedString(NavigableString):
     PREFIX: str = ""
     SUFFIX: str = ""
 
-<<<<<<< HEAD
-    def output_ready(self, formatter: _FormatterOrName | None = None) -> str:
-=======
     def output_ready(self, formatter: Optional[_FormatterOrName] = None) -> str:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Make this string ready for output by adding any subclass-specific
             prefix or suffix.
 
@@ -2059,11 +1754,7 @@ class Doctype(PreformattedString):
 
     @classmethod
     def for_name_and_ids(
-<<<<<<< HEAD
-        cls, name: str, pub_id: str | None, system_id: str | None
-=======
         cls, name: str, pub_id: Optional[str], system_id: Optional[str]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> Doctype:
         """Generate an appropriate document type declaration for a given
         public ID and system ID.
@@ -2078,11 +1769,7 @@ class Doctype(PreformattedString):
 
     @classmethod
     def _string_for_name_and_ids(
-<<<<<<< HEAD
-        cls, name: str, pub_id: str | None, system_id: str | None
-=======
         cls, name: str, pub_id: Optional[str], system_id: Optional[str]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> str:
         """Generate a string to be used as the basis of a Doctype object.
 
@@ -2196,24 +1883,6 @@ class Tag(PageElement):
 
     def __init__(
         self,
-<<<<<<< HEAD
-        parser: BeautifulSoup | None = None,
-        builder: TreeBuilder | None = None,
-        name: str | None = None,
-        namespace: str | None = None,
-        prefix: str | None = None,
-        attrs: _RawOrProcessedAttributeValues | None = None,
-        parent: BeautifulSoup | Tag | None = None,
-        previous: _AtMostOneElement = None,
-        is_xml: bool | None = None,
-        sourceline: int | None = None,
-        sourcepos: int | None = None,
-        can_be_empty_element: bool | None = None,
-        cdata_list_attributes: dict[str, set[str]] | None = None,
-        preserve_whitespace_tags: set[str] | None = None,
-        interesting_string_types: set[type[NavigableString]] | None = None,
-        namespaces: dict[str, str] | None = None,
-=======
         parser: Optional[BeautifulSoup] = None,
         builder: Optional[TreeBuilder] = None,
         name: Optional[str] = None,
@@ -2230,7 +1899,6 @@ class Tag(PageElement):
         preserve_whitespace_tags: Optional[Set[str]] = None,
         interesting_string_types: Optional[Set[Type[NavigableString]]] = None,
         namespaces: Optional[Dict[str, str]] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         # NOTE: Any new arguments here need to be mirrored in
         # Tag.copy_self, and potentially BeautifulSoup.new_tag
         # as well.
@@ -2292,11 +1960,7 @@ class Tag(PageElement):
             self.known_xml = builder.is_xml
         else:
             self.known_xml = is_xml
-<<<<<<< HEAD
-        self.contents: list[PageElement] = []
-=======
         self.contents: List[PageElement] = []
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         self.setup(parent, previous)
         self.hidden = False
 
@@ -2338,23 +2002,6 @@ class Tag(PageElement):
             else:
                 self.interesting_string_types = self.MAIN_CONTENT_STRING_TYPES
 
-<<<<<<< HEAD
-    parser_class: type[BeautifulSoup] | None
-    name: str
-    namespace: str | None
-    prefix: str | None
-    attrs: _AttributeValues
-    sourceline: int | None
-    sourcepos: int | None
-    known_xml: bool | None
-    contents: list[PageElement]
-    hidden: bool
-    interesting_string_types: set[type[NavigableString]] | None
-
-    can_be_empty_element: bool | None
-    cdata_list_attributes: dict[str, set[str]] | None
-    preserve_whitespace_tags: set[str] | None
-=======
     parser_class: Optional[type[BeautifulSoup]]
     name: str
     namespace: Optional[str]
@@ -2370,16 +2017,11 @@ class Tag(PageElement):
     can_be_empty_element: Optional[bool]
     cdata_list_attributes: Optional[Dict[str, Set[str]]]
     preserve_whitespace_tags: Optional[Set[str]]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     #: :meta private:
     parserClass = _deprecated_alias("parserClass", "parser_class", "4.0.0")
 
-<<<<<<< HEAD
-    def __deepcopy__(self, memo: dict[Any, Any], recursive: bool = True) -> Self:
-=======
     def __deepcopy__(self, memo: Dict[Any, Any], recursive: bool = True) -> Self:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """A deepcopy of a Tag is a new Tag, unconnected to the parse tree.
         Its contents are a copy of the old Tag's contents.
         """
@@ -2388,11 +2030,7 @@ class Tag(PageElement):
         if recursive:
             # Clone this tag's descendants recursively, but without
             # making any recursive function calls.
-<<<<<<< HEAD
-            tag_stack: list[Tag] = [clone]
-=======
             tag_stack: List[Tag] = [clone]
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             for event, element in self._event_stream(self.descendants):
                 if event is Tag.END_ELEMENT_EVENT:
                     # Stop appending incoming Tags to the Tag that was
@@ -2462,11 +2100,7 @@ class Tag(PageElement):
         return self.is_empty_element
 
     @property
-<<<<<<< HEAD
-    def string(self) -> str | None:
-=======
     def string(self) -> Optional[str]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Convenience property to get the single string within this
         `Tag`, assuming there is just one.
 
@@ -2545,11 +2179,7 @@ class Tag(PageElement):
 
     strings = property(_all_strings)
 
-<<<<<<< HEAD
-    def insert(self, position: int, *new_children: _InsertableElement) -> list[PageElement]:
-=======
     def insert(self, position: int, *new_children: _InsertableElement) -> List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Insert one or more new PageElements as a child of this `Tag`.
 
         This works similarly to :py:meth:`list.insert`, except you can insert
@@ -2562,21 +2192,13 @@ class Tag(PageElement):
 
         :return The newly inserted PageElements.
         """
-<<<<<<< HEAD
-        inserted: list[PageElement] = []
-=======
         inserted: List[PageElement] = []
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         for new_child in new_children:
             inserted.extend(self._insert(position, new_child))
             position += 1
         return inserted
 
-<<<<<<< HEAD
-    def _insert(self, position: int, new_child: _InsertableElement) -> list[PageElement]:
-=======
     def _insert(self, position: int, new_child: _InsertableElement) -> List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         if new_child is None:
             raise ValueError("Cannot insert None into a tag.")
         if new_child is self:
@@ -2634,11 +2256,7 @@ class Tag(PageElement):
         if position >= len(self.contents):
             new_child.next_sibling = None
 
-<<<<<<< HEAD
-            parent: Tag | None = self
-=======
             parent: Optional[Tag] = self
->>>>>>> e889c409875786212905e418415b31ba1767bc05
             parents_next_sibling = None
             while parents_next_sibling is None and parent is not None:
                 parents_next_sibling = parent.next_sibling
@@ -2691,11 +2309,7 @@ class Tag(PageElement):
         ": :meta private:"
         return self.unwrap()
 
-<<<<<<< HEAD
-    def append(self, tag: _InsertableElement) -> PageElement|list[PageElement]:
-=======
     def append(self, tag: _InsertableElement) -> PageElement|List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Appends the given `PageElement` to the contents of this `Tag`.
 
         :param tag: A PageElement. If this is another BeautifulSoup
@@ -2712,11 +2326,7 @@ class Tag(PageElement):
         else:
             return inserted[0]
 
-<<<<<<< HEAD
-    def extend(self, tags: Iterable[_InsertableElement] | Tag) -> list[PageElement]:
-=======
     def extend(self, tags: Union[Iterable[_InsertableElement], Tag]) -> List[PageElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Appends one or more objects to the contents of this
         `Tag`.
 
@@ -2747,11 +2357,7 @@ class Tag(PageElement):
             # the original list. Make a list that won't change.
             tag_list = list(tags)
 
-<<<<<<< HEAD
-        results: list[PageElement] = []
-=======
         results: List[PageElement] = []
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         for tag in tag_list:
             appended = self.append(tag)
             if isinstance(appended, list):
@@ -2830,13 +2436,8 @@ class Tag(PageElement):
         raise ValueError("Tag.index: element not in tag")
 
     def get(
-<<<<<<< HEAD
-        self, key: str, default: _AttributeValue | None = None
-    ) -> _AttributeValue | None:
-=======
         self, key: str, default: Optional[_AttributeValue] = None
     ) -> Optional[_AttributeValue]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Returns the value of the 'key' attribute for the tag, or
         the value given for 'default' if it doesn't have that
         attribute.
@@ -2848,11 +2449,7 @@ class Tag(PageElement):
         return self.attrs.get(key, default)
 
     def get_attribute_list(
-<<<<<<< HEAD
-        self, key: str, default: AttributeValueList | None = None
-=======
         self, key: str, default: Optional[AttributeValueList] = None
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> AttributeValueList:
         """The same as get(), but always returns a (possibly empty) list.
 
@@ -2921,11 +2518,7 @@ class Tag(PageElement):
         recursive: bool = True,
         *,
         string: _StrainableString,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeNavigableStrings:
         ...
@@ -2937,11 +2530,7 @@ class Tag(PageElement):
         attrs: None = None,
         recursive: bool = True,
         string: None = None,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -2953,11 +2542,7 @@ class Tag(PageElement):
         attrs: _StrainableAttributes,
         recursive: bool = True,
         string: None = None,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -2966,17 +2551,10 @@ class Tag(PageElement):
     def __call__(
         self,
         name: _FindMethodName,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        recursive: bool = True,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         recursive: bool = True,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -2984,21 +2562,12 @@ class Tag(PageElement):
     def __call__(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        recursive: bool = True,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _SomeTags | _SomeNavigableStrings | _QueryResults:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         recursive: bool = True,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_SomeTags,_SomeNavigableStrings,_QueryResults]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Calling a Tag like a function is the same as calling its
         find_all() method.
 
@@ -3006,11 +2575,7 @@ class Tag(PageElement):
         """
         return self._find_all(name, attrs, string, limit, self._generator_for_recursive(recursive), **kwargs)
 
-<<<<<<< HEAD
-    def __getattr__(self, subtag: str) -> Tag | None:
-=======
     def __getattr__(self, subtag: str) -> Optional[Tag]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Calling tag.subtag is the same as calling tag.find(name="subtag")"""
         # print("Getattr %s.%s" % (self.__class__, tag))
         result: _AtMostOneElement
@@ -3033,11 +2598,7 @@ class Tag(PageElement):
             )
         return result
 
-<<<<<<< HEAD
-    def __eq__(self, other: object) -> bool:
-=======
     def __eq__(self, other: Any) -> bool:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Returns true iff this Tag has the same name, the same attributes,
         and the same contents (recursively) as `other`."""
         if self is other:
@@ -3058,11 +2619,7 @@ class Tag(PageElement):
                 return False
         return True
 
-<<<<<<< HEAD
-    def __ne__(self, other: object) -> bool:
-=======
     def __ne__(self, other: Any) -> bool:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Returns true iff this Tag is not identical to `other`,
         as defined in __eq__."""
         return not self == other
@@ -3076,11 +2633,7 @@ class Tag(PageElement):
     def encode(
         self,
         encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
-<<<<<<< HEAD
-        indent_level: int | None = None,
-=======
         indent_level: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         formatter: _FormatterOrName = "minimal",
         errors: str = "xmlcharrefreplace",
     ) -> bytes:
@@ -3109,17 +2662,10 @@ class Tag(PageElement):
 
     def decode(
         self,
-<<<<<<< HEAD
-        indent_level: int | None = None,
-        eventual_encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
-        formatter: _FormatterOrName = "minimal",
-        iterator: Iterator[PageElement] | None = None,
-=======
         indent_level: Optional[int] = None,
         eventual_encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
         formatter: _FormatterOrName = "minimal",
         iterator: Optional[Iterator[PageElement]] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> str:
         """Render this `Tag` and its contents as a Unicode string.
 
@@ -3223,11 +2769,7 @@ class Tag(PageElement):
             pieces.append(piece)
         return "".join(pieces)
 
-<<<<<<< HEAD
-    class _TreeTraversalEvent:
-=======
     class _TreeTraversalEvent(object):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """An internal class representing an event in the process
         of traversing a parse tree.
 
@@ -3241,13 +2783,8 @@ class Tag(PageElement):
     STRING_ELEMENT_EVENT = _TreeTraversalEvent()  #: :meta private:
 
     def _event_stream(
-<<<<<<< HEAD
-        self, iterator: Iterator[PageElement] | None = None
-    ) -> Iterator[tuple[_TreeTraversalEvent, PageElement]]:
-=======
         self, iterator: Optional[Iterator[PageElement]] = None
     ) -> Iterator[Tuple[_TreeTraversalEvent, PageElement]]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Yield a sequence of events that can be used to reconstruct the DOM
         for this element.
 
@@ -3263,11 +2800,7 @@ class Tag(PageElement):
         :param iterator: An alternate iterator to use when traversing
          the tree.
         """
-<<<<<<< HEAD
-        tag_stack: list[Tag] = []
-=======
         tag_stack: List[Tag] = []
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
         iterator = iterator or self.self_and_descendants
 
@@ -3412,15 +2945,9 @@ class Tag(PageElement):
 
     def prettify(
         self,
-<<<<<<< HEAD
-        encoding: _Encoding | None = None,
-        formatter: _FormatterOrName = "minimal",
-    ) -> str | bytes:
-=======
         encoding: Optional[_Encoding] = None,
         formatter: _FormatterOrName = "minimal",
     ) -> Union[str, bytes]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Pretty-print this `Tag` as a string or bytestring.
 
         :param encoding: The encoding of the bytestring, or None if you want Unicode.
@@ -3436,11 +2963,7 @@ class Tag(PageElement):
 
     def decode_contents(
         self,
-<<<<<<< HEAD
-        indent_level: int | None = None,
-=======
         indent_level: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         eventual_encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
         formatter: _FormatterOrName = "minimal",
     ) -> str:
@@ -3468,11 +2991,7 @@ class Tag(PageElement):
 
     def encode_contents(
         self,
-<<<<<<< HEAD
-        indent_level: int | None = None,
-=======
         indent_level: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
         formatter: _FormatterOrName = "minimal",
     ) -> bytes:
@@ -3495,11 +3014,7 @@ class Tag(PageElement):
         self,
         encoding: _Encoding = DEFAULT_OUTPUT_ENCODING,
         prettyPrint: bool = False,
-<<<<<<< HEAD
-        indentLevel: int | None = 0,
-=======
         indentLevel: Optional[int] = 0,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ) -> bytes:
         """Deprecated method for BS3 compatibility.
 
@@ -3562,11 +3077,7 @@ class Tag(PageElement):
         name: None,
         attrs: _StrainableAttributes,
         recursive: bool = True,
-<<<<<<< HEAD
-        string: _StrainableString | None = None,
-=======
         string: Optional[_StrainableString] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _AtMostOneTag:
         ...
@@ -3579,15 +3090,9 @@ class Tag(PageElement):
     def find(
         self,
         name: _FindMethodName,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        recursive: bool = True,
-        string: _StrainableString | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         recursive: bool = True,
         string: Optional[_StrainableString] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _AtMostOneTag:
         ...
@@ -3598,19 +3103,11 @@ class Tag(PageElement):
     def find(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        recursive: bool = True,
-        string: _StrainableString | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _AtMostOneTag | _AtMostOneNavigableString | _AtMostOneElement:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         recursive: bool = True,
         string: Optional[_StrainableString] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_AtMostOneTag,_AtMostOneNavigableString,_AtMostOneElement]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Look in the children of this PageElement and find the first
         PageElement that matches the given criteria.
 
@@ -3651,11 +3148,7 @@ class Tag(PageElement):
         recursive: bool = True,
         *,
         string: _StrainableString,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeNavigableStrings:
         ...
@@ -3669,11 +3162,7 @@ class Tag(PageElement):
         attrs: None = None,
         recursive: bool = True,
         string: None = None,
-<<<<<<< HEAD
-        limit: int | None = None,
-=======
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -3687,13 +3176,8 @@ class Tag(PageElement):
         name: None,
         attrs: _StrainableAttributes,
         recursive: bool = True,
-<<<<<<< HEAD
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-=======
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -3706,17 +3190,10 @@ class Tag(PageElement):
     def find_all(
         self,
         name: _FindMethodName,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        recursive: bool = True,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-=======
         attrs: Optional[_StrainableAttributes] = None,
         recursive: bool = True,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         **kwargs: _StrainableAttribute,
     ) -> _SomeTags:
         ...
@@ -3727,21 +3204,12 @@ class Tag(PageElement):
     def find_all(
         self,
         name: _OptionalFindMethodName = None,
-<<<<<<< HEAD
-        attrs: _StrainableAttributes | None = None,
-        recursive: bool = True,
-        string: _StrainableString | None = None,
-        limit: int | None = None,
-        **kwargs: _StrainableAttribute,
-    ) -> _SomeTags | _SomeNavigableStrings:
-=======
         attrs: Optional[_StrainableAttributes] = None,
         recursive: bool = True,
         string: Optional[_StrainableString] = None,
         limit: Optional[int] = None,
         **kwargs: _StrainableAttribute,
     ) -> Union[_SomeTags,_SomeNavigableStrings]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Look in the children of this `PageElement` and find all
         `PageElement` objects that match the given criteria.
 
@@ -3823,13 +3291,8 @@ class Tag(PageElement):
 
     # CSS selector code
     def select_one(
-<<<<<<< HEAD
-        self, selector: str, namespaces: dict[str, str] | None = None, **kwargs: Any
-    ) -> Tag | None:
-=======
         self, selector: str, namespaces: Optional[Dict[str, str]] = None, **kwargs: Any
     ) -> Optional[Tag]:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Perform a CSS selection operation on the current element.
 
         :param selector: A CSS selector.
@@ -3847,11 +3310,7 @@ class Tag(PageElement):
     def select(
         self,
         selector: str,
-<<<<<<< HEAD
-        namespaces: dict[str, str] | None = None,
-=======
         namespaces: Optional[Dict[str, str]] = None,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         limit: int = 0,
         **kwargs: Any,
     ) -> ResultSet[Tag]:
@@ -3909,31 +3368,18 @@ class Tag(PageElement):
 
 _PageElementT = TypeVar("_PageElementT", bound=PageElement)
 
-<<<<<<< HEAD
-class ResultSet(list[_PageElementT], Generic[_PageElementT]):
-=======
 class ResultSet(List[_PageElementT], Generic[_PageElementT]):
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     """A ResultSet is a list of `PageElement` objects, gathered as the result
     of matching an :py:class:`ElementFilter` against a parse tree. Basically, a list of
     search results.
     """
 
-<<<<<<< HEAD
-    source: ElementFilter | None
-
-    def __init__(
-        self, source: ElementFilter | None, result: Iterable[_PageElementT] = ()
-    ) -> None:
-        super().__init__(result)
-=======
     source: Optional[ElementFilter]
 
     def __init__(
         self, source: Optional[ElementFilter], result: Iterable[_PageElementT] = ()
     ) -> None:
         super(ResultSet, self).__init__(result)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         self.source = source
 
     def __getattr__(self, key: str) -> None:
@@ -3946,8 +3392,4 @@ class ResultSet(List[_PageElementT], Generic[_PageElementT]):
 # import SoupStrainer itself into this module to preserve the
 # backwards compatibility of anyone who imports
 # bs4.element.SoupStrainer.
-<<<<<<< HEAD
-from bs4.filter import SoupStrainer
-=======
 from bs4.filter import SoupStrainer # noqa: E402
->>>>>>> e889c409875786212905e418415b31ba1767bc05

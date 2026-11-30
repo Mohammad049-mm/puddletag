@@ -3,13 +3,8 @@ from __future__ import annotations
 from importlib.metadata import version
 
 __all__ = [
-<<<<<<< HEAD
-    "extract_from_urllib3",
-    "inject_into_urllib3",
-=======
     "inject_into_urllib3",
     "extract_from_urllib3",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 ]
 
 import typing

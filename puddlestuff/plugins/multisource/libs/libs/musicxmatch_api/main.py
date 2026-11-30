@@ -2,11 +2,8 @@ import base64
 import hashlib
 import hmac
 import json
-<<<<<<< HEAD
-=======
 
 
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 import re
 import urllib
 from datetime import datetime

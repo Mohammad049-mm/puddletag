@@ -855,7 +855,10 @@ class MockTag:
             del (self[key])
 
     def get(self, key, default=None):
-        return self.get(key, default)
+        try:
+            return self[key]
+        except KeyError:
+            return default
 
     def items(self):
         return [(key, self[key]) for key in self]

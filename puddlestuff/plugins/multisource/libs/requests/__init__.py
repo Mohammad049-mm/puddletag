@@ -70,11 +70,7 @@ def check_compatibility(
         urllib3_version_list.append("0")
 
     # Check urllib3 for compatibility.
-<<<<<<< HEAD
-    major, minor, patch = urllib3_version_list
-=======
     major, minor, patch = urllib3_version_list  # noqa: F811
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     major, minor, patch = int(major), int(minor), int(patch)
     # urllib3 >= 1.21.1
     assert major >= 1
@@ -190,13 +186,8 @@ from .sessions import Session, session
 from .status_codes import codes
 
 __all__ = (
-<<<<<<< HEAD
-    "ConnectTimeout",
-    "ConnectionError",
-=======
     "ConnectionError",
     "ConnectTimeout",
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     "HTTPError",
     "JSONDecodeError",
     "PreparedRequest",

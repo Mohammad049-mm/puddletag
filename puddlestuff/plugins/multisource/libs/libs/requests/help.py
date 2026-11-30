@@ -56,13 +56,9 @@ def _implementation():
             implementation_version = "".join(
                 [implementation_version, sys.pypy_version_info.releaselevel]  # type: ignore[attr-defined]
             )
-<<<<<<< HEAD
-    elif implementation == "Jython" or implementation == "IronPython":
-=======
     elif implementation == "Jython":
         implementation_version = platform.python_version()  # Complete Guess
     elif implementation == "IronPython":
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         implementation_version = platform.python_version()  # Complete Guess
     else:
         implementation_version = "Unknown"

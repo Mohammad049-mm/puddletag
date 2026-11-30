@@ -1,28 +1,5 @@
 """CSS selector structure items."""
 from __future__ import annotations
-<<<<<<< HEAD
-
-import copyreg
-from collections.abc import Iterable, Iterator, Mapping
-from enum import Enum
-from re import Pattern
-from typing import Any, TypeVar, overload
-
-from . import util
-from .pretty import pretty
-
-__all__ = (
-    'CustomSelectors',
-    'Namespaces',
-    'Selector',
-    'SelectorAttribute',
-    'SelectorContains',
-    'SelectorLang',
-    'SelectorList',
-    'SelectorNth',
-    'SelectorNull',
-    'SelectorTag'
-=======
 from enum import Enum
 import copyreg
 from .pretty import pretty
@@ -40,7 +17,6 @@ __all__ = (
     'SelectorList',
     'Namespaces',
     'CustomSelectors'
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 
 SEL_EMPTY = 0x1
@@ -99,11 +75,7 @@ class Immutable:
 
         return cls
 
-<<<<<<< HEAD
-    def __eq__(self, other: object) -> bool:
-=======
     def __eq__(self, other: Any) -> bool:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Check equaling in a non-recursive manner."""
 
         stack: list[tuple[Immutable, Any]] = [(self, other)]
@@ -134,11 +106,7 @@ class Immutable:
                     return False
         return True
 
-<<<<<<< HEAD
-    def __ne__(self, other: object) -> bool:
-=======
     def __ne__(self, other: Any) -> bool:
->>>>>>> e889c409875786212905e418415b31ba1767bc05
         """Not equal."""
 
         return not self.__eq__(other)
@@ -198,23 +166,8 @@ class Selector(Immutable):
     """Selector."""
 
     __slots__ = (
-<<<<<<< HEAD
-        '_hash',
-        'attributes',
-        'classes',
-        'contains',
-        'flags',
-        'ids',
-        'lang',
-        'nth',
-        'rel_type',
-        'relation',
-        'selectors',
-        'tag'
-=======
         'tag', 'ids', 'classes', 'attributes', 'nth', 'selectors',
         'relation', 'rel_type', 'contains', 'lang', 'flags', '_hash'
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     )
 
     tag: SelectorTag | None
@@ -272,11 +225,7 @@ Null = SelectorNull.null
 class SelectorTag(Immutable):
     """Selector tag."""
 
-<<<<<<< HEAD
-    __slots__ = ("_hash", "name", "prefix")
-=======
     __slots__ = ("name", "prefix", "_hash")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     name: str
     prefix: str | None
@@ -290,11 +239,7 @@ class SelectorTag(Immutable):
 class SelectorAttribute(Immutable):
     """Selector attribute rule."""
 
-<<<<<<< HEAD
-    __slots__ = ("_hash", "attribute", "ignore_case", "inverse", "pattern", "prefix", "xml_type_pattern")
-=======
     __slots__ = ("attribute", "prefix", "pattern", "xml_type_pattern", "inverse", "ignore_case", "_hash")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     attribute: str
     prefix: str
@@ -332,11 +277,7 @@ class SelectorAttribute(Immutable):
 class SelectorContains(Immutable):
     """Selector contains rule."""
 
-<<<<<<< HEAD
-    __slots__ = ("_hash", "own", "text")
-=======
     __slots__ = ("text", "own", "_hash")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     text: tuple[str, ...]
     own: bool
@@ -350,11 +291,7 @@ class SelectorContains(Immutable):
 class SelectorNth(Immutable):
     """Selector nth type."""
 
-<<<<<<< HEAD
-    __slots__ = ("_hash", "a", "b", "last", "n", "of_type", "selectors")
-=======
     __slots__ = ("a", "n", "b", "of_type", "last", "selectors", "_hash")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     a: int
     n: bool
@@ -379,11 +316,7 @@ class SelectorNth(Immutable):
 class SelectorLang(Immutable):
     """Selector language rules."""
 
-<<<<<<< HEAD
-    __slots__ = ("_hash", "languages")
-=======
     __slots__ = ("languages", "_hash",)
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     languages: tuple[str, ...]
 
@@ -411,11 +344,7 @@ class SelectorLang(Immutable):
 class SelectorList(Immutable):
     """Selector list."""
 
-<<<<<<< HEAD
-    __slots__ = ("_hash", "count", "is_html", "is_not", "selectors")
-=======
     __slots__ = ("selectors", "is_not", "is_html", "count", "_hash")
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 
     selectors: tuple[Selector | SelectorNull, ...]
     is_not: bool

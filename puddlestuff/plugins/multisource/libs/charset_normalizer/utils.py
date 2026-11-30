@@ -5,41 +5,13 @@ import logging
 import unicodedata
 from bisect import bisect_right
 from codecs import IncrementalDecoder
-<<<<<<< HEAD
-from collections.abc import Generator
-
-from .constant import (
-    _ACCENT_KEYWORDS,
-    _ACCENTUATED,
-    _ARABIC,
-    _ARABIC_ISOLATED_FORM,
-    _CJK,
-    _HALFWIDTH_KATAKANA,
-    _HANGUL,
-    _HIRAGANA,
-    _IANA_NAMES,
-    _KATAKANA,
-    _KNOWN_MB_DECODERS,
-    _LATIN,
-    _LIGATURE,
-    _MULTIBYTE_SEARCH_RADIUS,
-    _SECONDARY_RANGE_NAMES,
-    _SENTENCE_OPEN_PUNCTUATION,
-    _SINGLE_BYTE_DECODERS,
-    _SUPERSCRIPT,
-    _THAI,
-    COMMON_CJK_CHARACTERS,
-=======
 from typing import Generator
 
 from .constant import (
->>>>>>> e889c409875786212905e418415b31ba1767bc05
     ENCODING_MARKS,
     IANA_SUPPORTED_SIMILAR,
     RE_POSSIBLE_ENCODING_INDICATION,
     UNICODE_RANGES_COMBINED,
-<<<<<<< HEAD
-=======
     _SECONDARY_RANGE_NAMES,
     COMMON_CJK_CHARACTERS,
     _LATIN,
@@ -60,7 +32,6 @@ from .constant import (
     _SINGLE_BYTE_DECODERS,
     _IANA_NAMES,
     _MULTIBYTE_SEARCH_RADIUS,
->>>>>>> e889c409875786212905e418415b31ba1767bc05
 )
 
 
