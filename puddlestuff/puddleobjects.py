@@ -3,6 +3,7 @@ Contains objects used throughout puddletag
 """
 
 import errno
+import hashlib
 import json
 import logging
 import os
@@ -12,6 +13,7 @@ import stat
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
+from contextlib import contextmanager
 from copy import copy, deepcopy
 from functools import partial, total_ordering
 from glob import glob
@@ -141,6 +143,21 @@ class CoverButton(QPushButton):
 LOCK_WAIT_MS = 5000
 
 
+@contextmanager
+def save_lock(filename):
+    """Held from a save's read of filename to its rename: another
+    puddletag saving the file meanwhile waits, then reads what this one
+    wrote. After LOCK_WAIT_MS it goes on without the lock, and logs it."""
+    lock = QLockFile(os.path.realpath(filename) + '.lock')
+    if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
+        logging.warning(f'Saving {filename} without waiting any longer for another '
+                        f'puddletag, which has been saving it for {LOCK_WAIT_MS // 1000} seconds')
+    try:
+        yield
+    finally:
+        lock.unlock()
+
+
 def write_atomic(path, text, encoding=None):
     """Writes text to path whole or not at all, through a new file beside
     it that is then renamed over it: a save that fails, or is cut short,
@@ -231,8 +248,13 @@ class PuddleConfig(object):
         elif getint or isinstance(default, int):
             try:
                 return int(value)
+            except ValueError:
+                return default
             except TypeError:
-                return list(map(int, value))
+                try:
+                    return list(map(int, value))
+                except (TypeError, ValueError):
+                    return default
         else:
             if value is None:
                 return default
@@ -362,11 +384,7 @@ class PuddleConfig(object):
 
         # Held from the read to the rename: another puddletag saving this
         # file meanwhile waits, then reads what this one wrote.
-        lock = QLockFile(os.path.realpath(filename) + '.lock')
-        if not lock.tryLock(LOCK_WAIT_MS) and lock.error() == QLockFile.LockError.LockFailedError:
-            logging.warning(f'Saving {filename} without waiting any longer for another '
-                            f'puddletag, which has been saving it for {LOCK_WAIT_MS // 1000} seconds')
-        try:
+        with save_lock(filename):
             merged = self._read()
             if merged is None:
                 merged = deepcopy(self._ondisk)
@@ -389,8 +407,6 @@ class PuddleConfig(object):
             # as it is.
             text = json.dumps(merged, indent=2)
             write_atomic(filename, text)
-        finally:
-            lock.unlock()
 
         # Take on what the other writers saved, keeping the section dicts
         # callers may hold.
@@ -892,6 +908,28 @@ def settaglist(tags):
     write_atomic(filename, '\n'.join(sorted([z for z in tags if not z.startswith('__')])))
 
 
+# The default actions puddletag 2.5.0 copied, in the INI format it shipped
+# them in, by the SHA-256 of their bytes: the resource that replaces each.
+OLD_DEFAULT_ACTIONS = {
+    '7b8d925725182e604ac041f70cb64fb25f46b36cf2df7ff464dcf33500893758': 'data:./caseconversion.action',
+    'da43a6bbe2ee9ecd199a556d0e19b800a599ac718d4a21d81fe140b1c9d7c00d': 'data:./standard.action',
+}
+
+
+def replace_old_default_actions(files):
+    """Rewrites each file that is, byte for byte, a default action 2.5.0
+    copied with this version's default, so it isn't taken for a damaged
+    file. Any other file is left as it is."""
+    for filename in files:
+        try:
+            with open(filename, 'rb') as f:
+                digest = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            continue
+        if digest in OLD_DEFAULT_ACTIONS:
+            write_atomic(filename, open_resourcefile(OLD_DEFAULT_ACTIONS[digest]).read())
+
+
 def action_files():
     """Returns the paths of the action files, in the order the user keeps
     them. On the first run, copies the default actions into ACTIONDIR."""
@@ -906,6 +944,7 @@ def action_files():
     os.makedirs(ACTIONDIR, exist_ok=True)
 
     files = sorted(glob(os.path.join(ACTIONDIR, '*.action')))
+    replace_old_default_actions(files)
     if firstrun and not files:
         filenames = ['data:./caseconversion.action', 'data:./standard.action']
         files = list(map(open_resourcefile, filenames))

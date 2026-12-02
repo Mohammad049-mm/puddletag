@@ -27,6 +27,7 @@ from .. import audioinfo
 from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
 from ..findfunc import FuncError
 from ..functions import replace_regex
+<<<<<<< HEAD
 from ..puddleobjects import (
     ListBox,
     ListButtons,
@@ -48,6 +49,14 @@ from ..tagsources import (
     write_log,
 )
 from ..util import split_by_field, to_string, translate
+=======
+from ..puddleobjects import (create_buddy, get_icon, winsettings,
+                            ListBox, ListButtons, OKCancel, PuddleConfig, PuddleThread)
+from ..tagsources import (DEFAULT_USERAGENT, current_useragent, tagsources, status_obj, set_useragent,
+                         write_log, RetrievalError, mp3tag, SubmissionError)
+from ..util import (split_by_field, to_string, translate)
+
+>>>>>>> upstream/master
 from .releasewidget import ReleaseWidget, default_albumpattern
 
 pyqtRemoveInputHook()
@@ -519,8 +528,8 @@ class SettingsDialog(QWidget):
         albumformat = cparser.get('tagsources', 'albumpattern', default_albumpattern)
         self._albumdisp.setText(albumformat)
 
-        self._ua.setText(cparser.get('tagsources',
-                                     'useragent', DEFAULT_USERAGENT))
+        self._ua.setText(current_useragent(cparser.get('tagsources',
+                                                       'useragent', DEFAULT_USERAGENT)))
 
         self.albumBound.setValue(
             cparser.get('tagsources', 'album_bound', 70, True))
@@ -562,10 +571,7 @@ def load_source_prefs(name, preferences):
             default = option[2][2]
         else:
             default = option[2]
-        try:
-            ret.append(cparser.get(name, option[0], default))
-        except (TypeError, ValueError):
-            ret.append(default)
+        ret.append(cparser.get(name, option[0], default))
     return ret
 
 

@@ -338,9 +338,9 @@ def test_change_made_in_the_data_is_saved(tmp_path):
 
 
 def test_one_changed_to_true_is_saved(tmp_path):
-    # The docs are silent: a 1 set to True is a change and is saved (the
-    # launcher's migration of old check states does this), as the
-    # maintainer decided. Synthetic.
+    # The docs are silent: a 1 set to True is a change and is saved
+    # (2.5.0 saved check boxes as numbers), as the maintainer decided.
+    # Synthetic.
     path = tmp_path / 'puddletag.conf'
     path.write_text(json.dumps({'autonumbering': {'restart': 1}}))
     config = PuddleConfig(str(path))
@@ -617,3 +617,27 @@ def test_read_only_settings_file_is_left_alone(tmp_path):
     assert on_disk(path) == {'s': {'k': 0}}
     assert stat.S_IMODE(os.stat(path).st_mode) == 0o444
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
+
+
+@pytest.mark.parametrize('value', [['x'], None, {'a': 1}, 'big'],
+                         ids=['list_of_text', 'null', 'object', 'text'])
+def test_number_it_cannot_read_reads_as_the_default(tmp_path, value):
+    # The docs are silent: a setting read as a number whose saved value
+    # isn't one (a hand edit) reads as its default, as a tag source's
+    # preferences already do, as the maintainer decided. Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'table': {'fontsize': value}}))
+    config = PuddleConfig(str(path))
+
+    assert config.get('table', 'fontsize', 0, True) == 0
+    assert config.get('table', 'fontsize', 7) == 7
+
+
+def test_list_of_numbers_still_reads_as_numbers(tmp_path):
+    # The docs are silent: a list read as numbers (the colours) gives the
+    # numbers, as puddletag does now. Synthetic.
+    path = tmp_path / 'puddletag.conf'
+    path.write_text(json.dumps({'table': {'preview_color': [192, '255', 192]}}))
+    config = PuddleConfig(str(path))
+
+    assert config.get('table', 'preview_color', [0, 0, 0], True) == [192, 255, 192]
