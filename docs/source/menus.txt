@@ -1,0 +1,379 @@
+:tocdepth: 2
+
+Menus
+=====
+
+File
+----
+Open Folder (Ctrl+O)
+^^^^^^^^^^^^^^^^^^^^
+
+Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned off by default (use the :ref:`Preferences <subfolders>` dialog to enable).
+
+Add Folder
+^^^^^^^^^^^
+Works as Open Folder, but instead of replacing the File-View's contents, appends the newly loaded files.
+
+Load playlist
+^^^^^^^^^^^^^
+Opens a dialog to import an m3u playlist into puddletag. The playlist's files are added after the files already shown.
+
+Save playlist
+^^^^^^^^^^^^^
+Save's the selected files of the File_view to a playlist, or every file when none is selected. The format to write for the extended info can be set in :ref:`Preferences <playlist>`.
+
+Save (Ctrl+S)
+^^^^^^^^^^^^^
+Save's whatever's currently entered in the Tag Panel to the selected files. Be aware if previews have been enabled (for eg. via tag sources) then nothing will get written. Only the preview will get updated.
+
+Play (Ctrl+P)
+^^^^^^^^^^^^^
+Play's the currently selected files using the player defined in Preferences.
+
+Remove from List
+^^^^^^^^^^^^^^^^
+Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them.
+
+Move to Trash (Del)
+^^^^^^^^^^^^^^^^^^^
+Moves the selected files to the trash, from where your file manager can restore them. puddletag asks first, unless that confirmation is turned off in :ref:`Edit->Preferences->Confirmations <confirmations_prefs>`. A file that can't be moved to the trash stays where it is, and puddletag says why.
+
+Refresh (F5)
+^^^^^^^^^^^^
+Refreshes the files currently loaded in the File-View. If any directories are loaded, they'll be re-read and checked for new files.
+
+Refresh Selected
+^^^^^^^^^^^^^^^^
+Re-reads the folders of the selected files: new files in them are added and deleted ones are removed. The other loaded folders are left as they are.
+
+Unload Everything
+^^^^^^^^^^^^^^^^^
+Clear's the File-View and unloads any files/directories that have been imported.
+
+Exit (Ctrl+Q)
+^^^^^^^^^^^^^
+Closes puddletag.
+
+Edit
+----
+
+Undo (Ctrl+Z)
+^^^^^^^^^^^^^
+Undoes the last edit. Note that the undo history is cleared when a new folder is imported using *Open Folder*, by *Refresh* and by *Unload Everything* (but not by *Add Folder*), and some things like moving files to the trash cannot be undone (restore them from the trash with your file manager). When there's nothing left to undo, Undo is greyed out. If a file can't be written, puddletag says so as it does for any write and goes on with the other files; the files it couldn't restore stay in the undo history, so Undo stays available: fix the file (its permissions, say) and undo again.
+
+.. _extended_tags_menu:
+
+Extended Tags
+^^^^^^^^^^^^^
+Open's the Extended Tags Dialog. With it you can edit/see all the supported fields in a file.
+
+Properties
+^^^^^^^^^^
+Shows the first selected file's format information like filetype, version, etc.
+
+Cut (Ctrl+X)
+^^^^^^^^^^^^
+Works like Copy Selection, but removes the selected fields.
+
+Copy Selection (Ctrl+C)
+^^^^^^^^^^^^^^^^^^^^^^^
+Copies the selected cells to the clipboard.
+
+Copy All Fields (Ctrl+Shift+C)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Copies the complete tag of the selected files. Note that only supported fields (I'm looking at you ID3) are copied. If the copied data is over 5 MB (covers can make it so), puddletag asks first: Yes copies everything, No (or Esc) copies nothing, and "Copy without images" copies the fields only.
+
+Paste (Ctrl+V)
+^^^^^^^^^^^^^^
+Pastes the copied/cut fields onto the selected files. If you have more files selected than the number of tags copied, then the pasting restarts from the first tag copied.
+E.g say you copied the **artist** and **title** fields of ten files before.
+
+* Pasting the copied tags onto 1 file will result in the first copied tag being written to that one file.
+* Having five files selected will result in the first five copied tags being written to the selected files.
+* If you have 15 files selected. All ten tags in the clipboard will get written the first selection. Following which, the first five copied tags will get written to the rest of the selected files.
+
+Paste Onto Selection
+^^^^^^^^^^^^^^^^^^^^
+Works just like Paste, but with an important caveat. The tags you copied will be pasted *onto* the selected cells. If, for example, you'd copied the **artist** and **album** fields of a single file before, but now have the title and originalartist fields selected. The copied value in **artist** field will get to written to the **title** field and the copied **album** value will get written to the **originalartist** field.
+
+The same rules apply as with Paste, but the pasting isn't restarted for individual files. ie. If you've copied two fields before, but have four cells selected. The values will only get written to the first two selected cells.
+
+Remove Tag (Ctrl+R)
+^^^^^^^^^^^^^^^^^^^
+Removes the tags of selected files. For MP3, AIFF, DSF and DSDIFF files those are the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays: **Tag Tools > Remove APEv2 Tag** removes it. Note that although this operation can be undone, the tag is not restored as it was before: a new one is created, and only supported fields are restored.
+
+.. _select_next:
+
+Select Next Dir (Ctrl+N)
+^^^^^^^^^^^^^^^^^^^^^^^^
+Select a file. Invoke this menu item. All the files with the same \_\_dirpath will be selected. Invoke this menu item again, then puddletag will pick the first file (going down in the File-View) with a different \_\_dirpath to those selected and select all files with **that** \_\_dirpath.
+
+If you have multiple files with differing \_\_dirpaths selected then puddletag will select all the files belonging to those \_\_dirpaths. It will **not** do anything if you invoke this menu item again though.
+
+Select Previous Dir (Ctrl+Shift+N)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Does what the previous menu item does except it checks for the first differing file by going **up** in the File-View.
+
+Invert selection (Ctrl+Shift+A)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Selects all the cells that aren't currently selected. Deselects those that are.
+
+Select Column (Meta+Alt+C)
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+Selects the column of whichever cell you last selected.
+
+Select All (Ctrl+A)
+^^^^^^^^^^^^^^^^^^^
+It's obvious if you think about it.
+
+Move Selected Up (Ctrl+KP+) (KP=Keypad)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Moves the selected files up one row in the File-View.
+
+Move Selected Down (Ctrl+KP-)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Moves the selected files down one row in the File-View. Dragging the selected
+files onto another row while holding Meta (the Windows key; Control on macOS)
+moves them there: dragged onto a row below them they land after it, onto a row
+above them they land before it.
+
+Increase Font Size (Ctrl+Shift+KP+)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Increases the File-View font.
+
+Decrease Font (Ctrl+Shift+KP-)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Increases the File-View font, but in reverse.
+
+Preferences
+^^^^^^^^^^^
+Opens the Preferences dialog.
+
+Convert
+-------
+
+.. _menus_file_to_tag:
+
+File->Tag (Ctrl+T)
+^^^^^^^^^^^^^^^^^^
+Convert the selected files to tags using the pattern in the Pattern Combo. Some examples:
+
++ Invoking File->Tag on a file with filename 'Indie Artist - No Autotune.mp3' with **%artist% - %title%** in the pattern combo will retrieve **artist=Indie Artist** and **title=No Autotune**.
++ With filename 'Wanton_character_#_something_irreligious#01' the pattern '%artist%#%title%#%track%' will get you **artist=Wanton_character_**, **title=_something_irreligious**, **track=01**. You can then use :doc:`functions <function>` to clean up the values.
++ Use **%dummy%** to match something you don't want to retrieve. Eg. '%title% - %dummy%' for 'I love autotune - Artist Doesn't Matter.mp3' would only write 'I love autotune' to the title field, whereas dummy will be forgotten.
++ A field ends where the text after it first appears: '%artist% - %title%' on 'Artist - Song - Live.mp3' gives **artist=Artist** and **title=Song - Live**, and '%title% (%artist%)' on 'some (t)itle (someartist).mp3' gives **title=some** and **artist=t)itle (someartist**.
++ A file whose name the pattern doesn't match is left as it is.
++ A function in the pattern matches any text, since it can't be run backwards. One with a single field in it sets that field to the text it matches, so the same pattern works for Tag->File and File->Tag: '%artist% - $num(%track%,2) - %title%' for 'Bob Marley & The Wailers - 01 - Positive Vibration.mp3' retrieves **artist=Bob Marley & The Wailers, track=01, title=Positive Vibration**. Any other function is treated like %dummy%.
+
+Directory names are delimited with the forward slash ('/') character.
+
++ For a file with path '/home/cpuddle/Music/Justin Bieber - Dunno/01 - Kinda Terrible.mp3' you could use a pattern like '%artist% - %album%/%track% - %title%' to retrieve the following tag, **artist=Justin Bieber, album=Dunno, track=01, title=Kinda Terrible**.
++ Each character delimits a new directory, eg. for the file with path /home/cpuddle/Music/Freshlyground/Nomvula/06 - I'd Like.mp3 you can use the following pattern to retrieve all relevant values, '%artist%/%album%/%track% - %title%' giving **artist=Freshlyground, album=Nomvula, title=I'd Like, track=06**.
++ To only match directories you need to use %dummy% for the filename part. Eg **%artist% - %album%/%dummy%** will retrieve all relevant info from the directory name, but not the filename.
+
+Tag->File (Ctrl+F)
+^^^^^^^^^^^^^^^^^^
+Uses the pattern in the Pattern Combo to carry out the :ref:`Tag to File <tag_to_filename>` function.
+
+Format
+^^^^^^
+Applies the :ref:`Format Value <format_value>` function to the selected files using the pattern in the Pattern Combo.
+
+Be careful if you have a filename cell selected, because the file will be renamed using the Pattern Combo's pattern **without** preserving extensions. So using the **%artist% - %title%** pattern as before will result in the file being renamed to 'Before The Fame - Sounds Better Than Anything After' (<- note the absence of an extension).
+
+Format leaves folder cells (such as Dirpath) alone, so it never moves a folder: Rename Directories, below, does that.
+
+Rename Directories
+^^^^^^^^^^^^^^^^^^
+Renames the selected files' directories based on the pattern in Pattern Combo.
+
+It's also a shortcut for :ref:`Tag->Dir <tag_to_dir>`.
+
+Text File->Tag
+^^^^^^^^^^^^^^
+Asks you to open a Text File with which you can then use patterns to extract tags.
+
+Clipboard->Tag
+^^^^^^^^^^^^^^
+Uses the same dialog as Text File->Tag, but preloaded with text from the clipboard.
+
+Actions
+-------
+
+Actions
+^^^^^^^
+Opens the actions dialog, with which you can edit actions. Briefly described in :ref:`Tutorial 2 <actions_tut>`.
+
+Go to parent folder
+^^^^^^^^^^^^^^^^^^^
+Opens the filesystem dock (if not already opened) and navigates to the folder which contains the selected file. This function is similar to the "Scroll to source" function found on some IDEs.
+
+Quick Actions
+^^^^^^^^^^^^^
+Opens the **Quick Actions** dialog. Quick Actions differ from Actions in that all the functions in an action is applied to the selected cells.
+
+Eg. If you have an action that converts the **artist, album** and **title** fields to Mixed Case. Now you want to apply that action to the **originalartist** and **band** fields. All you have to do is select the originalartist and band fields in the File-View, apply the Quick Action and the action will be applied to each field respectively.
+
+Functions
+^^^^^^^^^
+Opens the Functions dialog. See the :doc:`functions pages <function>` for info on individual functions.
+
+Tools
+-----
+
+.. _autonumbering_wizard:
+
+Autonumbering Wizard...
+^^^^^^^^^^^^^^^^^^^^^^^
+Opens a dialog allowing to automatically number tracks in a sequence. It's pretty self explanatory.
+
+**Restart numbering at each directory group**: Off by default. If checked, the numbering restarts for each group of tracks. The pattern, **Output field** and **Increase counter only on group change** options are shown only once it is checked.
+
+**Output field**: Instead of writing to the track field you can write the sequence to any field except the file fields (such as __filename and __path), which are refused.
+
+**Group tracks using pattern**: Enter a pattern to group the tracks by.
+
+- Eg. if you would like to number tracks by discnumber enter *%discnumber%*.
+- If you'd like to split by directory, *%__dirpath%*
+- Any valid pattern can be used, even something like *%album% - %__dirpath%*
+
+**Increase counter only on group change**: If checked, the counter will only be increased when the group changes.
+
+Eg if you split the tracks by *%__dirpath%* and output field %discnumber%. The discnumber field in each folder will be the same, increasing for each folder.
+
+All tracks in the first folder will have discnumber=1. All tracks in folder 2 will have discnumber=2 and so on.
+
+Import Music Library...
+^^^^^^^^^^^^^^^^^^^^^^^
+Open's a dialog to allow you to import a supported Music Library into puddletag to edit its tags. Only QuodLibet is supported for now.
+
+Replace
+^^^^^^^
+Open's the Functions dialog with the :ref:`Replace function<replace>`. That is all it does, nothing more.
+
+Sort By
+^^^^^^^
+See :ref:`Sort By Preferences<sort_option_prefs>`.
+
+.. _preview_mode:
+
+Preview Mode
+------------
+
+Enable Preview Mode
+^^^^^^^^^^^^^^^^^^^
+Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics.
+
+Use :ref:`Write Previews <write_preview>` to save the changes to file.
+
+Deleting tags is not allowed from within Preview Mode.
+
+If some files have previews that haven't been written, disabling Preview Mode first asks whether to discard them.
+
+In Preview Mode, Undo undoes the changes made to the previews, one at a time. Edits written to files before Preview Mode was enabled can be undone once it's disabled again. Disabling Preview Mode forgets the previews' undo history.
+
+Undo Last Clear
+^^^^^^^^^^^^^^^
+If you've cleared any previews (but not exited Preview Mode), the last one will be undone.
+
+.. _write_preview:
+    
+Write Previews
+^^^^^^^^^^^^^^
+If preview mode has been enabled and some changes were made, they'll get written to the files, and Preview Mode is disabled. A single Undo then undoes the whole write.
+
+Clear Selected Files.
+^^^^^^^^^^^^^^^^^^^^^
+Clears the selected files' previews.
+
+Clear Selected Cells
+^^^^^^^^^^^^^^^^^^^^
+Clears the selected cells' previews.
+
+Tag Tools
+---------
+
+**Please note that if you delete a tag not considered the 'official' tag (eg. When you delete APEv2 from and mp3 file) there'll be no way to undo that action. Deleting 'official' tags can be undone though. And by undo, I don't mean the tag will be restored as before. A new tag will be created with the fields puddletag remembers.**
+
+Remove APEv2 Tag
+^^^^^^^^^^^^^^^^
+Removes the APEv2 Tags in the selected files if present. Undoable for files that use APEv2 as the default tag (ie. Musepack, Wavpack and Monkey's Audio).
+
+Remove All ID3 Tags
+^^^^^^^^^^^^^^^^^^^
+Removes any ID3 tags found in the selected files. Undoable for files that use ID3 as the default tag (ie. MP3, AIFF, DSF and DSDIFF).
+
+Remove ID3v2 Tag
+^^^^^^^^^^^^^^^^
+Removes the ID3v2 tag from the selected files. Undoable for files that use ID3 as the default tag (ie. MP3, AIFF, DSF and DSDIFF).
+
+Remove ID3v1 Tag
+^^^^^^^^^^^^^^^^
+Removes the ID3v1 tag from the selected files. Undoable only for mp3 files.
+
+
+Windows
+-------
+
+Filter (F3)
+^^^^^^^^^^^
+Allows you to Filter the main-view using any :doc:`Filter Expressions <filter>`.
+
+Tag Panel
+^^^^^^^^^
+Select some files, fill in some text and save the changes (**File->Save**). Configure the fields in :ref:`Edit->Preferences->Tag Panel <tag_panel_prefs>`.
+
+.. _artwork_window:
+    
+Artwork
+^^^^^^^
+Shows the **Artwork** window with which you can edit album art. See :ref:`album_art` for more info.
+
+Filesystem
+^^^^^^^^^^
+Displays the filesystem window which lists directories. Right click on a directory and click on **Refresh Directory** to refresh it. Also in that context menu, **Show Header** will show the Filesystem header which displays extra info, and **Open in File Manager** will open the directory in the desktop's file manager.
+
+Tag Sources
+^^^^^^^^^^^
+Shows/Hides the Tag Sources dialog. See the :doc:`Tag Sources <tagsources>` page for more details.
+
+Stored Tags
+^^^^^^^^^^^
+The Stored Tags dialog displays the Tags of the currently selected files as stored on disk. Useful for when you have previews and want to see the underlying tags.
+
+Note that the files are reloaded each time the selection changes. This almost always has a performance penalty associated with it.
+
+Logs
+^^^^
+Shows/Hides the Logs dialog. Currently shows debugging information for Tag Sources. Will be expanded to include more information in future.
+
+Mass Tagging
+^^^^^^^^^^^^
+See the :doc:`Masstagging Tutorial <tut5>` for more info.
+
+Functions
+^^^^^^^^^
+Shows the Functions dialog as a tool window. Click **Apply** to apply changes to the selected files.
+
+Actions
+^^^^^^^
+Shows the Actions dialog as a tool window. Click **Apply** to apply changes to the selected files.
+
+Help
+----
+
+Report a problem
+^^^^^^^^^^^^^^^^
+Opens a bug report for puddletag's issue tracker on GitHub, filled in with your system (puddletag's version, your OS, display server and desktop, and the libraries puddletag uses) and the last steps you took in puddletag: the last 20 commands you ran, windows you opened and folders you loaded (how many files, not their names or tags). Before you see it, the report leaves out your home folder (shown as ``~``), your user name, your computer's name, email addresses and the keys you gave tag sources. Check and edit the text, then click **Open on GitHub** to finish the issue in your browser, where you describe what you expected; **Copy** puts the text on the clipboard. Nothing is sent until you submit the issue on GitHub.
+
+When something goes wrong
+^^^^^^^^^^^^^^^^^^^^^^^^^
+If puddletag runs into an error it doesn't handle, it shows the error in a message instead of closing, and writes it to its log (``~/.config/puddletag/puddletag.log``). **Show Details...** shows the full traceback; **Report a problem** opens the report above, with the error filled in. puddletag keeps running, but the command that failed may have stopped part way: check the files it was working on. If the error stops puddletag from starting, it closes once you close the message. If more errors happen while the message is open, the message counts them instead of opening another; an error that keeps happening, again and again within two seconds, is only written to the log until it stops.
+
+puddletag keeps its settings, actions and Mass Tagging profiles in files in ``~/.config/puddletag`` (``puddletag.conf`` and others) and ``~/.local/share/puddletag``. One it can't read, cut short by a crash or broken by a hand edit, is renamed with ``.bad-`` and the date and time added to its name (``puddletag.conf.bad-20261129-164500``), so nothing saves over it: puddletag goes on without what the file held, writes what was wrong to its log, and names the files it found while starting once its window is up. An empty file counts as no settings. puddletag saves each of these files whole, through a new file it renames over the old one: a save that fails, on a full disk say, or is cut short by a crash leaves the file as it was. A file that is a link stays a link, and the file it points to is saved; a file without write permission is left as it is, and the save fails. Saving a setting keeps what another running puddletag saved meanwhile. When a new version of puddletag keeps a setting in ``puddletag.conf`` differently, its first start converts what you saved, once, keeps your file as it was as ``puddletag.conf.bak`` and writes that to its log. If a conversion fails, puddletag still starts, leaves that setting as it was and writes which conversion failed to its log. A ``puddletag.conf`` saved by a newer version of puddletag is left as it is.
+
+Changing the menus and the toolbar
+----------------------------------
+puddletag reads its menus, its toolbar and the File-View's right-click menu from ``~/.config/puddletag/menus``, and its commands, with their keys, icons and tooltips, from ``~/.config/puddletag/shortcuts``. Both are JSON files you can change with a text editor; puddletag reads them when it starts. In ``menus``, each menu and each toolbar group lists its commands by their names in ``shortcuts`` (``separator`` draws a line between them); ``menuattrs`` and ``toolbarattrs`` give the order of the menus and of the toolbar's groups, and ``table`` lists the right-click menu. Its ``shortcuts`` section can give a command a key, by the command's name. A key set in :doc:`Preferences <preferences>` (Shortcuts) wins over the one in these files.
+
+When a new version of puddletag changes these files, it keeps your changes: what you added, removed, moved or changed stays as you left it, and the new version's new commands go in next to the entries they followed. Where you and the new version changed the same thing, yours stays, except that a command the new version removed goes. Your file as it was is kept beside it as ``menus.bak`` or ``shortcuts.bak``, and the log (``~/.config/puddletag/puddletag.log``) says what was merged and which of your changes couldn't be kept. A file puddletag can't read, or one from before puddletag 2.3.0, is replaced with the new version's and kept as ``.bak`` too.

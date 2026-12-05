@@ -1,0 +1,955 @@
+import logging
+import os
+from collections import defaultdict
+from copy import deepcopy
+from functools import partial
+
+from PyQt6.QtCore import QDir, QSettings, QUrl, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtGui import QAction, QDesktopServices
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDockWidget,
+    QFileDialog,
+    QFrame,
+    QLabel,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
+
+from . import (
+    action_shortcuts,
+    audioinfo,
+    bugreport,
+    confirmations,
+    constants,
+    findfunc,
+    genres,
+    m3u,
+    mainwin,
+    plugins,
+    shortcutsettings,
+    steps,
+    tagmodel,
+    tagsources,
+)
+from . import loadshortcuts as ls
+from . import bugreport, genres, m3u, mainwin, puddleobjects, steps, tagmodel
+from .audioinfo import PATH, encode_fn, lnglength, str_filesize, strlength
+from .mainwin import funcs as mainfuncs
+from .masstag import dialogs
+from .puddleobjects import (
+    PuddleConfig,
+    PuddleDock,
+    PuddleStatus,
+    errormsg,
+    get_icon,
+    progress,
+    winsettings,
+)
+from .puddlesettings import SettingsDialog, load_gen_settings, update_settings
+from .tagmodel import TagTable
+from .translations import translate
+from .util import rename_error_msg
+
+status = PuddleStatus()
+
+pyqtRemoveInputHook()
+
+# A global variable that hold the status of
+# various puddletag statuses.
+# It is passed to any and all modules that asks for it.
+# Feel free to read as much as you want from it, but
+# modify only values that you've created or that are
+# intended to be modified. This rule may be enforced
+# in the future.
+mainfuncs.status = status
+tagmodel.status = status
+mainwin.previews.set_status(status)
+mainwin.tagtools.set_status(status)
+plugins.status = status
+
+confirmations.add('preview_mode', True, translate("Confirmations", 'Confirm when exiting preview mode.'))
+confirmations.add('trash_files', True, translate("Confirmations", 'Confirm when moving files to the trash.'))
+
+
+def create_tool_windows(parent):
+    """Creates the dock widgets for the main window (parent) using
+    the modules stored in puddlestuff/mainwin.
+
+    Returns (the toggleViewActions of the docks, the dockWidgets the
+    mselves)."""
+    actions = []
+    docks = []
+    cparser = PuddleConfig()
+    cparser.filename = ls.menu_path
+    widgets = (mainwin.tagpanel, mainwin.artwork,
+               mainwin.dirview, mainwin.patterncombo, mainwin.filterwin,
+               mainwin.tagsources, mainwin.storedtags, mainwin.logdialog,
+               dialogs)
+
+    controls = [z.control for z in widgets]
+    controls.extend(mainwin.action_dialogs.controls)
+    for z in controls:
+        name = z[0]
+        if not z[2]:
+            PuddleDock._controls[name] = z[1](status=status)
+            continue
+
+        p = PuddleDock(z[0], z[1], parent, status)
+
+        parent.addDockWidget(z[2], p)
+
+        p.setVisible(z[3])
+        docks.append(p)
+        action = p.toggleViewAction()
+        action.setText(name)
+        scut = cparser.get('winshortcuts', name, '')
+        if scut:
+            action.setShortcut(scut)
+        actions.append(action)
+    return actions, docks
+
+
+def create_context_menus(controls, actions):
+    """Creates context menus for controls using actions
+    depending on whether and action in actions is
+    supposed to be in a menu. See the context_menu
+    function in the loadshortcuts module for more info."""
+    for name in controls:
+        menu = ls.context_menu(name, actions)
+        if menu:
+            controls[name].contextMenu = menu
+
+
+def connect_controls(controls):
+    """Connects the signals emitted by controls to any
+    controls that receive them."""
+    emits = {}
+    for c in controls:
+        for sig in c.emits:
+            emits[sig].append(c) if sig in emits else emits.update({sig: [c]})
+
+    for c in controls:
+        for signal, slot in c.receives:
+            if signal in emits:
+                [getattr(i, signal).connect(slot) for i in emits[signal]]
+
+
+def connect_control(control, controls):
+    emits = defaultdict(list)
+    for c in controls:
+        [emits[sig].append(c) for sig in c.emits]
+
+    for signal, slot in control.receives:
+        if signal in emits:
+            [getattr(c, signal).connect(slot) for c in emits[signal]]
+
+    for c in controls:
+        for signal, slot in c.receives:
+            if signal in control.emits:
+                getattr(control, signal).connect(slot)
+
+
+def action_triggered_slot(control, command):
+    "QAction.triggered slot adds a checked=False param which we want to ignore"
+    return lambda: getattr(control, command)()
+
+
+def connect_action_shortcuts(actions):
+    cparser = PuddleConfig()
+    cparser.filename = ls.menu_path
+    for action in actions:
+        shortcut = cparser.get('shortcuts', str(action.text()), '')
+        if shortcut:
+            action.setShortcut(shortcut)
+
+
+def connect_actions(actions, controls):
+    """Connect the triggered() signals in actions to the respective
+    slot in controls if it exists. Just a message is shown if it
+    doesn't."""
+    emits = {}
+    for c in controls.values():
+        for sig in c.emits:
+            emits[sig].append(c) if sig in emits else emits.update({sig: [c]})
+    for action in actions:
+        if action.enabled in emits:
+            [getattr(c, action.enabled).connect(action.setEnabled)
+             for c in emits[action.enabled]]
+        else:
+            logging.debug('No enable signal found for ' + action.text())
+            action.setEnabled(False)
+            continue
+        if action.togglecheck and action.togglecheck in emits:
+            [getattr(c, action.togglecheck).connect(action.setEnabled)
+             for c in emits[action.togglecheck]]
+        command = action.command
+        # Connected first, so the step is there if the command fails.
+        action.triggered.connect(lambda checked=False, a=action: steps.record_command(a.text(), a.command))
+        if action.control == 'mainwin' and hasattr(mainfuncs, command):
+            f = getattr(mainfuncs, command)
+            if 'parent' in f.__code__.co_varnames:
+                f = partial(f, parent=c)
+            if action.togglecheck:
+                action.toggled.connect(f)
+            else:
+                action.triggered.connect(f)
+            continue
+        elif action.control in controls:
+            c = controls[action.control]
+            if hasattr(c, command):
+                action.triggered.connect(action_triggered_slot(c, command))
+            else:
+                logging.debug(action.command + ' slot not found for ' + action.text())
+
+
+def help_menu(parent):
+    menu = QMenu(translate("Menus", '&Help'), parent)
+    open_url = lambda url: QDesktopServices.openUrl(QUrl(url))
+
+    connect = lambda c, s: c.triggered.connect(s)
+
+    doc_link = QAction(translate("Menus", 'Online &Documentation'),
+                       parent)
+    connect(doc_link, lambda: open_url('https://docs.puddletag.net/docs.html'))
+
+    forum_link = QAction(translate("Menus", '&GitHub project'), parent)
+    connect(forum_link,
+            lambda: open_url('https://github.com/puddletag/puddletag'))
+
+    issue_link = QAction(translate("Menus", '&Report a problem'), parent)
+    connect(issue_link, lambda: bugreport.report_problem(parent))
+
+    about_icon = get_icon('help-about')
+    about = QAction(about_icon,
+                    translate("Menus", 'About puddletag'), parent)
+    connect(about, partial(mainfuncs.show_about, parent))
+
+    about_qt = QAction(translate("Menus", 'About Qt'), parent)
+    connect(about_qt, QApplication.aboutQt)
+
+    sep = QAction(parent)
+    sep.setSeparator(True)
+    list(map(menu.addAction, (doc_link, forum_link, issue_link, sep,
+                              about, about_qt)))
+
+    return menu
+
+
+def load_plugins():
+    from . import functions, musiclib
+    from .pluginloader import load_plugins
+    plugins = load_plugins()
+    findfunc.functions.update(plugins[constants.FUNCTIONS])
+    functions.no_preview.extend(plugins[constants.FUNCTIONS_NO_PREVIEW])
+    tagsources.tagsources.extend(plugins[constants.TAGSOURCE])
+    musiclib.extralibs = plugins[constants.MUSICLIBS]
+
+    return plugins[constants.DIALOGS], plugins[constants.MODULES]
+
+
+class PreviewLabel(QLabel):
+    valueChanged = pyqtSignal(bool, name='valueChanged')
+
+    def mouseDoubleClickEvent(self, event):
+        # Preview Mode may have changed from the menu or its shortcut.
+        self.valueChanged.emit(not status['previewmode'])
+
+
+def _openFilesFilterFilename(filename):
+    filename = os.path.abspath(filename)
+    if isinstance(filename, str):
+        filename = encode_fn(filename)
+    return filename
+
+
+# set in MainWin.__init__
+add_shortcuts = None
+remove_shortcuts = None
+
+
+class MainWin(QMainWindow):
+    loadFiles = pyqtSignal(object, object, object, object, object, name='loadFiles')
+    always = pyqtSignal(bool, name='always')
+    dirsmoved = pyqtSignal(list, name='dirsmoved')
+    libfilesedited = pyqtSignal(list, name='libfilesedited')
+    enable_preview_mode = pyqtSignal(name='enable_preview_mode')
+    disable_preview_mode = pyqtSignal(name='disable_preview_mode')
+    filesloaded = pyqtSignal(bool, name='filesloaded')
+    filesselected = pyqtSignal(bool, name='filesselected')
+    viewfilled = pyqtSignal(bool, name='viewfilled')
+
+    def __init__(self):
+        QMainWindow.__init__(self)
+        steps.clear()
+        steps.watch_windows()
+
+        self.__updateDirs = True
+        self.__dirsToUpdate = []
+
+        global add_shortcuts
+        global remove_shortcuts
+        add_shortcuts = self.addShortcuts
+        remove_shortcuts = self.removeShortcuts
+        plugins.add_shortcuts = add_shortcuts
+
+        self.emits = ['loadFiles', 'always', 'dirsmoved', 'libfilesedited',
+                      'enable_preview_mode', 'disable_preview_mode']
+
+        self.receives = [('writeselected', self.writeTags),
+                         ('filesloaded', self._filesLoaded),
+                         ('viewfilled', self._viewFilled),
+                         ('filesselected', self._filesSelected),
+                         ('filesloaded', self.updateTotalStats),
+                         ('filesselected', self.updateSelectedStats),
+                         ('onetomany', self.writeOneToMany),
+                         ('dirschanged', self._dirChanged),
+                         ('writepreview', self._writePreview),
+                         ('clearpreview', self._clearPreview),
+                         ('playlistchanged', self._playlistChanged),
+                         ('adddock', self.addDock),
+                         ('writeaction', self.writeAction),
+                         ('onetomanypreview', self.writeSinglePreview),
+                         ('manypreview', self.writeManyPreview)]
+        self.gensettings = [('&Load last folder at startup', False, 1)]
+        plugin_dialogs, plugin_modules = load_plugins()
+
+        self.setWindowTitle("puddletag")
+        self.setDockNestingEnabled(True)
+        self._table = TagTable()
+        self._table.dirsmoved.connect(self.updateDirs)
+        win = QSplitter()
+
+        layout = QVBoxLayout()
+        layout.addWidget(self._table)
+        layoutWidget = QWidget()
+        layoutWidget.setLayout(layout)
+        win.addWidget(layoutWidget)
+        self.setCentralWidget(win)
+
+        PuddleDock._controls = {
+            'table': self._table,
+            'mainwin': self,
+            'funcs': mainfuncs.obj, }
+        status['mainwin'] = self
+        status['model'] = self._table.model()
+        status['table'] = self._table
+
+        ls.create_files()
+        winactions, self._docks = create_tool_windows(self)
+        status['dialogs'] = PuddleDock._controls
+        self.createStatusBar()
+
+        actions = ls.get_actions(self)
+        menus = ls.get_menus('menu')
+        previewactions = mainwin.previews.create_actions(self)
+
+        all_actions = actions + winactions + previewactions
+
+        controls = PuddleDock._controls
+
+        toolgroup = ls.get_menus('toolbar')
+        toolbar = ls.toolbar(toolgroup, all_actions, controls)
+        toolbar.setObjectName(translate("Menus", 'Toolbar'))
+        self.addToolBar(toolbar)
+        self.toolbar = toolbar
+
+        menubar, winmenu, self._menus = ls.menubar(menus, all_actions)
+
+        temp_winactions = winmenu.actions()
+        [winmenu.addAction(a) for a in winactions if a not in temp_winactions]
+
+        winmenu.addSeparator()
+        self._winmenu = winmenu
+        self.setMenuBar(menubar)
+        menubar.addMenu(help_menu(self))
+        mainfuncs.connect_status(actions)
+
+        connect_actions(actions, controls)
+        connect_action_shortcuts(all_actions)
+        for _act in actions:
+            if _act.shortcut().toString() == 'Ctrl+S' or _act.text() in ('&Save', translate('Menus', '&Save')):
+                _act.triggered.connect(self._writePreview)
+        create_context_menus(controls, all_actions)
+        # A key only works for an action that is on a widget.
+        self.addActions([a for a in all_actions if not a.associatedObjects()])
+        status['actions'] = all_actions
+
+        for m in plugin_modules:
+            if hasattr(m, 'init'):
+                try:
+                    m.init(parent=self)
+                except Exception:
+                    logging.exception('Failed to start plugin %s', m.__name__)
+
+        for win in plugin_dialogs:
+            try:
+                self.addDock(*win, connect=False)
+            except:
+                logging.exception("Error while loading Plugin dialog.")
+
+        self.restoreSettings()
+        self.always.emit(True)
+
+    def addDock(self, name, dialog, position, visibility=True, connect=True):
+        controls = list(PuddleDock._controls.values())
+        dock = PuddleDock(name, dialog, self, status)
+        self.addDockWidget(position, dock)
+        self._winmenu.addAction(dock.toggleViewAction())
+        if connect:
+            connect_control(PuddleDock._controls[name], controls)
+        dock.setVisible(visibility)
+        self.restoreDockWidget(dock)
+        return PuddleDock._controls[name]
+
+    def addShortcuts(self, menu_title, actions, toolbar=False, save=False):
+        if not actions:
+            return
+
+        if menu_title in self._menus:
+            menu = self._menus[menu_title][0]
+        else:
+            menu = QMenu(translate("Menus", menu_title))
+            self._menus[menu_title] = [menu] + actions
+            self.menuBar().insertMenu(self._menus['&Windows'][0].menuAction(), menu)
+
+        status['actions'].extend(actions)
+        list(map(menu.addAction, actions))
+
+        if toolbar:
+            list(map(self.toolbar.addAction, actions))
+        if save:
+            shortcutsettings.ActionEditorDialog.saveSettings(status['actions'])
+
+    def _clearPreview(self):
+        self._table.model().unSetTestData()
+
+    def createShortcut(self, text, slot, *args, **kwargs):
+        action = ls.create_action(self, text, None, slot)
+        connect_actions([action], PuddleDock._controls)
+
+    def _dirChanged(self, dirs):
+        if not dirs:
+            self.setWindowTitle('puddletag')
+            return
+
+        if isinstance(dirs, str):
+            dirs = [dirs]
+
+        dirs = [encode_fn(d) for d in dirs]
+
+        initial = self._lastdir[0]
+
+        if initial not in dirs:
+            initial = dirs[0]
+
+        if len(dirs) > 1:
+            self.setWindowTitle(translate('Main Window', "puddletag: {} + others").format(initial))
+        else:
+            self.setWindowTitle(translate('Main Window', "puddletag: {}").format(initial))
+
+        self._lastdir = dirs
+
+    def _playlistChanged(self, path):
+        self._dirChanged(os.path.dirname(path))
+
+    def _getDir(self):
+        dirname = self._lastdir[0] if self._lastdir else QDir.homePath()
+        filename = str(QFileDialog.getExistingDirectory(self,
+                                                        translate("Main Window", 'Import directory...'),
+                                                        dirname,
+                                                        QFileDialog.Option.ShowDirsOnly))
+        return filename
+
+    def appendDir(self, filename=None):
+        self.openDir(filename, append=True)
+
+    def _filesLoaded(self, val):
+        self.filesloaded.emit(val)
+
+    def _filesSelected(self, val):
+        self.filesselected.emit(val)
+
+    def applyGenSettings(self, settings, level=None):
+        pass
+
+    def closeEvent(self, e):
+        preview_msg = translate('Previews',
+                                'Some files have uncommitted previews. '
+                                'These changes will be lost once you exit puddletag. <br />'
+                                'Do you want to exit without writing those changes?<br />')
+        if tagmodel.has_previews(parent=self, msg=preview_msg):
+            e.ignore()
+            return False
+        for control in PuddleDock._controls.values():
+            if hasattr(control, 'saveSettings'):
+                try:
+                    control.saveSettings(self)
+                except TypeError:
+                    control.saveSettings()
+
+        cparser = PuddleConfig()
+        settings = QSettings(constants.QT_CONFIG, QSettings.Format.IniFormat)
+        if self._lastdir:
+            cparser.set('main', 'lastfolder', self._lastdir[0])
+        cparser.set("main", "maximized", self.isMaximized())
+        settings.setValue('main/state', self.saveState())
+
+        user_columns = self._table.user_columns
+        headstate = user_columns[1] if user_columns else self._table.horizontalHeader().saveState()
+        settings.setValue('table/header', headstate)
+        genres.save_genres(status['genres'])
+        e.accept()
+
+    def createStatusBar(self):
+        statusbar = self.statusBar()
+        statuslabel = QLabel()
+        statuslabel.setFrameStyle(QFrame.Shape.NoFrame)
+        statusbar.addPermanentWidget(statuslabel, 1)
+        self._totalstats = QLabel('00 (00:00:00 | 00 MB)')
+        self._selectedstats = QLabel('00 (00:00:00 | 00 MB)')
+        preview_status = PreviewLabel(translate("Previews", 'Preview Mode: Off'))
+        statusbar.addPermanentWidget(preview_status, 0)
+        statusbar.addPermanentWidget(self._selectedstats, 0)
+        statusbar.addPermanentWidget(self._totalstats, 0)
+
+        def set_preview_status(value):
+            if value:
+                preview_status.setText(translate("Previews", '<b>Preview Mode: On</b>'))
+            else:
+                preview_status.setText(translate("Previews", 'Preview Mode: Off'))
+
+        def change_preview(value):
+            if value:
+                self.enable_preview_mode.emit()
+            else:
+                self.disable_preview_mode.emit()
+
+        preview_status.valueChanged.connect(change_preview)
+        self._table.model().previewModeChanged.connect(set_preview_status)
+        statusbar.setMaximumHeight(statusbar.height())
+        statusbar.messageChanged.connect(statuslabel.setText)
+
+    def loadPlayList(self):
+        dirname = self._lastdir[0] if self._lastdir else QDir.homePath()
+        selectedFile = QFileDialog.getOpenFileName(self,
+                                                   translate("Playlist", 'Select m3u file...'),
+                                                   dirname)
+        filename = selectedFile[0]
+        if not filename:
+            return
+        try:
+            files = m3u.readm3u(filename)
+            self.loadFiles.emit(files, None, None, None, filename)
+        except OSError as e:
+            QMessageBox.information(self._table,
+                                    translate("Defaults", 'Error'),
+                                    translate('Playlist',
+                                              "An error occurred while reading <b>{}</b> ({})"
+                                              ).format(filename, e.strerror)
+                                    )
+        except (UnicodeError):
+            QMessageBox.information(self._table,
+                                    translate("Defaults", 'Error'),
+                                    translate("Playlist", 'The playlist is not encoded in UTF-8'))
+        except Exception as e:
+            QMessageBox.information(self._table, translate("Defaults", 'Error'),
+                                    translate('Playlist',
+                                              "An error occurred while reading <b>{}</b> ({})"
+                                              ).format(filename, str(e))
+                                    )
+
+    def openDir(self, filename=None, append=False):
+        """Opens a folder. If filename != None, then
+        the table is filled with the folder.
+
+        If filename is None, show the open folder dialog and open that.
+
+        If appenddir = True, the folder is appended.
+        Otherwise, the folder is just loaded."""
+
+        if filename is None:
+            filename = self._getDir()
+            if not filename:
+                return
+        else:
+            filename = os.path.abspath(filename)
+            filename = encode_fn(filename)
+
+        if not append:
+            msg = translate('Previews', 'Some files have uncommitted previews. '
+                                        'Changes will be lost once you load a directory. <br />'
+                                        'Do you still want to load a new directory?<br />')
+            if tagmodel.has_previews(parent=self, msg=msg):
+                return
+        self.loadFiles.emit(None, [filename], append, None, None)
+
+    def openFiles(self, filenames, append=False):
+        filenames = map(_openFilesFilterFilename, filenames)
+        self.loadFiles.emit(None, filenames, append, None, None)
+
+    def openPrefs(self):
+        win = getattr(self, '_preferences', None)
+        if win is not None and win.isVisible():
+            win.raise_()
+            win.activateWindow()
+            return
+        if win is not None:
+            win.deleteLater()
+        self._preferences = SettingsDialog(list(PuddleDock._controls.values()), self, status)
+        self._preferences.show()
+
+    def removeShortcuts(self, menu_title, actions):
+        if menu_title in self._menus:
+            menu = self._menus[menu_title][0]
+        if actions:
+            children = {str(z.text()): z for z in menu.actions()}
+            for action in actions:
+                if isinstance(action, str):
+                    action = children[action]
+                menu.removeAction(action)
+                try:
+                    status['actions'].remove(action)
+                except ValueError:
+                    pass
+
+    def restoreSettings(self):
+        scts = action_shortcuts.create_action_shortcuts(
+            mainwin.funcs.applyaction, self)
+
+        self.addShortcuts('&Actions', scts)
+
+        connect_actions(scts, PuddleDock._controls)
+
+        cparser = PuddleConfig()
+        settings = QSettings(constants.QT_CONFIG, QSettings.Format.IniFormat)
+
+        gensettings = {}
+        controls = list(PuddleDock._controls.values())
+        for control in controls:
+            if hasattr(control, 'loadSettings'):
+                control.loadSettings()
+            if hasattr(control, 'gensettings'):
+                t = load_gen_settings(control.gensettings)
+                gensettings[control] = dict(t)
+
+        for control, val in gensettings.items():
+            control.applyGenSettings(val, 0)
+
+        self._lastdir = [encode_fn(cparser.get(
+            'main', 'lastfolder', constants.HOMEDIR))]
+
+        filepath = os.path.join(cparser.savedir, 'mappings')
+        audioinfo.setmapping(audioinfo.loadmapping(filepath, deepcopy(audioinfo.DEFAULT_MAPPING)))
+        status['genres'] = genres.load_genres()
+
+        connect_controls(controls + [mainwin.previews.obj])
+
+        cover_pattern = cparser.get('tags', 'cover_pattern', 'folder')
+        status['cover_pattern'] = cover_pattern
+
+        winsettings('mainwin', self)
+        if cparser.get("main", "maximized", True):
+            self.showMaximized()
+
+        QApplication.processEvents()
+
+        if constants.FS_ENC == "ascii":
+            QMessageBox.warning(self, "puddletag", translate("Errors",
+                                                             "Your filesystem encoding was detected as <b>ASCII</b>. <br />"
+                                                             "You won't be able to rename files using accented, <br />"
+                                                             " Cyrillic or any characters outside the ASCII alphabet."))
+
+        for control, val in gensettings.items():
+            control.applyGenSettings(val, 1)
+
+        model = self._table.model()
+        # Restoring the header's state re-sorts the model by the header's own
+        # column, which dropped the sort order the user picked.
+        fields, reverse = model.sortFields, model.reverseSort
+        h = self._table.horizontalHeader()
+        if settings.value('table/header'):
+            h.restoreState(settings.value('table/header'))
+        if fields:
+            model.sortFields, model.reverseSort = fields, reverse
+        state = settings.value('main/state')
+        if not (state and self.restoreState(state)):
+            # Stacked, the right-hand docks make the window taller than the
+            # screen. A saved layout wins, so this is only the first start
+            # or a saved state that can't be restored.
+            tool = {dock.objectName(): dock for dock in self.findChildren(QDockWidget)}
+            self.tabifyDockWidget(tool['Tag Sources'], tool['Mass Tagging'])
+            self.tabifyDockWidget(tool['Functions'], tool['Actions'])
+
+        confirmations.load()
+        shortcutsettings.ActionEditorDialog._loadSettings(status['actions'])
+        update_settings()
+
+        QApplication.processEvents()
+
+        damaged = list(puddleobjects.damaged_configs)
+        puddleobjects.damaged_configs.clear()
+        if damaged:
+            lines = []
+            for entry in damaged:
+                if entry.kept:
+                    lines.append(f'{entry.path} → {entry.kept}')
+                else:
+                    lines.append(translate('Errors', "{} (left as it is: it can't be renamed)").format(entry.path))
+            QMessageBox.warning(self, "puddletag", '\n\n'.join([translate(
+                'Errors', "puddletag couldn't read these settings files, so it started "
+                "without the settings they hold. Each is kept under the name after "
+                "the arrow, and the log, {}, says what was wrong:").format(constants.LOG_FILENAME),
+                '\n'.join(lines)]))
+
+    def savePlayList(self):
+        tags = status['selectedfiles']
+        if not tags:
+            tags = status['alltags']
+        if not tags:
+            return
+        settings = PuddleConfig()
+        dirname = self._lastdir[0]
+        filepattern = settings.get('playlist', 'filepattern', 'puddletag.m3u')
+        default = encode_fn(findfunc.tagtofilename(filepattern, tags[0]))
+        selectedFile = QFileDialog.getSaveFileName(self,
+                                                   translate("Playlist", 'Save Playlist...'), os.path.join(dirname, default))
+        f = selectedFile[0]
+        if f:
+            if settings.get('playlist', 'extinfo', 1, True):
+                pattern = settings.get('playlist', 'extpattern', '%artist% - %title%')
+            else:
+                pattern = None
+
+            reldir = settings.get('playlist', 'reldir', 0, True)
+            windows_separator = settings.get('playlist', 'windows_separator', 0, False)
+            try:
+                m3u.exportm3u(tags, f, pattern, reldir, windows_separator)
+            except OSError as e:
+                QMessageBox.information(self._table,
+                                        translate("Defaults", 'Error'),
+                                        translate('Playlist',
+                                                  "An error occurred while writing <b>{}</b> ({})"
+                                                  ).format(f, e.strerror))
+
+    def _viewFilled(self, val):
+        self.viewfilled.emit(val)
+
+    def _updateStatus(self, files):
+        if not files:
+            return '00 (00:00:00 | 00 KB)'
+        numfiles = len(files)
+        stats = [(int(z.size), lnglength(z.length)) for z in files]
+        totalsize = sum([z[0] for z in stats])
+        totallength = strlength(sum([z[1] for z in stats]))
+
+        sizetext = str_filesize(totalsize)
+        return '%d (%s | %s)' % (numfiles, totallength, sizetext)
+
+    def lockLayout(self):
+        for dw in self._docks:
+            dw.setTitleBarWidget(QWidget())
+
+    def updateSelectedStats(self, *args):
+        self._selectedstats.setText(self._updateStatus(status['selectedfiles']))
+
+    def updateTotalStats(self, *args):
+        self._totalstats.setText(self._updateStatus(status['alltags']))
+
+    def _write(self, tagiter, rows=None, previews=None, audios=None):
+        """audios are the files to write, parallel to rows (a row is None for
+        a file the Filter hides); they default to the rows' files. previews
+        are keyed by position in rows."""
+        self.__updateDirs = False
+        if not rows:
+            rows = status['selectedrows']
+        model = self._table.model()
+        setRowData = model.setRowData
+        if audios is None:
+            audios = [model.taginfo[row] for row in rows]
+
+        def fin():
+            model.undolevel += 1
+            self._table.selectionChanged()
+            if not model.previewMode:
+                self.libfilesedited.emit(lib_updates)
+
+        lib_updates = []
+
+        failed_rows = [0]  # First element=last position used.
+        # Rest, positions that failed to write.
+
+        parse_errors = []
+
+        def parsed():
+            # The tag generator can't continue after it raised.
+            try:
+                yield from tagiter
+            except findfunc.ParseError as e:
+                parse_errors.append(e)
+
+        if model.previewMode:
+            previewed = [setRowData(row, f, undo=True, audio=audio)
+                         for row, audio, f in zip(rows, audios, parsed())]
+            if parse_errors:
+                errormsg(self, parse_errors[0].message, 1)
+            if previewed:
+                fin()
+            return
+
+        def func():
+            for position, (row, audio, f) in enumerate(zip(rows, audios, parsed())):
+                failed_rows[0] = position
+                try:
+                    update = setRowData(row, f, undo=True, audio=audio)
+                    if update:
+                        lib_updates.append(update)
+                    yield None
+                except PermissionError as e:
+                    failed_rows.append(position)
+                    filename = audio[PATH]
+                    m = rename_error_msg(e, filename)
+                    if position == len(rows) - 1:
+                        yield m, 1
+                    else:
+                        yield m, len(rows)
+                except OSError as e:
+                    failed_rows.append(position)
+                    filename = audio[PATH]
+                    m = rename_error_msg(e, filename)
+                    if position == len(rows) - 1:
+                        yield m, 1
+                    else:
+                        yield m, len(rows)
+            if parse_errors:
+                yield parse_errors[0].message, 1
+
+        def finished():
+            self.__updateDirs = True
+            self.updateDirs([])
+            last_position = failed_rows[0]
+            # Files after the last one tried were cancelled: they keep their previews too.
+            unwritten = [p for p in previews if p > last_position] if previews else []
+            if previews and (failed_rows[1:] or unwritten):
+                model.previewMode = True
+                failed_rows.extend(unwritten)
+                for position in failed_rows[1:]:
+                    audios[position].preview = previews[position]
+
+                shown_rows = [rows[p] for p in failed_rows if rows[p] is not None]
+                if shown_rows:
+                    model.updateTable(shown_rows)
+            return fin()
+
+        return func, finished, rows
+
+    def writeTags(self, tagiter, rows=None, previews=None, audios=None):
+        ret = self._write(tagiter, rows, previews, audios)
+        if ret is None:
+            return
+
+        func, fin, rows = ret
+        s = progress(func, translate("Defaults", 'Writing '), len(rows), fin)
+        s(self)
+
+    def writeAction(self, tagiter, rows=None, state=None):
+        ret = self._write(tagiter, rows)
+        if ret is None:
+            return
+        func, fin, rows = ret
+
+        s = progress(func, translate("Defaults", 'Writing '), len(rows), fin)
+        s(self)
+
+    def writeOneToMany(self, d):
+        rows = status['selectedrows']
+        ret = self._write((d.copy() for r in rows), rows)
+        if ret is None:
+            return
+        func, fin, rows = ret
+
+        s = progress(func, translate("Defaults", 'Writing '),
+                     len(rows), fin)
+        s(self)
+
+    def writeSinglePreview(self, d):
+        if not status['previewmode']:
+            return
+        model = self._table.model()
+        rows = status['selectedrows']
+        if not rows:
+            return
+        setRowData = model.setRowData
+
+        [setRowData(row, d, undo=False, temp=True) for row in rows]
+        columns = {idx for idx, field in model.columns.items() if field in d}
+        if columns:
+            start = model.index(min(rows), min(columns))
+            end = model.index(max(rows), max(columns))
+            model.dataChanged.emit(start, end)
+
+    def writeManyPreview(self, tags):
+        if not status['previewmode']:
+            return
+        model = self._table.model()
+        rows = status['selectedrows']
+        setRowData = model.setRowData
+
+        [setRowData(row, d, undo=False, temp=True) for row, d in
+         zip(rows, tags)]
+        columns = {idx for idx, field in model.columns.items()
+                      for tag in tags  for tagname in tag
+                      if field == tagname}
+        if columns:
+            start = model.index(min(rows), min(columns))
+            end = model.index(max(rows), max(columns))
+            model.dataChanged.emit(start, end)
+
+    def _writePreview(self):
+        model = self._table.model()
+        previews = {}
+        # The files the Filter hides have no row.
+        files = list(enumerate(model.taginfo)) + [(None, audio) for audio in model._filtered]
+
+        def get(row, audio):
+            preview = audio.preview
+            audio.preview = {}
+            previews[len(previews)] = preview
+            return row, audio, preview
+
+        data = [get(row, audio) for row, audio in files if audio.preview]
+        if not data:
+            return
+        model.previewMode = False
+        self.writeTags((z[2] for z in data), [z[0] for z in data], previews,
+                       [z[1] for z in data])
+
+    def updateDirs(self, dirs):
+        if self.__updateDirs:
+            if self.__dirsToUpdate:
+                dirs = self.__dirsToUpdate + dirs
+            self.__dirsToUpdate = []
+        else:
+            self.__dirsToUpdate.extend(dirs)
+            return
+
+        old_dirs = set()
+        new_dirs = []
+        for old_dir, new_dir in dirs:
+            if old_dir not in old_dirs:
+                new_dirs.append([old_dir, new_dir])
+                old_dirs.add(old_dir)
+
+        dirs = new_dirs
+
+        last = self._lastdir[::]
+        for index, (olddir, newdir) in enumerate(dirs):
+            self._table.changeFolder(olddir, newdir)
+            if last and olddir in last:
+                last[last.index(olddir)] = newdir
+        self.dirsmoved.emit(dirs)
+        self._dirChanged(last)

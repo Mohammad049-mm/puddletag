@@ -1,0 +1,6 @@
+:orphan:
+
+.. The page's title and everything on it come from CHANGELOG.md.
+
+.. include:: ../CHANGELOG.md
+   :parser: myst_parser.sphinx_

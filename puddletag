@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Main puddletag executable"""
+
+import os
+import sys
+from optparse import OptionParser
+
+# Unter GNOME das XDG-Desktop-Portal für Qt6 aktivieren,
+# damit der System-Dunkelmodus automatisch erkannt wird.
+if "gnome" in os.environ.get("XDG_CURRENT_DESKTOP", "").lower():
+    os.environ.setdefault("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
+    os.environ.setdefault("QT_STYLE_OVERRIDE", "Fusion")
+
+
+
+def migrate_settings() -> None:
+    """Apply any required setting/configuration migrations"""
+    from puddlestuff.constants import CONFIGDIR, SAVEDIR
+    for dirpath in [CONFIGDIR, SAVEDIR]:
+        if not os.path.exists(dirpath):
+            os.makedirs(dirpath)
+
+
+def check_libs():
+    """Check for required libs.
+
+    If some not found, show/print a message.
+    Exit if requirements aren't met."""
+    _libs = [('mutagen', '(usually python3-mutagen or just mutagen)',
+              'http://code.google.com/p/mutagen/'),
+             ('configobj', '(usually python3-configobj)',
+              'http://code.google.com/p/configobj/'),
+             ('pyparsing', '(python3-pyparsing or python3-parsing in most distros)',
+              'https://github.com/pyparsing/pyparsing/'),
+             ('PyQt6', '(python3-pyqt6 usually)',
+              'http://www.riverbankcomputing.co.uk/software/pyqt/intro')]
+
+    found = True
+    errors = []
+    msg = "Error: The %s module wasn't found. Please check that it's installed " \
+          "properly. Download it from your distro's repository" \
+          " %s or directly from %s \n"
+    for lib in _libs:
+        try:
+            __import__(lib[0])
+        except ImportError:
+            print((msg % lib))
+            errors.append(msg % lib)
+            found = False
+
+    try:
+        if not found:
+            from PyQt6.QtWidgets import QApplication, QMessageBox
+            app = QApplication([])
+            QMessageBox.critical(None, 'puddletag', '\n'.join(errors))
+    except:
+        pass
+
+    if not found:
+        sys.exit(1)
+
+
+def init(options, qapp):
+    """Initializes things that need to be initialized.
+
+    Parses command line options. Upgrades the settings. Loads
+    Translations. Sets fontsize."""
+    from puddlestuff.logger import init_logger
+    from puddlestuff.settings_upgrade import upgrade
+
+    if options.version:
+        # It's already printed.
+        exit()
+
+    if options.debug:
+        init_logger(logging.DEBUG)
+    else:
+        init_logger(logging.WARN)
+
+    # Once the log is set up, so what it finds is logged, and before
+    # anything reads the settings.
+    upgrade()
+
+    load_language(qapp, options.langfile)
+
+    if options.fontsize:
+        try:
+            size = int(options.fontsize)
+            font = qapp.font()
+            font.setPointSize(size)
+            app.setFont(font)
+        except (OverflowError, ValueError):
+            logging.error('Invalid fontsize specified.')
+
+
+def load_language(qapp, langfile=None):
+    """Loads the language file to be used by puddletag.
+
+    app => QApplication object.
+    langfile => If None, then the last option the user chose will be used.
+                Should be a path to a Qt translation file (.qm)."""
+    TRANSDIR = puddlestuff.constants.TRANSDIR
+
+    global translators  # Needs to live throughout app.
+    translators = []
+
+    if langfile:
+        if (not langfile.endswith('.qm')
+                or not QTranslator().load(os.path.basename(langfile), os.path.dirname(langfile))):
+            print('Invalid translation file.')
+            langargs = None
+        else:
+            langargs = os.path.basename(langfile), os.path.dirname(langfile)
+    else:
+        langargs = None
+
+    if not langargs:
+        cparser = PuddleConfig()
+        lang = cparser.get('main', 'lang', 'auto')
+        langs = get_languages([TRANSDIR])
+
+        if lang != 'auto':
+            if lang in langs:
+                f = langs[lang]
+                langargs = os.path.basename(f), os.path.dirname(f)
+
+        if not langargs and lang != 'default':
+            for locale in QLocale.system().uiLanguages():
+                if locale == 'en':
+                    break
+                if locale in langs:
+                    f = langs[locale]
+                    langargs = os.path.basename(f), os.path.dirname(f)
+                    break
+
+        if not langargs and lang == 'default':
+            langargs = 'default'
+
+    if langargs and langargs != 'default':
+        translator = QTranslator()
+        translator.load("qt_" + QLocale.system().name(),
+                        QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+        translators.append(translator)
+
+        if 'puddletag_' in langargs[0]:
+            translator = QTranslator()
+            locale = langargs[0][len('puddletag_'):-len('.qm')]
+            translator.load("qt_" + locale,
+                            QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+            print("Locale: " + locale)
+            translators.append(translator)
+
+        translator = QTranslator()
+        if translator.load(*langargs):
+            translators.append(translator)
+
+    elif langargs != 'default':
+        translator = QTranslator()
+        translator.load("qt_" + QLocale.system().name(),
+                        QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+        print("Locale: " + str(QLocale.system().name()))
+        translators.append(translator)
+
+    else:
+        print("Loading default (ie. no) translation.")
+
+    for t in reversed(translators):
+        qapp.installTranslator(t)
+    puddlestuff.constants.trans_strings()
+    puddlestuff.puddleobjects.trans_imagetypes()
+
+
+def parse_cmd_options():
+    usage = "Usage: %prog [options] [directory path]"
+    parser = OptionParser(usage=usage)
+
+    parser.add_option("--langfile", dest="langfile",
+                      default='',
+                      help="Path to a translation (.qm) file.", metavar="LANGFILE")
+    parser.add_option("--fontsize", type='float',
+                      dest="fontsize", help="Default fontsize to use (in points).")
+    parser.add_option("-d", "--debug", action="store_true",
+                      dest="debug", default=False, help="Show (useless) debug messages.")
+    parser.add_option("-v", "--version", action="store_true",
+                      dest="version", default=False, help="Show version info and exit.")
+
+    return parser.parse_args()
+
+
+def print_info():
+    """Print program info."""
+    from puddlestuff import version_string, changeset
+    if changeset:
+        print("puddletag Version: {}, Changeset: {}".format(version_string, changeset))
+    else:
+        print('puddletag Version: {}'.format(version_string))
+
+
+def splashscreen():
+    from PyQt6.QtGui import QFont, QPainter, QPixmap
+    from PyQt6.QtWidgets import QSplashScreen
+    from puddlestuff import version_string
+
+    pixmap = QPixmap('icons:puddlelogo.png')
+
+    # Add version
+    painter = QPainter(pixmap)
+    font = QFont()
+    font.setPointSize(14)
+    font.setBold(True)
+    painter.setFont(font)
+    painter.drawText(330, 115, 'v' + version_string)
+    painter.end()
+
+    return QSplashScreen(pixmap)
+
+
+if __name__ == '__main__':
+    check_libs()
+    from PyQt6.QtWidgets import QApplication
+    from PyQt6.QtCore import (pyqtRemoveInputHook, QTranslator,
+                              QLibraryInfo, QLocale)
+    import logging
+
+    pyqtRemoveInputHook()
+
+    # Load puddletag modules.
+    import puddlestuff.resource  # Needs to be first as other modules use it.
+    import puddlestuff.constants
+    from puddlestuff import errorhook
+
+    migrate_settings()
+    from puddlestuff.puddleobjects import get_icon, get_languages, PuddleConfig
+
+    # Init.
+    print_info()
+    from PyQt6.QtGui import QGuiApplication
+    QGuiApplication.setDesktopFileName("org.puddletag.App")
+    QGuiApplication.setApplicationName("org.puddletag.App")
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    def _apply_theme(is_dark: bool):
+        from PyQt6.QtGui import QColor, QPalette
+        if is_dark:
+            p = QPalette()
+            p.setColor(QPalette.ColorRole.Window, QColor(45, 45, 45))
+            p.setColor(QPalette.ColorRole.WindowText, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.Base, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.AlternateBase, QColor(38, 38, 38))
+            p.setColor(QPalette.ColorRole.ToolTipBase, QColor(45, 45, 45))
+            p.setColor(QPalette.ColorRole.ToolTipText, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.Text, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.Button, QColor(52, 52, 52))
+            p.setColor(QPalette.ColorRole.ButtonText, QColor(235, 235, 235))
+            p.setColor(QPalette.ColorRole.BrightText, QColor(255, 80, 80))
+            p.setColor(QPalette.ColorRole.Highlight, QColor(53, 132, 228))
+            p.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
+            app.setPalette(p)
+        else:
+            p = QPalette()
+            p.setColor(QPalette.ColorRole.Window, QColor(246, 245, 244))
+            p.setColor(QPalette.ColorRole.WindowText, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.Base, QColor(255, 255, 255))
+            p.setColor(QPalette.ColorRole.AlternateBase, QColor(242, 242, 242))
+            p.setColor(QPalette.ColorRole.ToolTipBase, QColor(255, 255, 255))
+            p.setColor(QPalette.ColorRole.ToolTipText, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.Text, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.Button, QColor(238, 238, 236))
+            p.setColor(QPalette.ColorRole.ButtonText, QColor(30, 30, 30))
+            p.setColor(QPalette.ColorRole.BrightText, QColor(200, 0, 0))
+            p.setColor(QPalette.ColorRole.Highlight, QColor(53, 132, 228))
+            p.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
+            app.setPalette(p)
+        for w in app.topLevelWidgets():
+            w.update()
+
+    def _watch_gnome_theme():
+        import subprocess, threading
+        from PyQt6.QtCore import QTimer
+
+        def _query_portal():
+            try:
+                out = subprocess.check_output(
+                    [
+                        "gdbus", "call", "--session",
+                        "--dest", "org.freedesktop.portal.Desktop",
+                        "--object-path", "/org/freedesktop/portal/desktop",
+                        "--method", "org.freedesktop.portal.Settings.Read",
+                        "org.freedesktop.appearance", "color-scheme"
+                    ],
+                    text=True, stderr=subprocess.DEVNULL
+                )
+                return "uint32 1" in out
+            except Exception:
+                return None
+
+        dark = _query_portal()
+        if dark is None:
+            try:
+                out = subprocess.check_output(
+                    ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+                    text=True, stderr=subprocess.DEVNULL
+                ).strip()
+                dark = "dark" in out
+            except Exception:
+                dark = False
+        QTimer.singleShot(0, lambda d=dark: _apply_theme(d))
+
+        def _monitor_portal():
+            try:
+                proc = subprocess.Popen(
+                    [
+                        "gdbus", "monitor", "--session",
+                        "--dest", "org.freedesktop.portal.Desktop",
+                        "--object-path", "/org/freedesktop/portal/desktop"
+                    ],
+                    stdout=subprocess.PIPE, text=True
+                )
+                for line in proc.stdout:
+                    if "color-scheme" in line:
+                        d = _query_portal()
+                        if d is not None:
+                            QTimer.singleShot(0, lambda val=d: _apply_theme(val))
+            except Exception:
+                pass
+
+        threading.Thread(target=_monitor_portal, daemon=True).start()
+
+    _watch_gnome_theme()
+    errorhook.install(app)
+    options, filenames = parse_cmd_options()
+    init(options, app)
+
+    for filename in filenames:
+        if not os.path.exists(filename):
+            print('Directory or file %s does not exist.' % filename)
+            sys.exit(1)
+
+    # Depends on init being called first.
+    from puddlestuff.puddletag import MainWin
+    from puddlestuff.puddlesettings import load_gen_settings
+
+    app.setWindowIcon(get_icon(None, "appicon.svg"))
+    app.setDesktopFileName("puddletag")
+    app.setOrganizationName("Puddle Inc.")
+    app.setApplicationName("puddletag")
+
+#     splash = splashscreen()
+#     splash.show()
+    app.processEvents()
+    try:
+        win = MainWin()
+    except Exception:
+#         splash.close()
+        errorhook.report_startup_error(*sys.exc_info())
+        sys.exit(1)
+#     splash.close()
+    win.setVisible(True)
+    app.processEvents()
+
+    # Check if dirnames passed on command line.
+    if filenames:
+        win.openFiles(filenames, False)
+    elif load_gen_settings([('&Load last folder at startup', False)])[0][1]:
+        if win._lastdir and os.path.exists(win._lastdir[0]):
+            win.openDir(win._lastdir[0], False)
+    sys.exit(app.exec())

@@ -1,0 +1,29 @@
+*#*#
+*#*
+.idea/
+venv
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+MANIFEST
+
+# Test coverage data
+.coverage
+
+# The docs site that make html builds from docs/
+/docs/_build/
+build-dir/
+repo/
+.flatpak-builder/
+*.flatpak
+
+
+.venv/
+.pytest_cache/
+.ruff_cache/

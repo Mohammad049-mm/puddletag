@@ -1,0 +1,207 @@
+:tocdepth: 2
+
+Preferences
+===========
+
+Nothing in Preferences is saved until you click **OK**. **Cancel** or **Esc** closes the window without saving anything, and **Enter** clicks **OK**. If the values on a page can't be saved (for instance a row in the Tag Panel that isn't a number), a warning names the page, the window stays open and nothing is saved. A plugin's page that refuses its values only while saving can't be checked first: the pages before it in the list are saved.
+
+General
+-------
+
+.. _subfolders:
+
+Subfolders
+^^^^^^^^^^
+If checked, Subfolders of directories selected for import will be checked for supported files (which'll then be loaded). Otherwise, just files residing in the selected directories will be loaded.
+
+Show gridlines
+^^^^^^^^^^^^^^
+Shows/Hides the gridlines in the file view depending on whether it checked/unchecked.
+
+Show tooltips in file-view.
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+By default tooltips will be shown in the file view showing the value of a cell on which the mouse is hovered. When in Preview Mode the tooltip will show both the Preview and value as stored in the file, when they differ. Uncheck this box to disable it.
+
+Show row numbers.
+^^^^^^^^^^^^^^^^^
+Check to show row numbers in the file view.
+
+Automatically resize columns to contents
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+If checked, the columns will be resized to the so that all text is visible upon loading folders. They will not be resize during editing.
+
+Preserve file modification times (if supported)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+If checked, a file keeps the modification time it had before puddletag wrote its tags, where the file system allows it. Otherwise the modification time is set to the time of the write.
+
+Program to play files with:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Enter the command of the program puddletag should use to play files with. The list of selected files will be appended to the argument list.
+
+Load last folder at startup
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+If checked, the last folder that was loaded upon closing puddletag will be re-opened when puddletag is started.
+
+.. _sort_option_prefs:
+
+Edit sort options
+^^^^^^^^^^^^^^^^^
+The list you edit here is saved when you click **OK** in Preferences, like every other page.
+
+With Sort Options you can sort the file-view using a list of predefined fields. The window brought up by clicking this button is pretty self explanatory. Any field-lists you add will create a menu item in the **Tools->Sort By** menu.
+
+Provided a single file (or none at all) is selected, clicking on a menu item will sort the file-view in order of the fields defined. So **track/__dirpath/album** will sort the file-view by track first, then __dirpath then album. It's equivalent to clicking the relevant headers in order in the file-view.
+
+Click on it again and the sort order will be reversed: the same fields, in descending order.
+
+This sort order will be used when loading dirs unless changed (by clicking a header or using another Sort Option.) It is saved across sessions.
+
+If you have more than one file selected, **only** the selected files will be sorted using those fields. All other files will remain as is.
+
+Language (Requires a restart)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Choose the language puddletag is shown in: **<Autodetect>** uses your system's language, **Default** is English, and the others are the translations puddletag found. The change takes effect the next time you start puddletag. To add a translation, see :doc:`translate`.
+
+.. _confirmations_prefs:
+
+Confirmations
+-------------
+Confirmations let you know that you're about to do something that can't be reversed. Turn off the ones that you find grating.
+
+Mappings
+--------
+
+With mappings you can 'rename' puddletag fields.
+
+For instance if you want the **performer** to be shown as **albumartist** for ID3 files. You'd set up a mapping with **ID3** as the Tag, performer as the **Original Field** and albumartist as the **Target**.
+
+Now any files that contained the **performer** field before the mapping will instead show it as **albumartist**.
+
+The mapping doesn't work in reverse, **albumartist** won't be show as **performer**. You'll need to set up another mapping for that.
+
+* A field can't contain a comma: **OK** refuses it with a warning. A row with an empty cell is ignored.
+* The mappings are saved to the **mappings** file in puddletag's configuration folder only when they differ from the built-in ones. When they're the same again, the file is removed, so the built-in mappings (which may change in a new release) are used.
+* Mappings apply the next time you start puddletag.
+* Tag can be one of ID3, MP4, APEv2 (for Musepack, WavPack, etc.) or VorbisComment (for FLAC and Ogg Vorbis). Note that these are **case-sensitive**.
+* A mapping whose **Tag** is **global** applies to every tag type.
+* You can also set mappings for Tag Sources using the **exact** Tag Source's name. eg. **MusicBrainz**.
+* **Mapping default fields like "__filename, __dirpath, __image, etc". will cause undesired behaviour.**
+
+.. _playlist:
+
+Playlist
+--------
+
+Write extended info:
+^^^^^^^^^^^^^^^^^^^^
+When enabled, the pattern below it is used to write extended info for M3U playlists.
+
+Entries relative to the playlist's folder:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+When enabled, the entries are written relative to the playlist's folder, not as absolute paths.
+
+Use windows path separator:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+When enabled, the entries are written with ``\`` instead of ``/``.
+
+Filename pattern:
+^^^^^^^^^^^^^^^^^
+The default filename pattern to use when saving playlists.
+
+Colours
+-------
+
+Defines the background colours to used in various puddletag dialogs. Use it when needed (you'll need to if you're using a dark theme).
+
+
+Genres
+------
+
+The list of genres as used in the Tag Panel. A genre you save in the Tag Panel that isn't in the list is added to it.  Edit to your hearts content. The list is saved to **~/.config/puddletag/genres** when puddletag quits. A new genre shows in the Tag Panel's list from the next file you select. If you want to reset it to the default values remove **~/.config/puddletag/genres**.
+
+
+Tags
+----
+
+Restrict incoming files to (eg. "\*.mp3; \*.ogg; \*.aac")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Enter a ";"-separated list of texts to restrict the filenames puddletag loads to. "\*.mp3; \*.ogg; \*.aac" will only load filenames beginning ending with '.ogg', '.mp3' or '.aac'. By default puddletag checks every file for a valid tag.
+
+Default pattern to use when saving artwork
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The pattern used for the name of an image file when you save artwork. The default is **folder**.
+
+ID3
+^^^
+puddletag supports writing ID3v2.4 (text as UTF-8) and ID3v2.3 (text as UTF-16, as it has no UTF-8) with the option of including ID3v1.1. Choose whichever option you want to use. See :doc:`the ID3 page <id3>` for the frames that only ID3v2.3 has.
+
+puddletag writes only ID3v2 tags. For the ID3v1 tag, choose what saving does:
+
+* **Remove ID3v1 tag.**
+* **Update the ID3v1 tag's values only if an ID3v1 tag is present.**
+* **Create an ID3v1 tag if it's not present. Otherwise update it.** This is the default.
+
+
+Plugins
+-------
+
+Plugins are a means with which to extend puddletag. If you want to install one drop it into "~/.local/share/puddletag/plugins". Enable it, then restart. The plugins that come with puddletag are described in :doc:`plugins`.
+
+**Plugins are executable code akin to installing a program on you PC. Do not use any that aren't from trustworthy sources.**
+
+Shortcuts
+---------
+
+With this panel you can edit the keyboard shortcuts of any menu item in puddletag. Just double-click on the desired shortcut in the shortcut column and enter the desired shortcut.
+
+.. _tag_panel_prefs:
+
+Tag Panel
+---------
+
+This is where you can edit Tag Panel settings. puddletag will show the **Title** above a combo box that'll be populated using the field you specify in the **Field** column.
+
+Use & in your Title to create an accelerator eg. '&Artist' will allow you to set focus to the relevant combo box by pressing 'Alt+A'
+
+Row refers to the row number in which to show the field. If more than one row contains the same number, the fields will be listed on one row.
+
+Tag Sources
+-----------
+
+Display format for individual tracks:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Enter a pattern to be used to display the metadata for individual tracks in the Tag Sources dialog's album list.
+
+Display format for retrieved albums:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+As above but for the album. You can use the field **%__numtracks%** to get the number of tracks in an album.
+
+Sort retrieved albums using order
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Will sort the retrieved album by the order listed. Use the dialog brought up by clicking 'Edit' to bring up an editor for the sort options. You can change the order dynamically by right clicking on the header of the Tag Sources dialog's album list and choosing from the sort options you defined.
+
+User-Agent:
+^^^^^^^^^^^
+The User-Agent puddletag sends to the web sites its tag sources read (MusicBrainz, Discogs, Mp3tag's tag sources). The default names puddletag, its version and its address, as MusicBrainz asks of every program; leave it empty for the default.
+
+.. _auto_retrieval_prefs:
+
+Automatic Retrieval options
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+If automatic retrieval of albums is enabled in the Tag Sources dialog, then the options you specify here will be used to determine which album best matches. Options are as used in :ref:`Masstagging <tag_source_auto_options>`.
+
+
+Patterns
+--------
+
+Modify the patterns listed in the pattern combo here.
+
+Columns
+-------
+
+In this panel you can modify the columns listed in the file-view.
+
++ Any unchecked columns will not be shown.
++ **Title** is the title that'll be displayed on the file-view's header.
++ Data will be retrieved from the **Field** you specify.
++ **Add** appends an empty column. **Duplicate** appends a copy of the selected column, ticked or not as the original; the file-view shows it once its **Title** or **Field** differs from the original's.
