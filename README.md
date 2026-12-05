@@ -3,7 +3,7 @@
 A customized fork of [puddletag](https://github.com) featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
 
 ## Installation (Flatpak — Recommended)
-Download the latest **`puddletag-2.5.0.flatpak`** package directly from the [Releases page](https://github.com) and install it with:
+Download the latest **`puddletag-2.5.0.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/v2.5.0) and install it with:
 
 ```bash
 flatpak install --user -y puddletag-2.5.0.flatpak
