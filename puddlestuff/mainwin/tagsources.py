@@ -1,3 +1,4 @@
+from ..constants import CONFIGDIR
 import glob
 import logging
 import os
@@ -23,11 +24,6 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from .. import audioinfo
-from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
-from ..findfunc import FuncError
-from ..functions import replace_regex
-<<<<<<< HEAD
 from ..puddleobjects import (
     ListBox,
     ListButtons,
@@ -42,24 +38,20 @@ from ..tagsources import (
     DEFAULT_USERAGENT,
     RetrievalError,
     SubmissionError,
+    current_useragent,
     mp3tag,
     set_useragent,
     status_obj,
     tagsources,
     write_log,
 )
-from ..util import split_by_field, to_string, translate
-=======
-from ..puddleobjects import (create_buddy, get_icon, winsettings,
-                            ListBox, ListButtons, OKCancel, PuddleConfig, PuddleThread)
-from ..tagsources import (DEFAULT_USERAGENT, current_useragent, tagsources, status_obj, set_useragent,
-                         write_log, RetrievalError, mp3tag, SubmissionError)
-from ..util import (split_by_field, to_string, translate)
-
->>>>>>> upstream/master
+from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
+from .. import audioinfo
+from ..findfunc import FuncError
+from ..functions import replace_regex
 from .releasewidget import ReleaseWidget, default_albumpattern
+from ..util import split_by_field, to_string, translate
 
-pyqtRemoveInputHook()
 
 TAGSOURCE_CONFIG = os.path.join(CONFIGDIR, 'tagsources.conf')
 MTAG_SOURCE_DIR = os.path.join(CONFIGDIR, 'mp3tag_sources')
