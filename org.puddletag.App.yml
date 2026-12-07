@@ -3,6 +3,11 @@ runtime: org.kde.Platform
 runtime-version: '6.11'
 sdk: org.kde.Sdk
 command: puddletag
+
+build-options:
+  strip: true
+  no-debuginfo: true
+
 finish-args:
   - --share=ipc
   - --share=network
@@ -13,17 +18,14 @@ finish-args:
   - --filesystem=/media
   - --filesystem=/run/media
   - --talk-name=org.freedesktop.portal.Desktop
-  - --talk-name=org.freedesktop.portal.Settings
-  - --talk-name=org.freedesktop.portal.FileChooser
   - --env=QT_QPA_PLATFORMTHEME=gtk3
 
 modules:
   - name: python-deps
     buildsystem: simple
     build-commands:
-      - pip3 install --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi
-      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} spotapi
-      - python3 -c "import sys; sys.path.insert(0, '${FLATPAK_DEST}/lib/python3.13/site-packages'); import spotapi"
+      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} PyQt6 mutagen configobj pyparsing unidecode send2trash lxml pillow requests ytmusicapi spotapi
+      - python3 -c "import spotapi"
     build-options:
       build-args:
         - --share=network
@@ -33,7 +35,7 @@ modules:
     build-commands:
       - mkdir -p /app/share/puddletag /app/bin /app/share/icons/hicolor/256x256/apps /app/share/applications
       - cp -r puddletag puddlestuff puddletag.png /app/share/puddletag/
-      - cp puddletag.png /app/share/icons/hicolor/256x256/apps/org.puddletag.App.png
+      - python3 -c "from PIL import Image; Image.open('puddletag.png').resize((256, 256)).save('/app/share/icons/hicolor/256x256/apps/org.puddletag.App.png')"
       - gtk-update-icon-cache -f -t /app/share/icons/hicolor || true
       - |
         cat << 'INNER' > /app/bin/puddletag

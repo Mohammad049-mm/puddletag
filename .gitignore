@@ -27,3 +27,8 @@ repo/
 .venv/
 .pytest_cache/
 .ruff_cache/
+
+flatpak-build/
+.flatpak-builder/
+repo/
+*.flatpak
