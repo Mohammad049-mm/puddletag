@@ -151,22 +151,17 @@ def write_log(msg, *args):
     logging.info(msg, *args)
     status_obj.logappend.emit(translated(msg, args))
 
-
-<<<<<<< HEAD
 # The built-in tag sources' modules, with the name the Tag Sources window
 # lists, which the warning gives when a module can't be imported.
-BUILTIN_SOURCES = {'acoust_id': 'AcoustID', 'discogs': 'Discogs.com', 'freedb': 'FreeDB',
-                   'musicbrainz': 'MusicBrainz'}
+BUILTIN_SOURCES = {
+    'acoust_id': 'AcoustID',
+    # 'discogs': 'Discogs.com',
+    'freedb': 'FreeDB',
+    'musicbrainz': 'MusicBrainz',
+}
 
 
 def builtin_sources():
-def builtin_sources(names=(
-    #'acoust_id',
-    # 'discogs',
-    'freedb',
-    'musicbrainz',
-)):
-bd7ca0bc (Add custom Fedora x86_64 RPM with MultiStream plugin)
     """The `info` of each built-in source that can be imported."""
     sources = []
     for module, name in BUILTIN_SOURCES.items():
