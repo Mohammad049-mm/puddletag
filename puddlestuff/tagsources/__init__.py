@@ -153,7 +153,7 @@ def write_log(msg, *args):
 
 
 def builtin_sources(names=(
-    'acoust_id',
+    #'acoust_id',
     # 'discogs',
     'freedb',
     'musicbrainz',
