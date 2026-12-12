@@ -3,6 +3,7 @@
 """Main puddletag executable"""
 
 import os
+os.environ["PATH"] = os.path.dirname(os.path.abspath(__file__)) + os.pathsep + os.environ.get("PATH", "")
 import sys
 from optparse import OptionParser, SUPPRESS_HELP
 
