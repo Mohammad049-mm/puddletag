@@ -1,17 +1,15 @@
 # puddletag
 
-A customized fork of [puddletag](https://github.com) featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
+A customized fork of [puddletag] featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
 
-<<<<<<< HEAD
 ## Installation (Fedora RPM)
 
 Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
 
 ```bash
 sudo dnf install ./puddletag-*.x86_64.rpm
-=======
 ## Installation (Flatpak — Recommended)
-Download the latest **`puddletag.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/v2.5.0) and install it with:
+Download the latest **`puddletag.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
 
 ```bash
  (Change Flatpak installation command to version 3.0.0)
@@ -34,7 +32,7 @@ Download the latest **`puddletag.flatpak`** package directly from the [Releases 
    ```bash
    python3 puddletag
    ```
-(Add files via upload)
+
 
 
 
@@ -194,7 +192,6 @@ venv/bin/pip3 install -r 'requirements.txt'
 venv/bin/python3 'puddletag'
 ```
 
-<<<<<<< HEAD
 ## For packagers
 
 What a distribution package of puddletag needs.
@@ -220,9 +217,6 @@ The source distribution on PyPI also holds the tests and what they read, the doc
 
 puddletag no longer uses configobj, PyQt5, lxml or Levenshtein, which 2.5.0 needed.
 
-bd7ca0bc (Add custom Fedora x86_64 RPM with MultiStream plugin)
-=======
->>>>>>> b7dd0925 (Add files via upload)
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): setting up, running the tests and sending a pull request.
@@ -230,5 +224,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md): setting up, running the tests and sendin
 ## License
 
 `puddletag` is licensed under the GNU General Public License, version 3 or (at your option) any later version: [LICENSE](https://github.com/puddletag/puddletag/blob/master/LICENSE) holds its text, and [NOTICE](https://github.com/puddletag/puddletag/blob/master/NOTICE) names what puddletag takes from other projects, under their own licenses.  
-=======
->>>>>>> 8ef7f782 (Clean up README by removing excess information)
