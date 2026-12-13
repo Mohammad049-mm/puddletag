@@ -6,7 +6,7 @@ A customized fork of [puddletag](https://github.com) featuring the built-in **Mu
 Download the latest **`puddletag-2.5.0.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/v2.5.0) and install it with:
 
 ```bash
-flatpak install --user -y puddletag-2.5.0.flatpak
+flatpak install --user -y puddletag-3.0.0.flatpak
 ```
 
 ## What's New in This Fork
