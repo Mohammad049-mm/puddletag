@@ -11,7 +11,7 @@ Download the latest **`.rpm`** package directly from the [Releases page](https:/
 sudo dnf install ./puddletag-*.x86_64.rpm
 =======
 ## Installation (Flatpak — Recommended)
-Download the latest **`puddletag-2.5.0.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/v2.5.0) and install it with:
+Download the latest **`puddletag.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/v2.5.0) and install it with:
 
 ```bash
  (Change Flatpak installation command to version 3.0.0)
