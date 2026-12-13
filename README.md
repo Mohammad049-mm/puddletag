@@ -2,12 +2,20 @@
 
 A customized fork of [puddletag](https://github.com) featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
 
+<<<<<<< HEAD
 ## Installation (Fedora RPM)
 
 Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
 
 ```bash
 sudo dnf install ./puddletag-*.x86_64.rpm
+=======
+## Installation (Flatpak — Recommended)
+Download the latest **`puddletag-2.5.0.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/v2.5.0) and install it with:
+
+```bash
+flatpak install --user -y puddletag-2.5.0.flatpak
+>>>>>>> b7dd0925 (Add files via upload)
 ```
 
 ## What's New in This Fork
@@ -27,7 +35,7 @@ sudo dnf install ./puddletag-*.x86_64.rpm
    ```bash
    python3 puddletag
    ```
-
+(Add files via upload)
 
 
 
@@ -187,6 +195,7 @@ venv/bin/pip3 install -r 'requirements.txt'
 venv/bin/python3 'puddletag'
 ```
 
+<<<<<<< HEAD
 ## For packagers
 
 What a distribution package of puddletag needs.
@@ -213,6 +222,8 @@ The source distribution on PyPI also holds the tests and what they read, the doc
 puddletag no longer uses configobj, PyQt5, lxml or Levenshtein, which 2.5.0 needed.
 
 bd7ca0bc (Add custom Fedora x86_64 RPM with MultiStream plugin)
+=======
+>>>>>>> b7dd0925 (Add files via upload)
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): setting up, running the tests and sending a pull request.
