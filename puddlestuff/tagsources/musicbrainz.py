@@ -6,14 +6,18 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from itertools import chain
-
-from PyQt6.QtCore import QT_TRANSLATE_NOOP
-from xml.dom import minidom, Node
+from xml.dom import Node, minidom
+from xml.sax.saxutils import escape
 
 from puddlestuff.audioinfo import IMAGETYPES, get_mime, strlength
 from puddlestuff.constants import CHECKBOX, COMBO
-from puddlestuff.tagsources import (find_id, write_log, RetrievalError,
-                          urlopen, parse_searchstring)
+from puddlestuff.tagsources import (
+    RetrievalError,
+    find_id,
+    parse_searchstring,
+    urlopen,
+    write_log,
+)
 from puddlestuff.util import isempty, translate
 
 SERVER = 'https://musicbrainz.org/ws/2/'
@@ -82,8 +86,8 @@ def children_to_text(node):
 
 
 def convert_dict(d, fm):
-    return dict((fm.get(k, k), v) for k, v in d.items() if
-                not isempty(v))
+    return {fm.get(k, k): v for k, v in d.items() if
+                not isempty(v)}
 
 
 def istext(node):
@@ -157,7 +161,7 @@ def parse_artist_credit(node):
 
 
 def parse_artist_relation(relations):
-    ret = defaultdict(lambda: [])
+    ret = defaultdict(list)
     for r in to_list(relations['relation']):
         field = r['type']
         desc = ''
@@ -168,7 +172,7 @@ def parse_artist_relation(relations):
             if not desc:
                 desc = r['artist']['name']
             else:
-                field = '%s %s' % (desc, field)
+                field = f'{desc} {field}'
                 desc = r['artist']['name']
         if desc and desc not in ret[field]:
             ret[field].append(desc)
@@ -221,7 +225,7 @@ def parse_node(node, header_tag, sub_tag, check_tag):
 
 
 def parse_recording_relation(relations):
-    info = defaultdict(lambda: [])
+    info = defaultdict(list)
 
     for relation in to_list(relations['relation']):
         recording = relation['recording']
@@ -256,7 +260,7 @@ def parse_release(node):
             del info[k]
 
     if 'disambiguation' in info:
-        info['album'] = "%s (%s)" % (info['album'], info['disambiguation'])
+        info['album'] = "{} ({})".format(info['album'], info['disambiguation'])
         del (info['disambiguation'])
 
     tracks = []
@@ -289,13 +293,11 @@ def parse_track_list(node):
             names = [(z['artist']['name'], z.get('joinphrase', ''))
                      for z in feat]
 
-            track['artist'] = ''.join('%s%s' % a for a in names)
+            track['artist'] = ''.join('{}{}'.format(*a) for a in names)
             track['mbrainz_artist_id'] = [z['artist']['id'] for z in feat]
 
         for k, v in list(track.items()):
-            if not isinstance(track[k], (str, list)):
-                del (track[k])
-            elif isinstance(v, list) and not isinstance(v[0], str):
+            if not isinstance(track[k], (str, list)) or isinstance(v, list) and not isinstance(v[0], str):
                 del (track[k])
 
         if 'length' in track:
@@ -361,15 +363,15 @@ def retrieve_cover_links(album_id, extra=None):
     if extra is None:
         url = COVER_SERVER + 'release/' + album_id
     else:
-        url = '%srelease/%s/%s' % (COVER_SERVER, album_id, extra)
-    write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving cover: %s'), url)
+        url = f'{COVER_SERVER}release/{album_id}/{extra}'
+    write_log(translate('MusicBrainz', "Retrieving cover: {}").format(url))
     try:
         data = urlopen(url)
     except RetrievalError as e:
         if e.code == 404:
             raise RetrievalError(translate("MusicBrainz",
                                            "No images exist for this album."), 404)
-        raise e
+        raise
 
     if extra is None:
         return json.loads(data)
@@ -393,11 +395,12 @@ def retrieve_covers(cover_links, size=LARGE):
         else:
             image_url = cover['image']
 
-        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving image %s'), image_url)
+        write_log(translate('MusicBrainz', "Retrieving image {}").format(image_url))
         try:
             image_data = urlopen(image_url)
         except RetrievalError as e:
-            write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving image: %s'), e)
+            write_log(translate('MusicBrainz',
+                                "Error retrieving image: {}").format(str(e)))
             continue
 
         ret.append({'desc': desc, 'mime': get_mime(image_data),
@@ -447,7 +450,7 @@ def to_list(v, arg=None):
         return [v, arg] if arg is not None else [v]
 
 
-class MusicBrainz(object):
+class MusicBrainz:
     name = 'MusicBrainz'
 
     group_by = ['album', 'artist']
@@ -460,21 +463,20 @@ class MusicBrainz(object):
         <li>Anything else is searched as an album title.</li></ul>""")
 
     def __init__(self):
-        super(MusicBrainz, self).__init__()
+        super().__init__()
         self.__image_size = ORIG
         self.__num_images = 0
         self.__get_images = True
 
         self.preferences = [
-            [translate('MusicBrainz', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve Cover'],
+            [translate('MusicBrainz', 'Retrieve Cover'), CHECKBOX, True],
             [translate('MusicBrainz', 'Cover size to retrieve:'), COMBO,
              [[translate('MusicBrainz', 'Small'),
                translate('MusicBrainz', 'Large'),
-               translate('MusicBrainz', 'Original Size')], 2], 'Cover size to retrieve:'],
+               translate('MusicBrainz', 'Original Size')], 2]],
             [translate('MusicBrainz', 'Amount of images to retrieve:'), COMBO,
              [[translate('MusicBrainz', 'Just the front cover'),
-               translate('MusicBrainz', 'All (can take a while)')], 0],
-             'Amount of images to retrieve:'],
+               translate('MusicBrainz', 'All (can take a while)')], 0]],
         ]
 
     def keyword_search(self, s):
@@ -484,14 +486,20 @@ class MusicBrainz(object):
                 url = search_album('arid:' + artist_id, limit=100, own=True)
                 return parse_album_search(mb_urlopen(url))
             except RetrievalError as e:
-                write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving %s: %s'), artist_id, e)
+                msg = translate('MusicBrainz',
+                                "<b>Error:</b> While retrieving {}: {}"
+                                ).format(artist_id, escape(str(e)))
+                write_log(msg)
                 raise
         elif s.startswith(':b'):
             r_id = s[len(':b'):].strip()
             try:
                 return [self.retrieve(r_id)]
             except RetrievalError as e:
-                write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving Album ID %s (%s)'), r_id, e)
+                msg = translate('MusicBrainz',
+                                "<b>Error:</b> While retrieving Album ID {} ({})"
+                                ).format(r_id, escape(str(e)))
+                write_log(msg)
                 raise
         else:
             try:
@@ -511,26 +519,30 @@ class MusicBrainz(object):
             artist = 'Various Artists'
         elif artists:
             if hasattr(artists, 'items'):
-                artist = list(artists.keys())[0]
+                artist = next(iter(artists.keys()))
             else:
                 artist = artists[0]
 
         if not album and not artist:
             raise RetrievalError('Album or Artist required.')
 
-        write_log(QT_TRANSLATE_NOOP('Messages', 'Searching for %s'), album)
+        write_log(f'Searching for {album}')
 
         if hasattr(artists, "items"):
             album_id = find_id(chain(*list(artists.values())), "mbrainz_album_id")
             if album_id:
                 try:
-                    write_log(QT_TRANSLATE_NOOP('Messages', 'Found album id %s in tracks. Retrieving'), album_id)
+                    write_log(translate('MusicBrainz',
+                                        "Found album id {} in tracks. Retrieving").format(album_id))
                     return [self.retrieve(album_id)]
                 except RetrievalError as e:
-                    write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving Album ID %s (%s)'), album_id, e)
+                    msg = translate('MusicBrainz',
+                                    "<b>Error:</b> While retrieving Album ID {} ({})"
+                                    ).format(album_id, escape(str(e)))
+                    write_log(msg)
 
         xml = mb_urlopen(search_album(album, artist, limit))
-        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieved search results.'))
+        write_log('Retrieved search results.')
         return parse_album_search(xml)
 
     def retrieve(self, albuminfo):
@@ -556,7 +568,8 @@ class MusicBrainz(object):
                 return retrieve_covers(retrieve_cover_links(album_id),
                                        self.__image_size)
         except RetrievalError as e:
-            write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving image: %s'), e)
+            write_log(translate('MusicBrainz',
+                                "Error retrieving image: {}").format(str(e)))
             return []
 
     def applyPrefs(self, args):
