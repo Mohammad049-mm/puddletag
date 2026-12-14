@@ -18,7 +18,8 @@ finish-args:
   - --filesystem=/media
   - --filesystem=/run/media
   - --talk-name=org.freedesktop.portal.Desktop
-  - --env=QT_QPA_PLATFORMTHEME=xdgdesktopportal
+  - --talk-name=org.freedesktop.portal.Settings
+  - --env=QT_QPA_PLATFORMTHEME=gtk3
 
 modules:
   - name: chromaprint
@@ -53,6 +54,18 @@ modules:
         cat << 'INNER' > /app/bin/puddletag
         #!/bin/sh
         export PYTHONPATH=/app/share/puddletag:$PYTHONPATH
+        if [ -z "$GTK_THEME" ]; then
+          SCHEME=$(dbus-send --session --print-reply=literal \
+            --dest=org.freedesktop.portal.Desktop \
+            /org/freedesktop/portal/desktop \
+            org.freedesktop.portal.Settings.Read \
+            string:org.freedesktop.appearance string:color-scheme 2>/dev/null)
+          if echo "$SCHEME" | grep -q "uint32 1"; then
+            export GTK_THEME=Adwaita:dark
+          else
+            export GTK_THEME=Adwaita
+          fi
+        fi
         exec python3 /app/share/puddletag/puddletag "$@"
         INNER
       - chmod +x /app/bin/puddletag
