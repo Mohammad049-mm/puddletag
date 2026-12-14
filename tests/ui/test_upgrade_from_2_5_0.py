@@ -17,7 +17,7 @@ from pathlib import Path
 
 import mutagen.id3
 import pytest
-from PyQt6.QtCore import QPoint, QRect, Qt, QTimer
+from PyQt6.QtCore import QPoint, QRect, QSettings, Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QCheckBox, QDockWidget, QMenu, QMessageBox, QToolBar, QToolButton
 
 import puddlestuff
@@ -150,6 +150,19 @@ LAYOUT_2_5_0 = {
     'Filter': (Area.BottomDockWidgetArea, True, []),
     'Functions': (Area.RightDockWidgetArea, False, []),
     'Mass Tagging': (Area.RightDockWidgetArea, True, []),
+    'Stored Tags': (Area.LeftDockWidgetArea, False, []),
+    'Tag Panel': (Area.LeftDockWidgetArea, True, []),
+    'Tag Sources': (Area.RightDockWidgetArea, False, []),
+}
+# What a first start shows (probed; the docs don't list it): the Tag Panel and the
+# Filesystem on the left, the Filter at the bottom, the rest hidden.
+FIRST_START = {
+    'Actions': (Area.RightDockWidgetArea, False, []),
+    'Artwork': (Area.RightDockWidgetArea, False, []),
+    'Filesystem': (Area.LeftDockWidgetArea, True, []),
+    'Filter': (Area.BottomDockWidgetArea, True, []),
+    'Functions': (Area.RightDockWidgetArea, False, []),
+    'Mass Tagging': (Area.RightDockWidgetArea, False, []),
     'Stored Tags': (Area.LeftDockWidgetArea, False, []),
     'Tag Panel': (Area.LeftDockWidgetArea, True, []),
     'Tag Sources': (Area.RightDockWidgetArea, False, []),
@@ -319,6 +332,36 @@ def test_window_state_it_cannot_restore_falls_back_to_the_built_in_layout(damage
     layout = docks(mainwin)
     assert layout['Tag Sources'][2] == ['Mass Tagging']
     assert layout['Functions'][2] == ['Actions']
+
+
+def test_reset_layout_turns_the_2_5_0_layout_into_a_first_starts(upgraded, mainwin, user, qtbot):
+    # menus.txt (Reset Layout): "Puts the tool windows back as puddletag
+    # first lays them out: each docked in its place, shown or hidden as on a
+    # first start, and the toolbar back at the top." and "It leaves the
+    # window's size and the File-View's columns as they are." CHANGELOG,
+    # #768: "On a fresh profile, Tag Sources and Mass Tagging share their
+    # place as tabs, and so do Functions and Actions". Real 2.5.0 profile,
+    # synthetic values.
+    assert docks(mainwin) == LAYOUT_2_5_0
+
+    user.activate()
+    user.click_menu('&Reset Layout')
+    qtbot.waitUntil(lambda: docks(mainwin) == FIRST_START)
+
+    assert docks(mainwin) == FIRST_START
+    assert not mainwin.isMaximized()
+    fields = [field for title, field in mainwin._table.model().headerdata]
+    header = mainwin._table.horizontalHeader()
+    assert header.sectionSize(fields.index('title')) == 333
+    settings = QSettings(constants.QT_CONFIG, QSettings.Format.IniFormat)
+    assert not settings.contains('main/state')
+    assert settings.contains('table/header')
+    for name in ['Actions', 'Functions', 'Mass Tagging', 'Tag Sources']:
+        if not docks(mainwin)[name][1]:
+            user.click_menu(name)
+        qtbot.waitUntil(lambda name=name: docks(mainwin)[name][1])
+    assert docks(mainwin)['Tag Sources'][2] == ['Mass Tagging']
+    assert docks(mainwin)['Functions'][2] == ['Actions']
 
 
 @pytest.fixture
@@ -650,8 +693,8 @@ def test_mapping_from_2_5_0_renames_the_field(upgraded, mainwin, user, make_audi
 
 
 def test_preview_colour_from_2_5_0_reaches_the_table(upgraded, mainwin, user, make_audio, tmp_path, qtbot):
-    # preferences.txt, Colours: "Defines the background colours to used in
-    # various puddletag dialogs." The colours and the file are synthetic.
+    # preferences.txt, Colours: "in the File-View, the rows of files with
+    # previews". The colours and the file are synthetic.
     window = user.open_preferences('Colours')
     listbox = window.stack.currentWidget().listbox
     shown = {listbox.item(r, 0).text(): listbox.item(r, 0).background().color().getRgb()[:3]
@@ -669,8 +712,10 @@ def test_preview_colour_from_2_5_0_reaches_the_table(upgraded, mainwin, user, ma
     user.press(Key.Key_P, Ctrl | Shift)
     qtbot.waitUntil(lambda: not mainwin._table.model().previewMode)
 
-    assert shown == {'Field added in Extended Tags.': (0, 255, 0),
-                     'Field edited in Extended Tags.': (255, 255, 0),
+    # 2.5.0 saved added green and edited yellow without anyone picking them:
+    # they count as not saved, so the page shows the theme's.
+    assert shown == {'Field added in Extended Tags.': (255, 255, 0),
+                     'Field edited in Extended Tags.': (0, 255, 0),
                      'Field removed in Extended Tags.': (255, 0, 0),
                      'Row colour for files with previews.': (255, 192, 203)}
     assert background == (255, 192, 203)
@@ -685,12 +730,13 @@ def tag_sources_window(user, qtbot):
     return window
 
 
-def test_extended_tags_colours_stay_as_2_5_0_saved_them(upgraded, mainwin, user, make_audio, tmp_path, qtbot):
-    # preferences.txt, Colours: "Defines the background colours to used in
-    # various puddletag dialogs." 2.5.0's Colours page saved its own
-    # defaults, added green and edited yellow, the other way round from what
-    # the Extended Tags window paints on a fresh profile; no upgrade step
-    # changes them, so the window paints them as saved.
+def test_extended_tags_colours_2_5_0_saved_by_default_follow_the_theme(upgraded, mainwin, user, make_audio, tmp_path, qtbot):
+    # preferences.txt, Colours: "Until you pick one, each comes from your
+    # desktop's theme, light or dark, with its text kept readable, and
+    # changes when the theme does." ... "Only the colours you pick are
+    # saved." 2.5.0's OK saved its own (swapped) defaults, added green and
+    # edited yellow, which count as not picked: the window paints its own,
+    # added yellow and edited green. The file is left as it was.
     make_audio('01.mp3', tmp_path / 'music', album='Album', artist='Artist', title='T1')
     load(mainwin, qtbot, user, tmp_path / 'music', 1)
     user.press(Key.Key_E, Ctrl | Alt)
@@ -702,7 +748,7 @@ def test_extended_tags_colours_stay_as_2_5_0_saved_them(upgraded, mainwin, user,
     user.activate(window)
     user.click(window.okcancel.cancelButton)
 
-    assert colours == ((0, 255, 0), (255, 255, 0))
+    assert colours == ((255, 255, 0), (0, 255, 0))
     saved = json.loads(Path(constants.CONFIG).read_text(encoding='utf-8'))
     assert saved['extendedtags'] == {'add': [0, 255, 0], 'edit': [255, 255, 0], 'remove': [255, 0, 0]}
 
