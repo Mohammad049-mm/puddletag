@@ -19,3 +19,12 @@ MANIFEST
 # The docs site that make html builds from docs/
 /docs/_build/
 fpcalc
+
+repo/
+.flatpak-builder/
+*.flatpak
+
+repo/
+build-dir/
+.flatpak-builder/
+*.flatpak
