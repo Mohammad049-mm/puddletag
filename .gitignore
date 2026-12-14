@@ -19,3 +19,12 @@ urllib3/
 acoustid.py
 chromaprint.py
 fpcalc
+
+repo/
+.flatpak-builder/
+*.flatpak
+
+repo/
+build-dir/
+.flatpak-builder/
+*.flatpak
