@@ -1,6 +1,6 @@
 # puddletag
 
-A customized fork of [puddletag](https://github.com "puddletag github") featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
+A customized fork of [puddletag](https://github.com) featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
 
 ## Installation (Fedora RPM)
 
@@ -15,10 +15,12 @@ Download the latest **`puddletag.flatpak`** package directly from the [Releases 
  (Change Flatpak installation command to version 3.0.0)
 flatpak install --user -y puddletag.flatpak
 Download the latest **`.rpm`** package directly from the [Releases page](https://github.com "Mohammad049-mm puddletag releases") and install it with:
+Download the latest **`.rpm`** package directly from the [Releases page](https://github.com) and install it with:
 
 ```bash
-sudo dnf install ./puddletag-*.noarch.rpm
+sudo dnf install ./puddletag-*.rpm
 ```
+
 
 
 
