@@ -24,8 +24,6 @@ finish-args:
   - --socket=wayland
   - --device=dri
   - --filesystem=home
-  - --filesystem=/media/SSD
-  - --filesystem=/run/media
   - --talk-name=org.freedesktop.portal.Desktop
   - --talk-name=org.freedesktop.portal.Settings
   - --env=QT_QPA_PLATFORMTHEME=gtk3
