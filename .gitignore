@@ -1,20 +1,21 @@
-*#*#
-*#*
-.idea/
-venv
-
-# Byte-compiled / optimized / DLL files
+.venv/
 __pycache__/
-*.py[cod]
-
-# Distribution / packaging
+*.pyc
 build/
 dist/
 *.egg-info/
-MANIFEST
-
-# Test coverage data
-.coverage
-
-# The docs site that make html builds from docs/
-/docs/_build/
+aifc/
+audioop/
+audioread/
+bin/
+certifi/
+charset_normalizer/
+chunk/
+idna/
+requests/
+sunau/
+urllib3/
+*.dist-info/
+acoustid.py
+chromaprint.py
+fpcalc
