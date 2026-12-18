@@ -1,6 +1,6 @@
 # puddletag
 
-A customized fork of [puddletag](https://github.com) featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
+A customized fork of [puddletag](https://github.com/puddletag/puddletag) featuring the built-in **MultiStream Tags** plugin, custom application branding, and a streamlined startup without the splash screen.
 
 ## Installation (Fedora RPM)
 
