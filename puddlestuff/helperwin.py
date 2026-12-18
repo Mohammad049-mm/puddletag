@@ -360,7 +360,7 @@ class ImportTextFile(QDialog):
 
         if not filename:
             selectedFile = QFileDialog.getOpenFileName(self,
-                                                       'OpenFolder', dirpath)
+                                                       translate('Text File -> Tag', 'Select Text File...'), dirpath)
             filename = selectedFile[0]
 
         if not filename:
@@ -989,7 +989,7 @@ class ExTags(QDialog):
                 self.piclabel.setEnabled(True)
                 if images == 0:
                     self.coversdiffer = True
-                    self.piclabel.context = 'Cover Varies'
+                    self.piclabel.context = QT_TRANSLATE_NOOP('Artwork Context', 'Cover Varies')
                     self.piclabel.removepic.setEnabled(True)
         self._checkListBox()
 
@@ -1102,7 +1102,7 @@ class ExTags(QDialog):
         if self.coversdiffer:
             self.coversdiffer = False
             self.imagechanged = True
-            self.piclabel.context = 'No Images'
+            self.piclabel.context = QT_TRANSLATE_NOOP('Artwork Context', 'No Images')
             self.piclabel.removepic.setEnabled(False)
             self.piclabel.removepic.clicked.disconnect(self.removePic)
 

@@ -19,7 +19,7 @@ from .constants import CONFIGDIR
 from .puddleobjects import PuddleConfig, get_icon, open_resourcefile, settings_not_saved, write_atomic
 from .translations import translate
 
-__version__ = 39
+__version__ = 40
 
 SEPARATOR = 'separator'
 ALWAYS = 'always'
@@ -324,7 +324,7 @@ def toolbar(groups, actions, controls=None):
     texts = [str(action.text()) for action in actions]
     if controls:
         controls = dict([('widget-' + z, v) for z, v in controls.items()])
-    toolbar = QToolBar('Toolbar')
+    toolbar = QToolBar(translate('Menus', 'Toolbar'))
     for name, actionlist in groups:
         for action in actionlist:
             if action in texts:

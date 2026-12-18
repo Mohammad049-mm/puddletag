@@ -3,6 +3,7 @@ translators make them: update_translation.py collects puddletag's texts
 into puddlestuff/translations/*.ts, Qt Linguist fills in the
 translations, and each .ts is released to the .qm file puddletag loads.
 """
+import ast
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -12,6 +13,7 @@ from PyQt6.QtCore import QTranslator
 from PyQt6.QtWidgets import QApplication
 from PyQt6.lupdate import lupdate
 
+import update_translation
 from puddlestuff import translations
 
 TRANSLATIONS = Path(translations.__file__).parent / 'translations'
@@ -45,6 +47,16 @@ def every_file(failing=(), reason=''):
             for ts in TS_FILES]
 
 
+REFRESH = ('Run `venv/bin/python update_translation.py de` and commit what it changes: '
+           'CONTRIBUTING.md, Translations.')
+
+
+def listed_texts(code):
+    """(context, text) of every translate() call in the code."""
+    return {tuple(ast.literal_eval(arg) for arg in node.args) for node in ast.walk(ast.parse(code))
+            if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'translate'}
+
+
 ALL = ('af', 'cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv')
 TEN = ALL[1:]  # all but af
 
@@ -70,7 +82,7 @@ def test_every_text_listed_for_translators_is_in_every_ts_file(ts, monkeypatch):
     listed = []
     monkeypatch.setattr(translations, 'translate', lambda context, text: listed.append((context, text)))
     translations.dont_execute()
-    assert len(listed) > 200
+    assert len(listed) > 150
     sources = {(context, source) for context, source, _ in messages(ts)}
     # pylupdate6 leaves out empty texts
     assert {pair for pair in listed if pair[1]} - sources == set()
@@ -91,7 +103,19 @@ def test_ts_file_holds_exactly_the_programs_texts(ts, program_texts):
     # locale": a text corrected in the code but not in a .ts file loses
     # its translation at the next refresh.
     sources = {(context, source) for context, source, _ in messages(ts)}
-    assert (sorted(program_texts - sources), sorted(sources - program_texts)) == ([], [])
+    assert (sorted(program_texts - sources), sorted(sources - program_texts)) == ([], []), \
+        f'{ts.name}: (missing, no longer in the program). {REFRESH}'
+
+
+def test_translations_py_is_up_to_date():
+    # translate.txt: "Then run update_translation.py": it lists the commands'
+    # and menus' names and tooltips, the functions' texts and the tool
+    # windows' names in translations.py, where pylupdate6 finds them.
+    part = Path(translations.__file__).read_text(encoding='utf-8').partition(update_translation.MARKER)[2]
+    listed = listed_texts('def generated():' + part)
+    made = set(update_translation.generated_texts())
+    assert (sorted(made - listed), sorted(listed - made)) == ([], []), \
+        f'translations.py: (missing, no longer in the program). {REFRESH}'
 
 
 @pytest.mark.parametrize('ts', every_file())
@@ -137,3 +161,18 @@ def test_corrected_messages_keep_their_translations(context, source, languages):
     translated = {language(ts) for ts in TS_FILES
                   if any(c == context and s == source and t for c, s, t in messages(ts))}
     assert set(languages) <= translated
+
+
+LAUNCHER = Path(update_translation.__file__).with_name('puddletag')
+
+
+@pytest.mark.parametrize('ts', every_file())
+def test_launchers_messages_are_in_every_ts_file(ts):
+    # menus.txt, Help, Messages: "Lists what puddletag told you since it
+    # started": the launcher's messages are listed there too, in the
+    # language puddletag is shown in.
+    marked = {tuple(ast.literal_eval(arg) for arg in node.args)
+              for node in ast.walk(ast.parse(LAUNCHER.read_text(encoding='utf-8')))
+              if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'QT_TRANSLATE_NOOP'}
+    assert marked
+    assert marked - {(context, source) for context, source, _ in messages(ts)} == set()

@@ -19,9 +19,14 @@ announces each new release.
   colour you picked back to the theme's.
 - Windows → Reset Layout puts the tool windows back as puddletag first
   lays them out, with the toolbar at the top.
+- File → Open Folder in File Manager, also in the file list's
+  right-click menu, opens the selected file's folder in the desktop's
+  file manager (#424).
 
 ### Changed
 
+- The Polish translation is reviewed and complete,
+  by Tomasz "Ludvick" Niedzielski.
 - puddletag now runs on Qt 6 instead of Qt 5: it needs PyQt6
   (`python3-pyqt6` and `python3-pyqt6.qtsvg` on Debian and Ubuntu)
   where it needed PyQt5.

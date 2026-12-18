@@ -524,7 +524,7 @@ class MusicBrainz:
                 artist = artists[0]
 
         if not album and not artist:
-            raise RetrievalError('Album or Artist required.')
+            raise RetrievalError(translate('MusicBrainz', 'Album or Artist required.'))
 
         write_log(f'Searching for {album}')
 

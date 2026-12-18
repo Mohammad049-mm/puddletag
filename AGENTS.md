@@ -66,8 +66,9 @@ is the launcher script, not a module.
   docs.puddletag.net, on every push to master; CONTRIBUTING.md's Docs section
   has the build command. `make html` there builds a local copy into
   `docs/_build/`, which git ignores.
-- Translations: `python update_translation.py <locale>` runs `pylupdate6` to
-  refresh `puddlestuff/translations/puddletag_<locale>.ts`. User-visible
+- Translations: `venv/bin/python update_translation.py <locale>` refreshes the
+  generated part of `puddlestuff/translations.py` and every `.ts` file in
+  `puddlestuff/translations/`, with the pinned PyQt6's `lupdate`. User-visible
   strings go through `translate(context, text)` from `puddlestuff.translations`.
 
 ## Architecture
@@ -109,7 +110,7 @@ and `puddlestuff/data/menus` places actions by name. `connect_actions()` in
 `loadshortcuts.py` connects `command` to a function in `mainwin/funcs.py` when
 `control` is `mainwin`, or else to a method on the named control. Both files
 are copied into the user's config dir. When their `"version"` is below
-`loadshortcuts.__version__` (currently 39 in all three places), `check_file`
+`loadshortcuts.__version__` (currently 40 in all three places), `check_file`
 merges the user's copy into the new defaults, comparing it with the defaults of
 its own version, which the package keeps as `data/menus-<N>` and
 `data/shortcuts-<N>`. To change either file, first save both as they are as

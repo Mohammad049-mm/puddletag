@@ -1,6 +1,6 @@
 from collections import Counter
 
-from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QInputDialog
 
@@ -17,7 +17,7 @@ obj = _SignalObject()
 
 
 def highlight_dupe_field(action):
-    field, ok = QInputDialog.getText(None, 'puddletag', 'Field to compare')
+    field, ok = QInputDialog.getText(None, 'puddletag', translate('Dupe Highlight', 'Field to compare'))
     if not ok:
         action.setChecked(False)
         return
@@ -49,7 +49,7 @@ def init(parent=None):
     action.setCheckable(True)
     action.toggled.connect(
         lambda v: highlight_dupe_field(action) if v else remove_highlight())
-    puddletag.add_shortcuts('&Plugins', [sep(), action, sep()])
+    puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])
 
     obj.receives = []
     obj.emits = ['highlight']

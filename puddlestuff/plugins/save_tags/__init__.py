@@ -3,6 +3,7 @@ import traceback
 
 import mutagen
 import pickle
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QFileDialog
 
@@ -27,7 +28,7 @@ def save_tags(files, fn):
 
 
 def export_tags():
-    selectedFile = QFileDialog.getSaveFileName(None, "Save tags", last_fn['fn'], "*.*")
+    selectedFile = QFileDialog.getSaveFileName(None, translate('Export Tags', 'Save tags'), last_fn['fn'], "*.*")
     fn = selectedFile[0]
     if fn:
         save_tags((f.filepath for f in status['selectedfiles']), fn)
@@ -42,4 +43,4 @@ def init(parent=None):
 
     action = QAction(translate('Menus', 'Export tags'), parent)
     action.triggered.connect(export_tags)
-    puddletag.add_shortcuts('&Plugins', [sep(), action, sep()])
+    puddletag.add_shortcuts(QT_TRANSLATE_NOOP('Menus', '&Plugins'), [sep(), action, sep()])

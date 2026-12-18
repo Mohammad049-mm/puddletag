@@ -7,16 +7,22 @@ Linguist and translate to your heart's content." Synthetic files.
 """
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import Qt, QTranslator
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtCore import QLibraryInfo, Qt, QTranslator
+from PyQt6.QtWidgets import QApplication, QCheckBox, QDialogButtonBox, QPushButton
 
 import puddlestuff
-from puddlestuff import audioinfo, constants
-from puddlestuff.puddleobjects import ProgressWin
+from puddlestuff import audioinfo, constants, puddleobjects
+from puddlestuff.actiondlg import CreateFunction
+from puddlestuff.bugreport import ReviewWindow
+from puddlestuff.puddleobjects import ProgressWin, language_locale
+from puddlestuff.tagmodel import Properties
+from puddlestuff.translations import translate
 from test_bundled_plugins import load, tick
+from test_functions import opened, pick
 from test_windows_menu import windows_menu
 
 pytestmark = pytest.mark.ui
@@ -57,15 +63,16 @@ def russian():
     QApplication.removeTranslator(translator)
 
 
-def test_russian_loading_text_keeps_its_space(mainwin, russian, make_audio, tmp_path, qtbot):
+def test_russian_loading_text_keeps_its_space(mainwin, russian, make_audio, tmp_path, qtbot, translation):
     # #588: "There must be a space after translated word": the progress
     # window shows the Russian for "Loading " followed by the count.
     for name in ('01.mp3', '02.mp3', '03.mp3'):
         make_audio(name, tmp_path, title='Title')
     mainwin.openDir(str(tmp_path), False)
     qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 3)
-    [label] = [text for text in progress_labels(mainwin) if text.startswith('Загрузка')]
-    assert label.startswith('Загрузка ')
+    loading = translation('ru_RU', 'Defaults', 'Loading ')
+    assert loading.endswith(' ')
+    assert len([text for text in progress_labels(mainwin) if loading in text]) == 1
     assert [audio['title'] for audio in mainwin._table.model().taginfo] == [['Title']] * 3
 
 
@@ -169,3 +176,160 @@ def test_commands_in_the_windows_menu_are_translated(windows_menu_in_another_lan
     assert 'Synthetic filter' in texts
     assert 'Synthetic lock layout' in texts
     assert '&Lock Layout' not in texts
+
+
+# OK, Cancel and Close, in Qt's own words.
+
+Buttons = QDialogButtonBox.StandardButton
+
+
+@contextmanager
+def shown_in(name, ours=True, qts=True):
+    """puddletag shown in this language: its own translation, and over it
+    Qt's texts, installed in the launcher's order (the last one installed
+    is asked first). Windows opened inside it are translated; the main
+    window's menus, built before, stay English."""
+    translators = []
+    if ours:
+        translators.append(QTranslator())
+        assert translators[-1].load(f'translations:puddletag_{name}.qm')
+    if qts:
+        translators.append(QTranslator())
+        assert translators[-1].load(language_locale(name), 'qt', '_',
+                                    QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath))
+    for translator in translators:
+        QApplication.installTranslator(translator)
+    # Installing queues a language change that also reaches a window opened
+    # right after, and resets its OK and Cancel. Deliver it first: the
+    # launcher installs the translators before it opens any window.
+    QApplication.processEvents()
+    try:
+        yield
+    finally:
+        for translator in translators:
+            QApplication.removeTranslator(translator)
+
+
+def qts_own():
+    """What Qt names OK and Cancel in a button box of its own."""
+    box = QDialogButtonBox(Buttons.Cancel | Buttons.Ok)
+    return box.button(Buttons.Ok).text(), box.button(Buttons.Cancel).text()
+
+
+def ok_and_cancel(user):
+    """What OK and Cancel read in Preferences."""
+    window = user.open_preferences(translate('Settings', 'General'))
+    texts = window.okbuttons.okButton.text(), window.okbuttons.cancelButton.text()
+    user.close_preferences(window, 'Cancel')
+    return texts
+
+
+@pytest.mark.parametrize('name', ['cs', 'de', 'es_ES', 'fr', 'it', 'nl-nl', 'pl_PL', 'pt_BR', 'ru_RU', 'sv',
+                                  'zh_TW'])
+def test_ok_and_cancel_read_as_qts_own(mainwin, user, name):
+    # preferences.txt, Language: "The buttons and dialogs that come from
+    # Qt, such as the file dialog's, follow the language puddletag is shown
+    # in, where Qt has it." OK and Cancel read as Qt's own buttons do.
+    with shown_in(name):
+        assert ok_and_cancel(user) == qts_own()
+
+
+def puddletags_own(name):
+    """What puddletag's own translation names OK and Cancel, in English
+    where it has none yet, so translating them breaks no test."""
+    translator = QTranslator()
+    assert translator.load(f'translations:puddletag_{name}.qm')
+    return tuple(translator.translate('QPlatformTheme', text) or text for text in ('OK', 'Cancel'))
+
+
+@pytest.mark.parametrize('name', ['af', 'ru_RU'])
+def test_ok_and_cancel_where_qt_has_no_translation(mainwin, user, name):
+    # Qt ships no Afrikaans; the Russian here, shown without Qt's files, is
+    # synthetic: a system that lacks them. The words are puddletag's own,
+    # as in Qt's.
+    with shown_in(name, qts=False):
+        assert ok_and_cancel(user) == puddletags_own(name)
+
+
+def test_ok_and_cancel_where_puddletag_has_no_translation(mainwin, user):
+    # preferences.txt, Language: "The buttons and dialogs that come from
+    # Qt, such as the file dialog's, follow the language puddletag is shown
+    # in, where Qt has it." Synthetic: a Japanese system, which the
+    # launcher gives Qt's Japanese texts, and no puddletag translation.
+    with shown_in('ja', ours=False):
+        assert qts_own()[1] == 'キャンセル'
+        assert ok_and_cancel(user) == qts_own()
+
+
+def test_progress_window_cancel_reads_as_qts_own(mainwin, make_audio, tmp_path, qtbot):
+    # preferences.txt, Language: "The buttons and dialogs that come from
+    # Qt, such as the file dialog's, follow the language puddletag is shown
+    # in, where Qt has it." Synthetic files.
+    for name in ('01.mp3', '02.mp3', '03.mp3'):
+        make_audio(name, tmp_path, title='Title')
+    with shown_in('it'):
+        mainwin.openDir(str(tmp_path), False)
+        qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 3)
+        [window] = mainwin.findChildren(ProgressWin)
+        assert [b.text() for b in window.findChildren(QPushButton)] == ['Annulla']
+
+
+def test_report_a_problem_cancel_reads_as_qts_own(mainwin, user, qtbot):
+    # preferences.txt, Language: "The buttons and dialogs that come from
+    # Qt, such as the file dialog's, follow the language puddletag is shown
+    # in, where Qt has it."
+    shown = lambda: [w for w in QApplication.topLevelWidgets()
+                     if isinstance(w, ReviewWindow) and w.isVisible()]
+    with shown_in('it'):
+        user.click_menu('&Report a problem')
+        qtbot.waitUntil(lambda: len(shown()) == 1)
+        [window] = shown()
+        texts = [b.text() for b in window.findChildren(QPushButton)]
+        window.close()
+    assert 'Annulla' in texts
+    assert 'Cancella' not in texts
+
+
+def test_properties_close_reads_as_qts_own(mainwin, user, qtbot, make_audio, tmp_path):
+    # preferences.txt, Language: "The buttons and dialogs that come from
+    # Qt, such as the file dialog's, follow the language puddletag is shown
+    # in, where Qt has it." Synthetic files.
+    make_audio('01.mp3', tmp_path / 'music', title='Title')
+    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    shown = lambda: [w for w in mainwin.findChildren(Properties) if w.isVisible()]
+    with shown_in('it'):
+        user.click_menu('&Properties')
+        qtbot.waitUntil(lambda: len(shown()) == 1)
+        [window] = shown()
+        texts = [b.text() for b in window.findChildren(QPushButton)]
+        window.close()
+    assert texts == ['Chiudi']
+
+
+class GnomeButtons(QDialogButtonBox):
+    """Names OK and Cancel as Qt does on GNOME, with Alt letters."""
+
+    def addButton(self, which):
+        button = super().addButton(which)
+        button.setText({Buttons.Cancel: '&Cancel', Buttons.Ok: '&OK'}[which])
+        return button
+
+
+def test_ok_and_cancel_take_no_alt_letter_from_the_window(mainwin, user, qtbot, make_audio, tmp_path,
+                                                          monkeypatch):
+    # On GNOME Qt names its buttons &OK and &Cancel; the Functions window's
+    # Match &Case keeps Alt+C, so Alt+C ticks it. Synthetic: a button box
+    # that names them so.
+    monkeypatch.setattr(puddleobjects, 'QDialogButtonBox', GnomeButtons)
+    make_audio('01.mp3', tmp_path / 'music', title='Title')
+    load(mainwin, user, qtbot, tmp_path / 'music', 1)
+    user.click_menu('&Functions')
+    window = opened(qtbot, CreateFunction)
+    pick(user, qtbot, window.functions, 'Replace with RegExp')
+    user.activate(window)
+    [case] = [box for box in window.stack.currentWidget().findChildren(QCheckBox)
+              if box.text() == 'Match &Case']
+    assert not case.isChecked()
+    user.press(Qt.Key.Key_C, Qt.KeyboardModifier.AltModifier)
+    qtbot.waitUntil(case.isChecked)
+    user.click(window.okcancel.cancelButton)

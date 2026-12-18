@@ -31,7 +31,10 @@ def loadsettings():
             titles = settings.get(section, 'titles', [''])
             d[row] = list(zip(titles, tags))
     else:
-        titles = ['&Artist', '&Title', 'Al&bum', 'T&rack', '&Year', "&Genre", '&Comment']
+        titles = [translate('Tag Panel', '&Artist'), translate('Tag Panel', '&Title'),
+                  translate('Tag Panel', 'Al&bum'), translate('Tag Panel', 'T&rack'),
+                  translate('Tag Panel', '&Year'), translate('Tag Panel', '&Genre'),
+                  translate('Tag Panel', '&Comment')]
         tags = ['artist', 'title', 'album', 'track', 'year', 'genre', 'comment']
         newtags = list(zip(titles, tags))
         d = {0: [newtags[0]], 1: [newtags[1]], 2: [newtags[2]],
@@ -150,13 +153,14 @@ class FrameCombo(QGroupBox):
         self._audios = [z.usertags for z in audios]
         combos = self.combos
 
+        [combo.blockSignals(True) for combo in combos.values()]
         if not audios:
             for combo in combos.values():
                 combo.clear()
                 combo.setEnabled(False)
+            [combo.blockSignals(False) for combo in combos.values()]
             return
 
-        [combo.blockSignals(True) for combo in combos.values()]
         self.initCombos(True)
         tags = dict((tag, set()) for tag in combos)
         for audio in audios:

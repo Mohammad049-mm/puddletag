@@ -13,7 +13,7 @@ from send2trash import send2trash
 
 from PyQt6.QtCore import QAbstractTableModel, QEvent, QItemSelection, QItemSelectionModel, \
     QMetaObject, QMimeData, QModelIndex, QPoint, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG
-from PyQt6.QtGui import QFont, QDrag, QStandardItemModel
+from PyQt6.QtGui import QDesktopServices, QFont, QDrag, QStandardItemModel
 from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QDialog, QGridLayout, QGroupBox, \
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
     QVBoxLayout
@@ -295,6 +295,36 @@ def _Tag(model):
     return ReplacementTag
 
 
+# The titles and labels of the `info` of audioinfo's formats. They stay
+# English there, so that Properties alone translates what it shows.
+PROPERTY_TEXTS = (
+    QT_TRANSLATE_NOOP('Properties', 'APEv2 Info'),
+    QT_TRANSLATE_NOOP('Properties', 'ASF Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Bitrate'),
+    QT_TRANSLATE_NOOP('Properties', 'Bits per sample'),
+    QT_TRANSLATE_NOOP('Properties', 'Channels'),
+    QT_TRANSLATE_NOOP('Properties', 'File'),
+    QT_TRANSLATE_NOOP('Properties', 'Filename'),
+    QT_TRANSLATE_NOOP('Properties', 'FLAC Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Frequency'),
+    QT_TRANSLATE_NOOP('Properties', 'ID3 Version'),
+    QT_TRANSLATE_NOOP('Properties', 'Length'),
+    QT_TRANSLATE_NOOP('Properties', 'Mode'),
+    QT_TRANSLATE_NOOP('Properties', 'Modified'),
+    QT_TRANSLATE_NOOP('Properties', "Monkey's Audio"),
+    QT_TRANSLATE_NOOP('Properties', 'MP4 Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Musepack Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Ogg Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Opus Info'),
+    QT_TRANSLATE_NOOP('Properties', 'Path'),
+    QT_TRANSLATE_NOOP('Properties', 'Size'),
+    QT_TRANSLATE_NOOP('Properties', 'Stream Version'),
+    QT_TRANSLATE_NOOP('Properties', 'Type'),
+    QT_TRANSLATE_NOOP('Properties', 'Version'),
+    QT_TRANSLATE_NOOP('Properties', 'WavPack Info'),
+)
+
+
 class Properties(QDialog):
     def __init__(self, info, parent=None):
         """Shows a window with the properties in info.
@@ -319,18 +349,18 @@ class Properties(QDialog):
         """
         QDialog.__init__(self, parent)
         winsettings('fileinfo', self)
-        self.setWindowTitle(translate("Shortcut Settings", 'File Properties'))
+        self.setWindowTitle(translate('Properties', 'File Properties'))
         self._load(info)
 
     def _load(self, info):
         vbox = QVBoxLayout()
         interaction = Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
         for title, items in info:
-            frame = QGroupBox(title)
+            frame = QGroupBox(translate('Properties', title))
             framegrid = QGridLayout()
             framegrid.setColumnStretch(1, 1)
             for row, value in enumerate(items):
-                prop = QLabel(value[0] + ':')
+                prop = QLabel(translate('Properties', value[0]) + ':')
                 prop.setTextInteractionFlags(interaction)
                 framegrid.addWidget(prop, row, 0)
                 propvalue = QLabel('<b>%s</b>' % html.escape(value[1]))
@@ -339,7 +369,7 @@ class Properties(QDialog):
                 framegrid.addWidget(propvalue, row, 1)
             frame.setLayout(framegrid)
             vbox.addWidget(frame)
-        close = QPushButton('Close')
+        close = QPushButton(translate('QPlatformTheme', 'Close'))
         close.clicked.connect(self.close)
         hbox = QHBoxLayout()
         hbox.addStretch()
@@ -1403,13 +1433,13 @@ class TagTable(QTableView):
         ]
 
         self.gensettings = [
-            ('Su&bfolders', True),
-            ('Show &gridlines', True),
-            ('Show tooltips in file-view:', True),
-            ('Show &row numbers', True),
-            ('Automatically resize columns to contents', False),
-            ('&Preserve file modification times (if supported)', False),
-            ('Program to &play files with:', _default_audio_player())
+            (QT_TRANSLATE_NOOP('GenSettings', 'Su&bfolders'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Show &gridlines'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Show tooltips in file-view:'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Show &row numbers'), True),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Automatically resize columns to contents'), False),
+            (QT_TRANSLATE_NOOP('GenSettings', '&Preserve file modification times (if supported)'), False),
+            (QT_TRANSLATE_NOOP('GenSettings', 'Program to &play files with:'), _default_audio_player())
         ]
 
         status['selectedrows'] = lambda: self.selectedRows
@@ -1610,6 +1640,11 @@ class TagTable(QTableView):
 
     def unloadSelected(self):
         self._unload(self.selectedRows)
+
+    def openFolder(self):
+        """Opens the topmost selected file's folder in the desktop's file manager."""
+        if self.selectedRows:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(self.selectedTags[0].dirpath))
 
     def _unload(self, rows):
         selected = [self.model().taginfo[row] for row in rows]
@@ -1896,6 +1931,9 @@ class TagTable(QTableView):
             self.dirs = dirs
 
         if not files and not dirs:
+            # All loaded already. The Filesystem dock waits for every load's
+            # dirschanged.
+            self.dirschanged.emit(self.dirs[::])
             return
 
         tags = []
