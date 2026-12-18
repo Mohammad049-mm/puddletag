@@ -40,6 +40,7 @@ setup(
               'puddlestuff.plugins.extended_tags',
               'puddlestuff.plugins.id3_tools',
               'puddlestuff.plugins.modified_time',
+              'puddlestuff.plugins.multisource',
               'puddlestuff.plugins.save_tags',
               'puddlestuff.plugins.view_all_fields'],
     package_data={'puddlestuff': ['data/*', 'translations/*.qm'],

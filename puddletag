@@ -3,6 +3,7 @@
 """Main puddletag executable"""
 
 import os
+os.environ["PATH"] = os.path.dirname(os.path.abspath(__file__)) + os.pathsep + os.environ.get("PATH", "")
 import sys
 from optparse import OptionParser, SUPPRESS_HELP
 
@@ -274,8 +275,8 @@ if __name__ == '__main__':
     app.setOrganizationName("Puddle Inc.")
     app.setApplicationName("puddletag")
 
-    splash = splashscreen()
-    splash.show()
+    #splash = splashscreen()
+    #splash.show()
     app.processEvents()
     try:
         win = MainWin()
@@ -283,7 +284,7 @@ if __name__ == '__main__':
         splash.close()
         errorhook.report_startup_error(*sys.exc_info())
         sys.exit(1)
-    splash.close()
+    #splash.close()
     win.setVisible(True)
     app.processEvents()
 

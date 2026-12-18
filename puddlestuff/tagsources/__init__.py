@@ -152,7 +152,12 @@ def write_log(msg, *args):
     status_obj.logappend.emit(translated(msg, args))
 
 
-def builtin_sources(names=('acoust_id', 'discogs', 'freedb', 'musicbrainz')):
+def builtin_sources(names=(
+    #'acoust_id',
+    # 'discogs',
+    'freedb',
+    'musicbrainz',
+)):
     """The `info` of each built-in source that can be imported."""
     sources = []
     for source in names:
