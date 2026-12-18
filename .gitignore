@@ -4,6 +4,15 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+MANIFEST
+
+# Test coverage data
+.coverage
+
+# The docs site that make html builds from docs/
+/docs/_build/
+
+# Custom build & packaging files
 aifc/
 audioop/
 audioread/
@@ -19,3 +28,7 @@ urllib3/
 acoustid.py
 chromaprint.py
 fpcalc
+repo/
+build-dir/
+.flatpak-builder/
+*.flatpak

@@ -1,0 +1,113 @@
+app-id: org.puddletag.puddletag
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: puddletag
+
+build-options:
+  strip: true
+  no-debuginfo: true
+
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - /share/doc
+  - /share/man
+  - '*.a'
+  - '*.la'
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=home
+  - --filesystem=/media/SSD
+  - --filesystem=/run/media
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.portal.Settings
+  - --env=QT_QPA_PLATFORMTHEME=gtk3
+
+modules:
+  - name: chromaprint
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TOOLS=ON
+      - -DBUILD_TESTS=OFF
+      - -DFFT_LIB=avfft
+    sources:
+      - type: git
+        url: https://github.com/acoustid/chromaprint.git
+
+        tag: v1.6.2
+
+  - name: python-deps
+    buildsystem: simple
+    build-commands:
+      # Installiert PyQt6 ohne das riesige PyQt6-Qt6-Binärpaket (nutzt stattdessen das Qt6 der KDE-Runtime)
+      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} --no-deps "PyQt6==6.11.*" PyQt6-sip
+      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} mutagen pyparsing unidecode send2trash pyacoustid pillow requests ytmusicapi spotapi
+      # Entfernt nicht benötigte PyQt6-Bindings (Qml, Quick, Sql, Multimedia, Network, Bluetooth etc.)
+      - |
+        find ${FLATPAK_DEST}/lib/python*/site-packages/PyQt6 -maxdepth 1 -type f \
+          ! -name "__init__.py" \
+          ! -name "sip*" \
+          ! -name "QtCore*" \
+          ! -name "QtGui*" \
+          ! -name "QtWidgets*" \
+          ! -name "QtSvg*" \
+          ! -name "QtSvgWidgets*" \
+          -delete
+      # Entfernt Python-Bytecode-Caches (__pycache__) und Test-Ordner zur weiteren Platzersparnis
+      - find ${FLATPAK_DEST}/lib/python* -type d \( -name "__pycache__" -o -name "tests" -o -name "test" \) -exec rm -rf {} +
+      - PYTHONPATH=${FLATPAK_DEST}/lib/python3.13/site-packages python3 -c "import spotapi, acoustid, PyQt6.QtWidgets"
+    build-options:
+      build-args:
+        - --share=network
+
+  - name: puddletag
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/share/puddletag /app/bin /app/share/icons/hicolor/256x256/apps /app/share/applications
+      - cp -r puddletag puddlestuff puddletag.png /app/share/puddletag/
+      - python3 -c "from PIL import Image; Image.open('puddletag.png').resize((256, 256)).save('/app/share/icons/hicolor/256x256/apps/org.puddletag.puddletag.png')"
+      - |
+        cat << 'INNER' > /app/bin/puddletag
+        #!/bin/sh
+        export PYTHONPATH=/app/share/puddletag:$PYTHONPATH
+        if [ -z "$GTK_THEME" ]; then
+          SCHEME=$(dbus-send --session --print-reply=literal \
+            --dest=org.freedesktop.portal.Desktop \
+            /org/freedesktop/portal/desktop \
+            org.freedesktop.portal.Settings.Read \
+            string:org.freedesktop.appearance string:color-scheme 2>/dev/null)
+          if echo "$SCHEME" | grep -q "uint32 1"; then
+            export GTK_THEME=Adwaita:dark
+          else
+            export GTK_THEME=Adwaita
+          fi
+        fi
+        exec python3 /app/share/puddletag/puddletag "$@"
+        INNER
+      - chmod +x /app/bin/puddletag
+      - |
+        cat << 'INNER' > /app/share/applications/org.puddletag.puddletag.desktop
+        [Desktop Entry]
+        Name=puddletag
+        Comment=Audio tag editor
+        Exec=puddletag %F
+        Icon=org.puddletag.puddletag
+        Terminal=false
+        Type=Application
+        Categories=AudioVideo;Audio;Qt;
+        StartupWMClass=puddletag
+        MimeType=inode/directory;audio/mpeg;audio/x-mpeg;audio/mp3;audio/flac;audio/x-flac;audio/ogg;application/ogg;audio/x-vorbis+ogg;audio/opus;audio/x-opus+ogg;audio/mp4;audio/x-m4a;audio/aac;audio/wav;audio/x-wav;audio/x-ms-wma;audio/x-ape;audio/x-wavpack;audio/x-musepack;
+        INNER
+      - gtk-update-icon-cache -f -t /app/share/icons/hicolor || true
+    sources:
+      - type: dir
+        path: .
+
