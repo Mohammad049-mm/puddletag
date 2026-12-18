@@ -13,6 +13,7 @@ Download the latest **`puddletag.flatpak`** package directly from the [Releases 
 
 ```bash
  (Change Flatpak installation command to version 3.0.0)
+flatpak install --user -y puddletag.flatpak
 ```
 
 ## What's New in This Fork
