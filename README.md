@@ -4,15 +4,11 @@ A customized fork of [puddletag](https://github.com) featuring the built-in **Mu
 
 ## Installation (Fedora RPM)
 
-Download the latest **`.rpm`** package directly from the [Releases page](hhttps://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
+Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
 
 ```bash
 sudo dnf install ./puddletag-*.x86_64.rpm
 ```
-
-
-
-
 
 ## What's New in This Fork
 - **MultiStream Tags Plugin (`puddlestuff/plugins/multisource`):** Adds four keyless online tag sources directly to puddletag:
