@@ -8,6 +8,15 @@ build-options:
   strip: true
   no-debuginfo: true
 
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - /share/doc
+  - /share/man
+  - '*.a'
+  - '*.la'
+
 finish-args:
   - --share=ipc
   - --share=network
@@ -32,14 +41,29 @@ modules:
     sources:
       - type: git
         url: https://github.com/acoustid/chromaprint.git
-        tag: v1.6.2
 
+        tag: v1.6.2
 
   - name: python-deps
     buildsystem: simple
     build-commands:
-      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} PyQt6 mutagen pyparsing unidecode send2trash pyacoustid pillow requests ytmusicapi spotapi
-      - PYTHONPATH=${FLATPAK_DEST}/lib/python3.13/site-packages python3 -c "import spotapi, acoustid"
+      # Installiert PyQt6 ohne das riesige PyQt6-Qt6-Binärpaket (nutzt stattdessen das Qt6 der KDE-Runtime)
+      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} --no-deps "PyQt6==6.11.*" PyQt6-sip
+      - pip3 install --no-cache-dir --prefix=${FLATPAK_DEST} mutagen pyparsing unidecode send2trash pyacoustid pillow requests ytmusicapi spotapi
+      # Entfernt nicht benötigte PyQt6-Bindings (Qml, Quick, Sql, Multimedia, Network, Bluetooth etc.)
+      - |
+        find ${FLATPAK_DEST}/lib/python*/site-packages/PyQt6 -maxdepth 1 -type f \
+          ! -name "__init__.py" \
+          ! -name "sip*" \
+          ! -name "QtCore*" \
+          ! -name "QtGui*" \
+          ! -name "QtWidgets*" \
+          ! -name "QtSvg*" \
+          ! -name "QtSvgWidgets*" \
+          -delete
+      # Entfernt Python-Bytecode-Caches (__pycache__) und Test-Ordner zur weiteren Platzersparnis
+      - find ${FLATPAK_DEST}/lib/python* -type d \( -name "__pycache__" -o -name "tests" -o -name "test" \) -exec rm -rf {} +
+      - PYTHONPATH=${FLATPAK_DEST}/lib/python3.13/site-packages python3 -c "import spotapi, acoustid, PyQt6.QtWidgets"
     build-options:
       build-args:
         - --share=network
