@@ -1,13 +1,6 @@
-*#*#
-*#*
-.idea/
-venv
-
-# Byte-compiled / optimized / DLL files
+.venv/
 __pycache__/
-*.py[cod]
-
-# Distribution / packaging
+*.pyc
 build/
 dist/
 *.egg-info/
@@ -18,17 +11,24 @@ MANIFEST
 
 # The docs site that make html builds from docs/
 /docs/_build/
+
+# Custom build & packaging files
+aifc/
+audioop/
+audioread/
+bin/
+certifi/
+charset_normalizer/
+chunk/
+idna/
+requests/
+sunau/
+urllib3/
+*.dist-info/
+acoustid.py
+chromaprint.py
 fpcalc
-
-repo/
-.flatpak-builder/
-*.flatpak
-
 repo/
 build-dir/
 .flatpak-builder/
-*.flatpak
-build-dir/
-.flatpak-builder/
-repo/
 *.flatpak
