@@ -220,3 +220,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md): setting up, running the tests and sendin
 ## License
 
 `puddletag` is licensed under the GNU General Public License, version 3 or (at your option) any later version: [LICENSE](https://github.com/puddletag/puddletag/blob/master/LICENSE) holds its text, and [NOTICE](https://github.com/puddletag/puddletag/blob/master/NOTICE) names what puddletag takes from other projects, under their own licenses.  
+=======
+>>>>>>> 8ef7f782 (Clean up README by removing excess information)
