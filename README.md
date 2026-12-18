@@ -22,10 +22,6 @@ Download the latest **`.rpm`** package directly from the [Releases page](hhttps:
 sudo dnf install ./puddletag-*.x86_64.rpm
 ```
 
-
-
-
-
 ## What's New in This Fork
 - **MultiStream Tags Plugin (`puddlestuff/plugins/multisource`):** Adds four keyless online tag sources directly to puddletag:
   - **YouTube Music:** Search songs, artists, albums, and cover art without an API key.
