@@ -28,3 +28,7 @@ repo/
 build-dir/
 .flatpak-builder/
 *.flatpak
+build-dir/
+.flatpak-builder/
+repo/
+*.flatpak
