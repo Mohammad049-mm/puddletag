@@ -18,8 +18,9 @@ Download the latest **`.rpm`** package directly from the [Releases page](https:/
 Download the latest **`.rpm`** package directly from the [Releases page](https://github.com) and install it with:
 
 ```bash
-sudo dnf install ./puddletag-*.rpm
+sudo dnf install ./puddletag-*.x86_64.rpm
 ```
+
 
 
 
