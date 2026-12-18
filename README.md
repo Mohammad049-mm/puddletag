@@ -6,7 +6,7 @@ A customized fork of [puddletag] featuring the built-in **MultiStream Tags** plu
 Download the latest **`puddletag.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
 
 ```bash
-flatpak install --user -y puddletag-3.0.0.flatpak
+flatpak install --user -y puddletag.flatpak
 ```
 
 ## What's New in This Fork
