@@ -6,7 +6,7 @@ import os
 import re
 import traceback
 from copy import deepcopy
-from decimal import Decimal
+from decimal import MAX_EMAX, MIN_ETINY, Decimal, InvalidOperation, Overflow
 from functools import partial
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
@@ -250,8 +250,13 @@ def get_function_arguments(funcname, func, arguments, reserved, fmt=True, *dicts
             try:
                 if not math.isfinite(float(arg)):
                     raise ValueError(arg)
-                topass[param] = Decimal(arg)
-            except ValueError:
+                number = Decimal(arg)
+                # A Python without the C decimal module reads any exponent:
+                # refuse what that module refuses, the same on every build.
+                if number.as_tuple().exponent < MIN_ETINY or number.adjusted() > MAX_EMAX:
+                    raise ValueError(arg)
+                topass[param] = number
+            except (InvalidOperation, ValueError):
                 raise ParseError(SYNTAX_ARG_ERROR.format(funcname, no + 1))
         else:
             if isinstance(arg, str) and fmt:
@@ -314,8 +319,10 @@ def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None,
                                       arglen_error(e, topass, func, False))
         raise ParseError(message)
     except FuncError as e:
-        message = SYNTAX_ERROR.format(funcname, e.message)
+        message = SYNTAX_ERROR.format(funcname, e.message.replace(_PATH_SEP_MARK, '/'))
         raise ParseError(message)
+    except (InvalidOperation, Overflow, OverflowError):
+        raise ParseError(SYNTAX_ERROR.format(funcname, translate('Functions', 'Number too large.')))
 
 
 def parsefunc(s, m_audio, s_audio=None, state=None, extra=None, ret_i=False, path_sep=None):

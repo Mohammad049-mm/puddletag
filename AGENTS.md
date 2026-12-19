@@ -68,7 +68,9 @@ is the launcher script, not a module.
   `docs/_build/`, which git ignores.
 - Translations: `venv/bin/python update_translation.py <locale>` refreshes the
   generated part of `puddlestuff/translations.py` and every `.ts` file in
-  `puddlestuff/translations/`, with the pinned PyQt6's `lupdate`. User-visible
+  `puddlestuff/translations/`, with the `lupdate` of the PySide6 that
+  `requirements-dev.txt` pins (a separate program; puddletag uses PyQt6),
+  writing no line numbers. User-visible
   strings go through `translate(context, text)` from `puddlestuff.translations`.
 
 ## Architecture
@@ -110,7 +112,7 @@ and `puddlestuff/data/menus` places actions by name. `connect_actions()` in
 `loadshortcuts.py` connects `command` to a function in `mainwin/funcs.py` when
 `control` is `mainwin`, or else to a method on the named control. Both files
 are copied into the user's config dir. When their `"version"` is below
-`loadshortcuts.__version__` (currently 40 in all three places), `check_file`
+`loadshortcuts.__version__` (currently 41 in all three places), `check_file`
 merges the user's copy into the new defaults, comparing it with the defaults of
 its own version, which the package keeps as `data/menus-<N>` and
 `data/shortcuts-<N>`. To change either file, first save both as they are as
@@ -118,7 +120,8 @@ its own version, which the package keeps as `data/menus-<N>` and
 together and add the new hashes to `RELEASED` in
 `tests/unit/test_menus_merge.py`, which fails until you do. Never rename a menu
 title or a `shortcut<N>` key: the merge sees a removal and an addition, and the
-user's changes to it are lost.
+user's changes to it are lost. Never rename a command's `name` in
+`data/shortcuts` either: the keys users set in Preferences are saved under it.
 
 **Tag I/O (`puddlestuff/audioinfo/`).** One module per format family (`id3`,
 `vorbis`, `apev2`, `mp4`, `wma`) on top of mutagen, each registered through

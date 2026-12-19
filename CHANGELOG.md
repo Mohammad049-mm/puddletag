@@ -13,8 +13,15 @@ announces each new release.
 
 ## [Unreleased]
 
+## [3.0.0b2] - 2026-12-18
+
 ### Added
 
+- Edit → Preferences → General → **Keep a copy of each file while its
+  tags are written**, off by default: a write that fails part way,
+  because the disk filled up or puddletag was stopped, leaves the file
+  as it was. After a crash, puddletag names the copy it kept at its
+  next start.
 - Edit → Preferences → Colours has a **Default** button, which puts a
   colour you picked back to the theme's.
 - Windows → Reset Layout puts the tool windows back as puddletag first
@@ -33,6 +40,12 @@ announces each new release.
 - The rest of a row with a selected cell is shaded in a light tint of
   the theme's selection colour instead of grey, so every selected file
   shows in the selection's colour, its selected cells in full.
+- Move to Trash's question says how many files are selected and names
+  the first five. Files on a disk without a trash puddletag can use,
+  such as a network share, stay where they are with one message in
+  Messages, instead of an error and a question for each file.
+- Select Column's key is Alt+Shift+C; Meta+Alt+C, which needs a Meta
+  (Windows) key, still works (#273).
 
 ### Removed
 
@@ -80,9 +93,17 @@ announces each new release.
 - Increase Font now also answers to Ctrl+=, as in KDE (Ctrl+Shift+0 on a
   German keyboard). On a US or French keyboard its Ctrl+Shift++ could
   only be pressed with the numeric keypad's +: Qt reads Ctrl+Shift+= as
-  Ctrl++, Move Selected Up's key (#1105). If you saved keys in Edit →
-  Preferences → Shortcuts, yours still win: give Increase Font Ctrl+=
-  there.
+  Ctrl++, Move Selected Up's key (#1105). It reaches you also if you
+  saved keys in Edit → Preferences → Shortcuts, unless you gave Increase
+  Font a key of your own there.
+- Keys set in Edit → Preferences → Shortcuts stay when you show
+  puddletag in another language, or when a translation of a command's
+  name arrives; they were saved under the name shown, and lost. And
+  puddletag now saves only the keys you change: pressing OK on that page
+  no longer fixes every command on the key it had then, so a command
+  whose key you never changed gets the key a new version gives it. Your
+  `user_shortcuts` is converted at the first start, its old version kept
+  as `user_shortcuts.bak`.
 - Quitting puddletag while it was still working (loading a folder,
   writing tags, reading a file for Stored Tags, searching a tag source,
   running Mass Tagging) no longer crashes it on the way out with
@@ -98,7 +119,7 @@ announces each new release.
 - A translation copied into `~/.local/share/puddletag/translations`, as
   the docs' Translating page says, now replaces the shipped one
   of the same name, so a translator can try an update to it.
-- With the language left on **<Autodetect>**, a system in Afrikaans,
+- With the language left on **\<Autodetect\>**, a system in Afrikaans,
   Spanish, Dutch, Polish, Brazilian Portuguese, Russian or Traditional
   Chinese now gets puddletag in its language instead of English. A
   language's translation for another country is taken too (Mexican
@@ -109,14 +130,22 @@ announces each new release.
 - In a dark desktop theme, the colours puddletag paints itself can now
   be read: the File-View's rows with previews, the rest of a selected
   row and the rows Dupe highlight marks, Extended Tags' added, edited
-  and removed fields, and the Artwork window's **<keep>** and
-  **<blank>** pictures. They come from the theme and change with it
+  and removed fields, and the Artwork window's **\<keep\>** and
+  **\<blank\>** pictures. They come from the theme and change with it
   when the desktop switches between light and dark; a light theme looks
   as before. A colour you picked in Edit → Preferences → Colours still
   wins, with its text in black or white, whichever reads. Pressing OK
   in Preferences used to save every colour, even the ones you never
   picked: those now follow the theme too, and OK saves only the colours
   you pick.
+- Writing tags on a disk that's nearly full no longer damages the file.
+  puddletag now checks the free space before it writes a file's tags
+  and, when there isn't enough, leaves the file as it was and says so
+  in Help → Messages; in Preview Mode the file keeps its previews, to
+  write once you've made room. Before, a write that ran out of space
+  left an MP3, FLAC, Ogg, Opus, M4A, WMA, AIFF or DSDIFF file with junk
+  at its end, a Monkey's Audio, WavPack, Musepack or TTA file without
+  its tags, and a DSF file that no longer opened.
 
 ## [3.0.0b1] - 2026-12-04
 
@@ -2281,7 +2310,8 @@ tag-editor I've ever seen and propel puddletag into greatness.
 - Not everything moves around when resizing puddletag anymore and the
   layout is saved from the previous session.
 
-[Unreleased]: https://github.com/puddletag/puddletag/compare/3.0.0b1...HEAD
+[Unreleased]: https://github.com/puddletag/puddletag/compare/3.0.0b2...HEAD
+[3.0.0b2]: https://github.com/puddletag/puddletag/compare/3.0.0b1...3.0.0b2
 [3.0.0b1]: https://github.com/puddletag/puddletag/compare/2.5.0...3.0.0b1
 [2.5.0]: https://github.com/puddletag/puddletag/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/puddletag/puddletag/compare/2.3.0...2.4.0

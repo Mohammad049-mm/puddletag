@@ -50,12 +50,14 @@ HOMEDIR = os.path.expanduser('~')
 
 CONFIG = join(CONFIGDIR, 'puddletag.conf')
 QT_CONFIG = join(CONFIGDIR, 'qt.conf')
+USER_SHORTCUTS = join(CONFIGDIR, 'user_shortcuts')
 
 _data_dir = os.environ.get('XDG_DATA_HOME', os.path.join(os.path.expanduser("~"), '.local/share'))
 
 SAVEDIR = os.path.join(_data_dir, 'puddletag')
 _state_dir = os.environ.get('XDG_STATE_HOME', os.path.join(os.path.expanduser("~"), '.local/state'))
 LOGDIR = os.path.join(_state_dir, 'puddletag')
+BACKUPDIR = join(LOGDIR, 'backups')
 PLUGINDIR = join(SAVEDIR, 'plugins')
 
 ACTIONDIR = join(SAVEDIR, 'actions')

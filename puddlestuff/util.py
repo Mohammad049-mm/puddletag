@@ -1,10 +1,12 @@
+import contextlib
+import filecmp
 import logging
 import os
 import shutil
 import uuid
 from collections import defaultdict
 from copy import copy, deepcopy
-from errno import EEXIST
+from errno import EEXIST, ENOSPC
 from operator import itemgetter
 from xml.sax.saxutils import escape as escape_html
 from mutagen import MutagenError
@@ -14,8 +16,10 @@ from PyQt6.QtGui import QAction
 
 from . import messages, translations, constants
 from .audioinfo import (FILETAGS, setmodtime, PATH, FILENAME,
-                        EXTENSION, FILENAME_NO_EXT, MockTag, DIRPATH, DIRNAME, READONLY, fn_hash, isempty, encode_fn, decode_fn)
+                        EXTENSION, FILENAME_NO_EXT, MockTag, DIRPATH, DIRNAME, READONLY, fn_hash, isempty, encode_fn, decode_fn,
+                        str_filesize)
 from .constants import BLANK, SEPARATOR
+from .logger import _running
 from .puddleobjects import (issubfolder, safe_name)
 
 translate = translations.translate
@@ -33,6 +37,15 @@ def rename_error_msg(e, filename):
     elif isinstance(e, RenameError):
         return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't rename %s to %s: %s"),
                              e.oldpath, e.newpath, e.strerror, exc_info=e)
+    elif isinstance(e, NoRoomError) and e.folder:
+        return messages.Text(QT_TRANSLATE_NOOP('Messages', 'Not enough free space in %s for a copy of %s: %s needed, %s free'),
+                             e.folder, filename, str_filesize(e.needed), str_filesize(e.free), level=logging.WARNING)
+    elif isinstance(e, CopyError):
+        return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't keep a copy of %s in %s, so it isn't written: %s"),
+                             filename, e.folder, e.strerror, exc_info=e)
+    elif isinstance(e, NoRoomError):
+        return messages.Text(QT_TRANSLATE_NOOP('Messages', 'Not enough free space to write %s: %s needed, %s free'),
+                             filename, str_filesize(e.needed), str_filesize(e.free), level=logging.WARNING)
     elif isinstance(e, EnvironmentError):
         return messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't write %s: %s"),
                              filename, str(e) if e.strerror is None else e.strerror, exc_info=e)
@@ -124,6 +137,180 @@ class WriteError(EnvironmentError):
 
     def __init__(self, error, filename):
         EnvironmentError.__init__(self, None, '%s: %s' % (type(error).__name__, error), filename)
+
+
+class NoRoomError(EnvironmentError):
+    """Raised by write, before anything is written, when the file's disk
+    hasn't the room for what the write adds."""
+
+    def __init__(self, filename, needed, free, folder=None):
+        """folder is the folder of the copies kept while files are written,
+        when it's their disk that is short."""
+        EnvironmentError.__init__(self, ENOSPC, os.strerror(ENOSPC), filename)
+        self.needed = needed
+        self.free = free
+        self.folder = folder
+
+
+class CopyError(EnvironmentError):
+    """Raised by kept_copy, before anything is written, when the copy of a
+    file can't be made."""
+
+    def __init__(self, error, filename, folder):
+        EnvironmentError.__init__(self, error.errno, error.strerror, filename)
+        self.folder = folder
+
+
+def free_space(path):
+    """The bytes free on path's disk, None when it can't be told."""
+    try:
+        usage = shutil.disk_usage(path)
+    except OSError:
+        return None
+    if usage.total == 0:
+        return None
+    return usage.free
+
+
+def _size_of_values(name, values):
+    if isinstance(values, str):
+        values = [values]
+    if not values:
+        return 0
+    return 64 + len(name) + sum(len(str(v).encode('utf-8', 'surrogatepass')) + 8 for v in values)
+
+
+def _size_of_covers(images):
+    return sum(64 + len(image.get('data') or b'') + len(str(image.get('description') or '').encode('utf-8', 'surrogatepass'))
+               for image in images or [])
+
+
+def room_needed(audio, changes):
+    """The free bytes a write of changes to audio needs: 0 when it doesn't
+    make the tags bigger, else twice what it adds, plus 64 KiB and a
+    thousandth of the file's size."""
+    grows = 0
+    for field, value in changes.items():
+        if field == '__image':
+            grows += _size_of_covers(value) - _size_of_covers(audio.images)
+        else:
+            grows += _size_of_values(field, value) - _size_of_values(field, audio.get(field))
+    if grows <= 0:
+        return 0
+    return 2 * grows + 64 * 1024 + os.path.getsize(audio.filepath) // 1000
+
+
+def check_room(audio, changes):
+    """Raises NoRoomError when the disk of audio's file hasn't the room for
+    changes."""
+    try:
+        needed = room_needed(audio, changes)
+    except OSError:
+        return  # the save reports a file that's gone
+    if not needed:
+        return
+    free = free_space(audio.filepath)
+    if free is not None and free < needed:
+        raise NoRoomError(audio.filepath, needed, free)
+
+
+# Preferences > General: keep a copy of a file while its tags are written.
+keep_copies = False
+
+
+def _make_copy(path):
+    """Copies path into a folder of its own in constants.BACKUPDIR and
+    returns the folder and the copy's path."""
+    try:
+        os.makedirs(constants.BACKUPDIR, exist_ok=True)
+    except OSError as e:
+        raise CopyError(e, path, constants.BACKUPDIR) from e
+    needed = os.stat(path).st_size + 64 * 1024
+    free = free_space(constants.BACKUPDIR)
+    if free is not None and free < needed:
+        raise NoRoomError(path, needed, free, folder=constants.BACKUPDIR)
+    name = os.path.basename(path)
+    folder = os.path.join(constants.BACKUPDIR, f'{os.getpid()}-{uuid.uuid4().hex[:8]}')
+    copy = os.path.join(folder, name)
+    try:
+        os.mkdir(folder)
+        with open(os.path.join(folder, 'path'), 'wb') as f:
+            f.write(os.fsencode(path))
+        shutil.copyfile(path, copy + '.part')
+        os.rename(copy + '.part', copy)
+    except OSError as e:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise CopyError(e, path, constants.BACKUPDIR) from e
+    return folder, copy
+
+
+def _forget_copy(folder):
+    # Without its path file a folder is dropped at the next start.
+    try:
+        os.remove(os.path.join(folder, 'path'))
+    except OSError:
+        pass
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def unfinished_saves():
+    """Names the copies a crash left in constants.BACKUPDIR and removes the
+    ones that weren't finished. A running puddletag's copies are left."""
+    try:
+        names = os.listdir(constants.BACKUPDIR)
+    except OSError:
+        return
+    for name in names:
+        pid, _, digits = name.partition('-')
+        if not (pid.isdigit() and digits) or _running(int(pid)):
+            continue
+        folder = os.path.join(constants.BACKUPDIR, name)
+        try:
+            with open(os.path.join(folder, 'path'), 'rb') as f:
+                original = os.fsdecode(f.read())
+            copy = os.path.join(folder, os.path.basename(original))
+            if os.path.isfile(copy):
+                logging.warning(QT_TRANSLATE_NOOP(
+                    'Messages', 'puddletag stopped while it was writing %s: '
+                    'the file as it was before is kept as %s'), original, copy)
+                continue
+        except OSError:
+            pass
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def _put_back(path, folder, copy, stat):
+    """Gives path the bytes and times of copy, then forgets the copy."""
+    try:
+        if not filecmp.cmp(copy, path, shallow=False):
+            # In place: a link stays a link, the inode, owner and mode stay.
+            with open(copy, 'rb') as source, open(path, 'wb') as target:
+                shutil.copyfileobj(source, target)
+        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    except OSError as e:
+        logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't put %s back as it was before the write: %s. "
+                                        "The file as it was is kept as %s"),
+                      path, e.strerror or e, copy, exc_info=True)
+        return
+    _forget_copy(folder)
+
+
+@contextlib.contextmanager
+def kept_copy(path):
+    """While the block runs, when keep_copies is on, a copy of the file at
+    path is kept in constants.BACKUPDIR. If the block fails the file gets
+    back what the copy holds, and its times; else the copy is deleted."""
+    if not keep_copies:
+        yield
+        return
+    stat = os.stat(path)
+    folder, copy = _make_copy(path)
+    try:
+        yield
+    except BaseException:
+        _put_back(path, folder, copy, stat)
+        raise
+    _forget_copy(folder)
 
 
 def convert_dict(d, keys):
@@ -340,8 +527,10 @@ def write(audio, tags, save_mtime=True, justrename=False):
         if not justrename:
             user_only = dict_diff(audio, without_file(tags))
             if user_only:
-                audio.update(user_only)
-                audio.save()
+                with kept_copy(audio.filepath):
+                    check_room(audio, user_only)
+                    audio.update(user_only)
+                    audio.save()
             elif not user_only and not renamed:
                 return {}
     except EnvironmentError as e:
@@ -355,7 +544,7 @@ def write(audio, tags, save_mtime=True, justrename=False):
 
     except Exception as e:
         undo_write()
-        if isinstance(e, MutagenError) and e.args and isinstance(e.args[0], PermissionError):
+        if isinstance(e, MutagenError) and e.args and isinstance(e.args[0], OSError):
             raise e.args[0]
         raise WriteError(e, audio.filepath) from e
 

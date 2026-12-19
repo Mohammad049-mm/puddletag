@@ -43,6 +43,7 @@ DATA = Path(puddlestuff.__file__).parent / 'data'
 PROFILES = Path(__file__).parents[1] / 'data' / 'profile-2.5.0'
 # The home folder 2.5.0 ran in (synthetic): paths under it are the test's own.
 HOME_2_5_0 = b'/home/tester'
+USER_SHORTCUTS = os.path.join(constants.CONFIGDIR, 'user_shortcuts')
 
 
 def copy_profile(name):
@@ -99,6 +100,11 @@ def shown_window(qtbot, kind):
         return [w for w in QApplication.topLevelWidgets() if isinstance(w, kind) and w.isVisible()]
     qtbot.waitUntil(lambda: len(visible()) == 1)
     return visible()[0]
+
+
+def keys(user, name):
+    """The command's keys, as its menu item has them."""
+    return [k.toString() for k in user.action(name).shortcuts()]
 
 
 @pytest.fixture(autouse=True)
@@ -177,13 +183,14 @@ def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     # as ``menus.bak`` or ``shortcuts.bak``, and **Messages** says what was
     # merged". And: "``tagsources.conf``, where the Tag Sources window keeps
     # its settings, is converted the same way, its old version kept as
-    # ``tagsources.conf.bak``."
+    # ``tagsources.conf.bak``." The same holds for ``user_shortcuts``, where
+    # the keys set in Preferences are kept.
     copy_profile('customized')
     shown, stdout = start(tmp_path)
     assert shown['title'] == 'puddletag'
     assert not [level for level, text in shown['messages'] if level in ('ERROR', 'WARNING')]
     notices = [text for level, text in shown['messages'] if level == 'NOTICE']
-    assert len(notices) == 4
+    assert len(notices) == 5
     # menus.txt, Help, Messages: "The window opens by itself at the end of
     # start-up when there's a notice, a warning or an error among its
     # messages": these are notices.
@@ -191,11 +198,13 @@ def test_starts_on_the_2_5_0_profile_with_notices_only(clean_profile, tmp_path):
     assert [text for text in notices if text.startswith(f'Upgraded {constants.CONFIG} from version 0')]
     assert [text for text in notices
             if text.startswith(f'Upgraded {settings_upgrade.TAGSOURCE_CONFIG} from version 0')]
+    assert [text for text in notices if text.startswith(f'Upgraded {USER_SHORTCUTS} from version 0')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.menu_path} ')]
     assert [text for text in notices if text.startswith(f'Merged your changes to {ls.shortcut_path} ')]
     log = session_log().splitlines()
     assert [line for line in log if constants.CONFIG + '.bak' in line and 'version 0' in line]
     assert [line for line in log if settings_upgrade.TAGSOURCE_CONFIG + '.bak' in line and 'version 0' in line]
+    assert [line for line in log if USER_SHORTCUTS + '.bak' in line and 'version 0' in line]
     assert [line for line in log if ls.menu_path + '.bak' in line]
     assert [line for line in log if ls.shortcut_path + '.bak' in line]
 
@@ -207,10 +216,47 @@ def test_only_the_converted_and_merged_files_change_at_start(upgraded, mainwin):
     added = sorted(str(p) for folder in (constants.CONFIGDIR, constants.SAVEDIR)
                    for p in Path(folder).rglob('*') if p.is_file() and str(p) not in upgraded)
     assert changed == sorted([constants.CONFIG, ls.menu_path, ls.shortcut_path,
-                              settings_upgrade.TAGSOURCE_CONFIG])
+                              settings_upgrade.TAGSOURCE_CONFIG, USER_SHORTCUTS])
     assert added == sorted(path + '.bak' for path in changed)
     for path in changed:
         assert Path(path + '.bak').read_bytes() == upgraded[path]
+
+
+def test_keys_2_5_0_saved_unchanged_follow_this_versions(upgraded, mainwin, user):
+    # menus.txt: "Increase Font Size (Ctrl+=) ... Ctrl+Shift++ does it too",
+    # "Paste (Ctrl+V)"; the CHANGELOG: "Increase Font now also answers to
+    # Ctrl+=". 2.5.0 saved their first keys, which were their own, so they
+    # follow this version's. Today only the first key is left.
+    assert {name: keys(user, name) for name in ('&Increase Font', '&Paste')} == {
+        '&Increase Font': ['Ctrl+=', 'Ctrl+Shift++'], '&Paste': ['Ctrl+V', 'Shift+Ins']}
+
+
+def test_select_column_key_reaches_the_2_5_0_profile(upgraded, mainwin, user):
+    # menus.txt: "Select Column (Alt+Shift+C) ... Meta+Alt+C does it too."; #273:
+    # the old key needs a Meta key. 2.5.0 saved Select Column's default, which
+    # follows this version's.
+    assert keys(user, '&Select Column') == ['Alt+Shift+C', 'Meta+Alt+C']
+
+
+def test_keys_2_5_0_saved_are_converted_once_and_kept_as_bak(upgraded, mainwin, restart, listed):
+    # menus.txt: "When a new version of puddletag keeps a setting in
+    # ``puddletag.conf`` differently, its first start converts what you
+    # saved, once, keeps your file as it was as ``puddletag.conf.bak`` and
+    # says so in **Messages**." The same holds for ``user_shortcuts``. What
+    # the customized profile's README records: Play's Ctrl+P cleared,
+    # Ctrl+Shift+R for Refresh Selected, Ctrl+Shift+U for an action given
+    # with Assign Shortcut; every other entry was a command's own key.
+    assert json.loads(Path(USER_SHORTCUTS).read_text(encoding='utf-8')) == {
+        'info': {'version': 1},
+        'commands': {'&Play': '', 'Refresh &Selected': 'Ctrl+Shift+R'},
+        'action_shortcuts': {'Synthetic Upper Title': 'Ctrl+Shift+U'}}
+    assert Path(USER_SHORTCUTS + '.bak').read_bytes() == upgraded[USER_SHORTCUTS]
+    assert [t for level, t in listed() if level == 'NOTICE'
+            and t.startswith(f'Upgraded {USER_SHORTCUTS} from version 0 to 1')]
+    converted = Path(USER_SHORTCUTS).read_bytes()
+    restart()
+    assert Path(USER_SHORTCUTS).read_bytes() == converted
+    assert not [t for level, t in listed() if USER_SHORTCUTS in t]
 
 
 def test_playlist_check_boxes_2_5_0_saved_as_numbers_show_as_saved(upgraded, mainwin, user):
@@ -599,7 +645,8 @@ def test_general_settings_show_as_2_5_0_saved_them(upgraded, mainwin, user):
     language = buddy(page, 'Language').currentText()
     user.close_preferences(window, 'Cancel')
 
-    assert boxes == {'&Load last folder at startup': False,
+    assert boxes == {'&Keep a copy of each file while its tags are written': False,
+                     '&Load last folder at startup': False,
                      '&Preserve file modification times (if supported)': False,
                      'Automatically resize columns to contents': False,
                      'Show &gridlines': False,

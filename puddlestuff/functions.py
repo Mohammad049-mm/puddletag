@@ -174,6 +174,12 @@ def enconvert(text, enc_name):
 &Encoding, combo, cp1250, cp1251, cp1252, cp1253, cp1254, cp1255, cp1256, cp1257, cp1258,\
 euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030, gbk, hz'''
     try:
+        # Checked on its own: decode() isn't reached for a value returned as
+        # it is below, and doesn't look at the name for an empty one.
+        b'a'.decode(enc_name, 'replace')
+    except (LookupError, ValueError):
+        raise FuncError(translate('Functions', 'Unknown encoding: "{}"').format(enc_name))
+    try:
         raw = text.encode("latin1")
     except UnicodeEncodeError:
         # Text mis-read as Latin-1 has only Latin-1 characters: this value
@@ -679,7 +685,7 @@ Match &Case, check"""
     def replace_matches(value):
         try:
             return re.sub(regex, replace_tokens, value, count=0, flags=flags)
-        except re.error as e:
+        except (OverflowError, re.error) as e:
             raise findfunc.FuncError(str(e))
 
     if not multiple:

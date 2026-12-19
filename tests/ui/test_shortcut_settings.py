@@ -2,16 +2,21 @@
 pressed or the cell's x clicked, then OK or Cancel; the commands' keys checked on their
 menu items, by pressing them, in the saved user_shortcuts file and after a restart
 (preferences.txt, menus.txt). Files, keys and profiles are synthetic."""
+import json
 import os
+from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, Qt
-from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import QAbstractItemView, QApplication, QLabel, QLineEdit, QToolButton
+from PyQt6.QtGui import QAction, QKeyEvent
+from PyQt6.QtWidgets import QAbstractItemView, QApplication, QDockWidget, QLabel, QLineEdit, QToolButton
 
+import puddlestuff
 from puddlestuff import constants, tagmodel
 from puddlestuff.puddleobjects import PuddleConfig
 from puddlestuff.puddlesettings import SettingsDialog
+from test_bundled_plugins import forget, tick
+from test_translated_window import SyntheticTranslation
 
 pytestmark = pytest.mark.ui
 
@@ -24,6 +29,8 @@ NoModifier = Qt.KeyboardModifier.NoModifier
 Shift = Qt.KeyboardModifier.ShiftModifier
 
 USER_SHORTCUTS = os.path.join(constants.CONFIGDIR, 'user_shortcuts')
+DATA = Path(puddlestuff.__file__).parent / 'data'
+PREVIEW_TEXTS = ('Disabl&e Preview Mode', 'Enabl&e Preview Mode')
 
 
 def shortcuts_page(user):
@@ -109,8 +116,8 @@ def cells(table, *names):
 
 
 def saved(name):
-    """The key saved for the command; None when none is."""
-    return PuddleConfig(USER_SHORTCUTS).get('shortcuts', name, None)
+    """The key saved for the command; None when none is (its keys are the ones it came with)."""
+    return PuddleConfig(USER_SHORTCUTS).get('commands', name, None)
 
 
 def keys(user, name):
@@ -146,6 +153,49 @@ def load_one(win, user, qtbot, folder):
     qtbot.waitUntil(lambda: win._table.selectedRows == [0])
 
 
+def saved_file():
+    """user_shortcuts as saved."""
+    with open(USER_SHORTCUTS, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def give_key_in_file(name, key):
+    """Gives the command this key in ~/.config/puddletag/shortcuts, as a text editor or a
+    later version's defaults leave it (synthetic)."""
+    path = os.path.join(constants.CONFIGDIR, 'shortcuts')
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    [entry] = [e for e in data.values() if isinstance(e, dict) and e.get('name') == name]
+    entry['shortcut'] = key
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+
+
+def write_menus(change):
+    """Writes this version's menus file into the config folder with change(menus)
+    applied, as a hand edit leaves it (synthetic)."""
+    menus = json.loads((DATA / 'menus').read_text(encoding='utf-8'))
+    change(menus)
+    with open(os.path.join(constants.CONFIGDIR, 'menus'), 'w', encoding='utf-8') as f:
+        json.dump(menus, f)
+
+
+def give_key_in_menus_file(name, key):
+    """Gives the command this key in the menus file's shortcuts section, between two
+    starts (synthetic)."""
+    path = os.path.join(constants.CONFIGDIR, 'menus')
+    with open(path, encoding='utf-8') as f:
+        menus = json.load(f)
+    menus['shortcuts'][name] = key
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(menus, f)
+
+
+def preview_texts(win):
+    """The texts the Preview Mode command shows."""
+    return [a.text() for a in win.findChildren(QAction) if a.text() in PREVIEW_TEXTS]
+
+
 @pytest.fixture
 def played(monkeypatch):
     """What Play started: its player command and files."""
@@ -156,10 +206,73 @@ def played(monkeypatch):
 
 @pytest.fixture
 def play_and_preferences_on_ctrl_p(clean_profile):
-    """A profile an earlier version saved after #1090's steps and a later OK: Play and
-    Preferences both on Ctrl+P. List it before mainwin."""
+    """A profile saved after #1090's steps and a later OK: Play and Preferences both on
+    Ctrl+P. List it before mainwin."""
+    saved = PuddleConfig(USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
     for name in ('&Play', '&Preferences'):
-        PuddleConfig(USER_SHORTCUTS).set('shortcuts', name, 'Ctrl+P')
+        saved.set('commands', name, 'Ctrl+P')
+
+
+@pytest.fixture
+def language():
+    """language(texts) installs a synthetic translation that knows only texts
+    {(context, source): text}, as the launcher installs the chosen language before it
+    builds the window; language(None) takes it away, as a start in English. Name it before
+    mainwin: it's taken away after the window closes."""
+    installed = []
+
+    def switch(texts):
+        while installed:
+            QApplication.removeTranslator(installed.pop())
+        if texts:
+            translator = SyntheticTranslation(texts)
+            QApplication.installTranslator(translator)
+            installed.append(translator)
+
+    yield switch
+    switch(None)
+
+
+@pytest.fixture
+def properties_in_another_language(clean_profile, language):
+    """puddletag started in a synthetic language that translates Properties. Name it
+    before mainwin."""
+    language({('Menus', '&Properties'): 'Synthetic properties'})
+
+
+@pytest.fixture
+def select_all_key_in_another_language(clean_profile, language):
+    """The menus file with Ctrl+Alt+A for Select All in its shortcuts section, and
+    puddletag started in a synthetic language that translates Select All. Name it before
+    mainwin."""
+    write_menus(lambda menus: menus['shortcuts'].__setitem__('Select &All', 'Ctrl+Alt+A'))
+    language({('Menus', 'Select &All'): 'Synthetic select all'})
+
+
+@pytest.fixture
+def filter_in_the_right_click_menu(clean_profile, language):
+    """The File-View's right-click menu with the Filter window at its end, added by hand,
+    and puddletag started in a synthetic language that translates the window's name. Name
+    it before mainwin."""
+    write_menus(lambda menus: menus['table']['order'].extend(['separator', 'Filter']))
+    language({('Dialogs', 'Filter'): 'Synthetic filter'})
+
+
+@pytest.fixture
+def export_tags_plugin(clean_profile, monkeypatch):
+    """The Export tags plugin (save_tags) ticked on the Plugins page in an earlier
+    session. Name it before mainwin."""
+    tick(monkeypatch, 'save_tags')
+
+
+@pytest.fixture
+def export_tags_key_saved(clean_profile):
+    """user_shortcuts as a session with the Export tags plugin on left it, Ctrl+L for
+    Export tags; the plugin is off now. Synthetic. Name it before mainwin."""
+    saved = PuddleConfig(USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
+    saved.set('commands', 'Export tags', 'Ctrl+L')
 
 
 def test_typed_key_reaches_the_menu_item_and_runs_the_command(mainwin, user, qtbot):
@@ -323,7 +436,7 @@ def test_second_key_is_kept(mainwin, user, qtbot, restart):
     type_key(user, qtbot, table, '&Preferences', Key.Key_L)
     user.close_preferences(window)
     assert keys(user, '&Paste') == ['Ctrl+V', 'Shift+Ins']
-    assert saved('&Paste') == 'Ctrl+V; Shift+Ins'
+    assert saved('&Paste') is None
     window, table = shortcuts_page(user)
     assert cells(table, '&Paste') == {'&Paste': 'Ctrl+V; Shift+Ins'}
     user.close_preferences(window, 'Cancel')
@@ -372,8 +485,8 @@ def test_cancel_undoes_a_moved_key(mainwin, user, qtbot):
 ])
 def test_chord_names_its_modifiers_in_qt_order(mainwin, user, qtbot, modifier, text):
     # "Just double-click on the desired shortcut in the shortcut column and enter the
-    # desired shortcut." (preferences.txt:155); the docs name Select Column's chord
-    # "Select Column (Meta+Alt+C)" (menus.txt:121), the modifiers in this order. The
+    # desired shortcut." (preferences.txt:155); the docs name Select Column's second
+    # chord "Meta+Alt+C does it too." (menus.txt:127), the modifiers in this order. The
     # chords with key 1 are synthetic.
     window, table = shortcuts_page(user)
     type_key(user, qtbot, table, '&Preferences', Key.Key_1, modifier)
@@ -596,3 +709,215 @@ def test_modifier_still_held_stays_shown(mainwin, user, qtbot):
     qtbot.waitUntil(lambda: not editing(table))
     assert cells(table, '&Save') == {'&Save': 'Ctrl+S'}
     user.close_preferences(window, 'Cancel')
+
+
+def test_key_a_later_version_gives_reaches_a_command_left_as_it_was(mainwin, user, qtbot, restart):
+    # "Both are JSON files you can change with a text editor; puddletag reads them when it
+    # starts." and "A key set in Preferences (Shortcuts) wins over the one in these
+    # files." (menus.txt:395). Select All's key wasn't set in Preferences. The key the
+    # file gets and Ctrl+L are synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, '&Preferences', Key.Key_L)
+    user.close_preferences(window)
+    give_key_in_file('Select &All', 'Ctrl+Alt+A')
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, 'Select &All') == ['Ctrl+Alt+A']
+    assert keys(user2, '&Preferences') == ['Ctrl+L']
+
+
+def test_key_the_menus_file_gives_reaches_a_command_left_as_it_was(mainwin, user, qtbot, restart):
+    # "Its shortcuts section can give a command a key, by the command's name." and "A key
+    # set in Preferences (Shortcuts) wins over the one in these files." (menus.txt:395).
+    # Select All's key wasn't set in Preferences. The keys are synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, '&Preferences', Key.Key_L)
+    user.close_preferences(window)
+    give_key_in_menus_file('Select &All', 'Ctrl+Alt+A')
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, 'Select &All') == ['Ctrl+Alt+A']
+
+
+def test_key_typed_back_follows_a_later_versions_key(mainwin, user, qtbot, restart):
+    # Save is "Save (Ctrl+S)" (menus.txt:25). The docs don't say whether a key typed back
+    # counts as set; this is what puddletag should do: it counts as untouched. The keys
+    # Ctrl+L and Ctrl+Alt+S are synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, '&Save', Key.Key_L)
+    user.close_preferences(window)
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, '&Save', Key.Key_S)
+    user.close_preferences(window)
+    give_key_in_file('&Save', 'Ctrl+Alt+S')
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, '&Save') == ['Ctrl+Alt+S']
+
+
+def test_users_own_key_wins_over_a_later_versions_key(mainwin, user, qtbot, restart):
+    # "A key set in Preferences (Shortcuts) wins over the one in these files."
+    # (menus.txt:395). The keys are synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, 'Select &All', Key.Key_B, Ctrl | Alt)
+    user.close_preferences(window)
+    give_key_in_file('Select &All', 'Ctrl+Alt+A')
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, 'Select &All') == ['Ctrl+Alt+B']
+
+
+def test_cleared_key_stays_cleared_over_a_later_versions_key(mainwin, user, qtbot, restart):
+    # Play is "Play (Ctrl+P)" (menus.txt:29); "A key set in Preferences (Shortcuts) wins
+    # over the one in these files." (menus.txt:395); #255's report: a cleared key comes
+    # back. Ctrl+Alt+P is synthetic.
+    window, table = shortcuts_page(user)
+    click_x(user, qtbot, table, '&Play')
+    user.close_preferences(window)
+    give_key_in_file('&Play', 'Ctrl+Alt+P')
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, '&Play') == []
+
+
+def test_saved_file_holds_only_the_keys_changed(mainwin, user, qtbot):
+    # Play is "Play (Ctrl+P)" (menus.txt:29). The docs don't say what the file holds;
+    # this is what puddletag should do: only the commands whose keys changed.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, '&Preferences', Key.Key_P)
+    user.close_preferences(window)
+    assert saved_file() == {'info': {'version': 1},
+                            'commands': {'&Play': '', '&Preferences': 'Ctrl+P'}}
+
+
+@pytest.mark.parametrize('context, name, translated', [
+    ('Dialogs', 'Tag Sources', 'Synthetic tag sources'),
+    ('Menus', '&Reset Layout', 'Synthetic reset layout'),
+], ids=['tool window', 'command'])
+def test_key_stays_once_the_commands_name_is_translated(language, mainwin, user, qtbot, restart,
+                                                        context, name, translated):
+    # "With this panel you can edit the keyboard shortcuts of any menu item in
+    # puddletag." (preferences.txt:169); "translate to your heart's content"
+    # (translate.txt:41). Reset Layout has no translation in any shipped language yet:
+    # this is what happens when a translator adds one. Ctrl+L and the translations are
+    # synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, name, Key.Key_L)
+    user.close_preferences(window)
+    language({(context, name): translated})
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, translated) == ['Ctrl+L']
+
+
+def test_key_set_in_another_language_stays_in_english(properties_in_another_language, language, mainwin,
+                                                      user, qtbot, restart):
+    # "With this panel you can edit the keyboard shortcuts of any menu item in
+    # puddletag." (preferences.txt:169). Ctrl+7 and the translation are synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, 'Synthetic properties', Key.Key_7)
+    user.close_preferences(window)
+    language(None)
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, '&Properties') == ['Ctrl+7']
+
+
+def test_menus_file_key_in_another_language(select_all_key_in_another_language, mainwin, user):
+    # "Its shortcuts section can give a command a key, by the command's name."
+    # (menus.txt:395). The key and the translation are synthetic.
+    assert keys(user, 'Synthetic select all') == ['Ctrl+Alt+A']
+
+
+def test_tool_window_in_the_right_click_menu_in_another_language(filter_in_the_right_click_menu, mainwin,
+                                                                 user, qtbot, make_audio, tmp_path):
+    # "``table`` lists the right-click menu." (menus.txt:395). The docs don't say whether
+    # a tool window can be in it; this is what puddletag should do. The Filter entry and
+    # the translation are synthetic.
+    make_audio('01.mp3', tmp_path / 'music', title='title 1')
+    load_one(mainwin, user, qtbot, tmp_path / 'music')
+    [dock] = [d for d in mainwin.findChildren(QDockWidget) if d.objectName() == 'Filter']
+    assert dock.isVisible()
+    user.right_click_cell(user.cell(0, 'title'), 'Synthetic filter')
+    qtbot.waitUntil(lambda: not dock.isVisible())
+
+
+def test_preview_mode_key_set_while_it_is_on_stays(mainwin, user, qtbot, restart):
+    # Enable Preview Mode "Enables/Disables preview mode." (menus.txt:273); "any menu
+    # item" (preferences.txt:169). Ctrl+L is synthetic.
+    user.click_menu('Enabl&e Preview Mode')
+    qtbot.waitUntil(lambda: mainwin._table.model().previewMode)
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, 'Disabl&e Preview Mode', Key.Key_L)
+    user.close_preferences(window)
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, 'Enabl&e Preview Mode') == ['Ctrl+L']
+
+
+def test_ok_keeps_the_preview_mode_commands_text(mainwin, user, qtbot):
+    # Enable Preview Mode "Enables/Disables preview mode." (menus.txt:273). The docs
+    # don't say what its label is; this is what puddletag should do: the one it showed
+    # when OK was clicked. Preferences isn't modal, so a user can do this. Ctrl+L is
+    # synthetic.
+    window, table = shortcuts_page(user)
+    user.activate()
+    user.click_menu('Enabl&e Preview Mode')
+    qtbot.waitUntil(lambda: mainwin._table.model().previewMode)
+    user.activate(window)
+    type_key(user, qtbot, table, '&Preferences', Key.Key_L)
+    user.close_preferences(window)
+    assert preview_texts(mainwin) == ['Disabl&e Preview Mode']
+
+
+def test_plugin_commands_key_stays_once_its_name_is_translated(export_tags_plugin, language, mainwin, user,
+                                                               qtbot, restart, monkeypatch):
+    # "any menu item" (preferences.txt:169). Ctrl+L and the translation are synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, 'Export tags', Key.Key_L)
+    user.close_preferences(window)
+    language({('Menus', 'Export tags'): 'Synthetic export tags'})
+    forget(monkeypatch, 'save_tags')
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, 'Synthetic export tags') == ['Ctrl+L']
+
+
+def test_key_of_a_plugin_turned_off_for_a_while_stays(export_tags_key_saved, mainwin, user, qtbot, restart,
+                                                      monkeypatch):
+    # "Nothing in Preferences is saved until you click OK." (preferences.txt:6). The docs
+    # don't say what happens to the keys of a plugin that is off; this is what puddletag
+    # should do: they stay for when it is on again. The file, the key and Ctrl+7 are
+    # synthetic.
+    window, table = shortcuts_page(user)
+    type_key(user, qtbot, table, '&Preferences', Key.Key_7)
+    user.close_preferences(window)
+    tick(monkeypatch, 'save_tags')
+    win, user2 = restarted(restart, qtbot, user)
+    assert keys(user2, 'Export tags') == ['Ctrl+L']
+
+
+@pytest.fixture
+def commands_in_no_menu_in_another_language(clean_profile, language):
+    """puddletag started in a synthetic language that translates Lock Layout and In
+    Library, two commands the menus file places in no menu. Name it before mainwin."""
+    language({('Menus', '&Lock Layout'): 'Synthetic lock layout',
+              ('Menus', 'In &Library'): 'Synthetic in library'})
+
+
+@pytest.fixture
+def lock_layout_key_saved(commands_in_no_menu_in_another_language):
+    """user_shortcuts with Ctrl+L for Lock Layout (synthetic), over the synthetic
+    language. Name it before mainwin."""
+    saved = PuddleConfig(USER_SHORTCUTS)
+    saved.set('info', 'version', 1)
+    saved.set('commands', '&Lock Layout', 'Ctrl+L')
+
+
+def test_commands_in_no_menu_are_translated_on_the_shortcuts_page(commands_in_no_menu_in_another_language,
+                                                                  mainwin, user):
+    # "any menu item" (preferences.txt:169); "translate to your heart's content"
+    # (translate.txt:41). Like every command in a menu, these two are shown in the chosen
+    # language (synthetic translation).
+    window, table = shortcuts_page(user)
+    texts = {table.item(r, 0).text() for r in range(table.rowCount())}
+    user.close_preferences(window, 'Cancel')
+    assert {'Synthetic in library', 'Synthetic lock layout'} <= texts
+
+
+def test_lock_layout_key_works_in_another_language(lock_layout_key_saved, mainwin, user):
+    # "any menu item" (preferences.txt:169); "translate to your heart's content"
+    # (translate.txt:41). The key saved for Lock Layout is on it when it is shown in
+    # another language. Ctrl+L, the file and the translation are synthetic.
+    assert keys(user, 'Synthetic lock layout') == ['Ctrl+L']

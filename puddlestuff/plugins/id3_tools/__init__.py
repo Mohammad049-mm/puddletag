@@ -12,7 +12,7 @@ from ...constants import FILESSELECTED
 from ...puddleobjects import progress
 from ... import puddletag
 from ...translations import translate
-from ...util import separator
+from ...util import kept_copy, separator
 
 obj = QObject()
 id3_tag = audioinfo.id3.Tag
@@ -39,7 +39,8 @@ def to_utf8(parent=None):
         for row, f in zip(rows, files):
             try:
                 if isinstance(f, id3_tag):
-                    _save(lambda: f.to_encoding(3))
+                    with kept_copy(f.filepath):
+                        _save(lambda: f.to_encoding(3))
                     f.link(f.filepath)
                 yield None
             except (IOError, OSError) as e:
@@ -67,7 +68,8 @@ def update_to_24(parent=None):
         for row, f in zip(rows, files):
             try:
                 if isinstance(f, id3_tag):
-                    _save(lambda: f.save(v1=1, v2=4))
+                    with kept_copy(f.filepath):
+                        _save(lambda: f.save(v1=1, v2=4))
                     f.link(f.filepath)
                 yield None
             except (IOError, OSError) as e:
@@ -86,10 +88,12 @@ def update_to_24(parent=None):
 
 def init(parent=None):
     action = QAction(translate('Menus', '&Update to ID3v2.4'), parent)
+    action.setObjectName('&Update to ID3v2.4')
     connect_shortcut(action, FILESSELECTED)
     action.triggered.connect(partial(update_to_24, parent))
 
     convert = QAction(translate('Menus', '&Convert to UTF-8'), parent)
+    convert.setObjectName('&Convert to UTF-8')
     connect_shortcut(convert, FILESSELECTED)
     convert.triggered.connect(partial(to_utf8, parent))
 

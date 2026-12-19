@@ -9,10 +9,11 @@ from os import path
 from subprocess import Popen
 from typing import Dict
 from mutagen import MutagenError
-from send2trash import send2trash
+from send2trash import send2trash, TrashPermissionError
 
 from PyQt6.QtCore import QAbstractTableModel, QEvent, QItemSelection, QItemSelectionModel, \
-    QMetaObject, QMimeData, QModelIndex, QPoint, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, Q_ARG
+    QMetaObject, QMimeData, QModelIndex, QPoint, QStorageInfo, QT_TRANSLATE_NOOP, QUrl, Qt, pyqtSignal, pyqtSlot, \
+    Q_ARG
 from PyQt6.QtGui import QDesktopServices, QFont, QDrag, QStandardItemModel
 from PyQt6.QtWidgets import QAbstractItemDelegate, QAbstractItemView, QApplication, QDialog, QGridLayout, QGroupBox, \
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QStyledItemDelegate, QTableView, \
@@ -26,7 +27,8 @@ from .puddleobjects import (partial, natural_sort_key, gettag,
                             fnmatch, errormsg)
 
 from collections import defaultdict
-from .util import write, to_string
+from . import util
+from .util import kept_copy, write, to_string
 from .constants import SELECTIONCHANGED, SEPARATOR, BLANK
 from . import confirmations
 from . import steps
@@ -790,7 +792,8 @@ class TagModel(QAbstractTableModel):
         except KeyError:
             pass
         if delete:
-            audio.delete()
+            with kept_copy(audio.filepath):
+                audio.delete()
         self._addUndo(audio, tags)
 
     def flags(self, index):
@@ -1439,6 +1442,7 @@ class TagTable(QTableView):
             (QT_TRANSLATE_NOOP('GenSettings', 'Show &row numbers'), True),
             (QT_TRANSLATE_NOOP('GenSettings', 'Automatically resize columns to contents'), False),
             (QT_TRANSLATE_NOOP('GenSettings', '&Preserve file modification times (if supported)'), False),
+            (QT_TRANSLATE_NOOP('GenSettings', '&Keep a copy of each file while its tags are written'), False),
             (QT_TRANSLATE_NOOP('GenSettings', 'Program to &play files with:'), _default_audio_player())
         ]
 
@@ -1518,6 +1522,7 @@ class TagTable(QTableView):
             self.autoresize = d['Automatically resize columns to contents']
             self.model().saveModification = d[
                 '&Preserve file modification times (if supported)']
+            util.keep_copies = d['&Keep a copy of each file while its tags are written']
             self.playcommand = d['Program to &play files with:'].split(' ')
             self.model().showToolTip = d['Show tooltips in file-view:']
 
@@ -1662,8 +1667,18 @@ class TagTable(QTableView):
 
     def trashSelected(self):
         if confirmations.should_show('trash_files'):
-            result = QMessageBox.question(self, "puddletag",
-                                          translate("Table", "Are you sure you want to move the selected files to the trash?"))
+            # The names go after a line break: Qt reads what comes before it
+            # to tell rich text from plain text.
+            names = [os.path.basename(audio.filepath) for audio in self.selectedTags]
+            count = len(names)
+            if count == 1:
+                text = translate("Table", "Move this file to the trash?")
+            else:
+                text = translate("Table", "Move %n files to the trash?", None, count)
+            lines = [text, ''] + names[:5]
+            if count > 5:
+                lines.append(translate("Table", "and %n more", None, count - 5))
+            result = QMessageBox.question(self, "puddletag", '\n'.join(lines))
             steps.record('Answered "move to the trash": '
                          + ('Yes' if result == QMessageBox.StandardButton.Yes else 'No'))
         else:
@@ -1674,14 +1689,21 @@ class TagTable(QTableView):
         selectedRows = self.selectedRows
         curindex = self.currentIndex()
         last = max(selectedRows) - len(selectedRows) + 1, curindex.column()
+        saved = self.saveSelection()
         libtags = []
         deleted = []
+        no_trash = {}  # disk -> [the first file's error, its files in table order]
 
         def func():
             temprows = sorted(selectedRows[::])
             for ((i, row), audio) in zip(enumerate(selectedRows), selected):
                 try:
                     filename = audio.filepath
+                    disk = os.lstat(filename).st_dev
+                    if disk in no_trash:
+                        no_trash[disk][1].append(filename)
+                        yield None
+                        continue
                     send2trash(filename)
                     deleted.append(audio)
                     if audio.library:
@@ -1692,6 +1714,9 @@ class TagTable(QTableView):
                                              Q_ARG(int, temprows[i]),
                                              )
                     temprows = [z - 1 for z in temprows]
+                    yield None
+                except TrashPermissionError as error:
+                    no_trash[disk] = [error, [filename]]
                     yield None
                 except (OSError, IOError) as detail:
                     msg = messages.Text(QT_TRANSLATE_NOOP('Messages', "Couldn't move %s to the trash: %s"),
@@ -1704,10 +1729,18 @@ class TagTable(QTableView):
         def fin():
             if deleted:
                 self.model().removeFromUndo(deleted)
+            for error, files in no_trash.values():
+                logging.warning(QT_TRANSLATE_NOOP(
+                    'Messages', "Couldn't move the selected files on %s to the trash: that disk has no trash "
+                                "puddletag can use, so they stay where they are."),
+                    QStorageInfo(files[0]).rootPath(), exc_info=error, extra={'details': '\n'.join(files)})
             index = self.model().index(*last)
             if libtags:
                 self.deletedfromlib.emit(libtags)
-            if index.isValid():
+            if len(deleted) < len(selected):
+                # `last` assumes every selected row went
+                self.restoreSelection(saved)
+            elif index.isValid():
                 self.setCurrentIndex(index)
             else:
                 self.selectionChanged()

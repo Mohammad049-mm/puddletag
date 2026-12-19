@@ -121,7 +121,12 @@ def key_text(field):
 
 def user_shortcut(name):
     """The key saved for the command or shortcut in user_shortcuts; None when none is."""
-    return PuddleConfig(os.path.join(constants.CONFIGDIR, 'user_shortcuts')).get('shortcuts', name, None)
+    saved = PuddleConfig(constants.USER_SHORTCUTS)
+    for section in ('action_shortcuts', 'commands'):
+        value = saved.get(section, name, None)
+        if value is not None:
+            return value
+    return None
 
 
 def hold(key, held=NoModifier):
@@ -940,9 +945,9 @@ def test_preferences_ok_after_a_shortcut_assigned_meanwhile(loaded, mainwin, use
     user.close_preferences(prefs)
     assert user.action('&Preferences').shortcut().toString() == 'Ctrl+L'
     assert shortcuts_on_menu(mainwin) == [('Case Conversion', 'Ctrl+1')]
-    saved = PuddleConfig(os.path.join(constants.CONFIGDIR, 'user_shortcuts'))
-    assert saved.get('shortcuts', '&Preferences', None) == 'Ctrl+L'
-    assert saved.get('shortcuts', 'Case Conversion', None) == 'Ctrl+1'
+    saved = PuddleConfig(constants.USER_SHORTCUTS)
+    assert saved.get('commands', '&Preferences', None) == 'Ctrl+L'
+    assert saved.get('action_shortcuts', 'Case Conversion', None) == 'Ctrl+1'
 
 
 def test_clear_takes_the_key_off_a_shortcut(loaded, mainwin, user, qtbot, monkeypatch):
@@ -998,8 +1003,8 @@ KEY_TEXTS = [  # pairs: what is held, and how the menus name it
 
 
 def test_key_text_names_modifiers_as_the_menus_do(loaded, qtbot, user, monkeypatch, mainwin):
-    # menus.txt names keys "Copy All Fields (Ctrl+Shift+C)" and "Select Column
-    # (Meta+Alt+C)": the menus show Qt's text, in Qt's order, Meta+Ctrl+Alt+Shift.
+    # menus.txt names keys "Copy All Fields (Ctrl+Shift+C)" and "Meta+Alt+C does
+    # it too": the menus show Qt's text, in Qt's order, Meta+Ctrl+Alt+Shift.
     # The editor refuses a key a menu command has, as in test_taken_key_is_refused.
     # All the keys in one test: the order today is random per process, so one key
     # would pass about half the time.

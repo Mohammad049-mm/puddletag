@@ -106,6 +106,8 @@ def test_invalid_regex_does_not_crash(matches):
     # #665, #929: a filter the user is still typing must not crash
     # puddletag; it matches nothing. Synthetic expression, missing a "(".
     assert matches('title MATCHES "live)$"', title='Song (Live)') is False
+    # A repetition count too large for the regex engine, synthetic.
+    assert matches('title MATCHES "a{4294967295}"', title='Song (Live)') is False
 
 
 def test_word_search_skips_the_cover(make_audio, tmp_path):
@@ -139,10 +141,15 @@ def test_not_of_a_comparison(matches):
     assert matches('NOT (artist IS "Bongo Maffin")', **BONGO) is False
 
 
-def test_script_error_in_a_filter(matches):
+@pytest.mark.parametrize('expression', [
+    'title IS "$upper(Monster"',
+    'title IS "$enconvert(Monster,cp-1251)"',
+])
+def test_script_error_in_a_filter(matches, expression):
     # An expression that can't be evaluated (a quoted script missing its
-    # ")", synthetic) shows no file, with no message.
-    assert matches('title IS "$upper(Monster"', **BONGO) is False
+    # ")", or naming an encoding that doesn't exist, synthetic) shows no
+    # file, with no message.
+    assert matches(expression, **BONGO) is False
 
 
 @pytest.mark.parametrize('expression, expected', [

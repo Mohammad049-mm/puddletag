@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QTranslator
 from PyQt6.QtWidgets import QApplication
-from PyQt6.lupdate import lupdate
 
 import update_translation
 from puddlestuff import translations
@@ -27,11 +26,15 @@ def language(ts):
 def messages(ts):
     """(context, source, translation) for each message of the .ts file.
     The translation is '' when there is none. lrelease puts every
-    translation with text in the .qm, those marked unfinished too."""
+    translation with text in the .qm, those marked unfinished too. A plural
+    message's translation is its first <numerusform>'s text."""
     for context in ET.parse(ts).getroot().iter('context'):
         name = context.find('name').text
         for message in context.iter('message'):
-            yield name, message.find('source').text, message.find('translation').text or ''
+            translation = message.find('translation')
+            if message.get('numerus') == 'yes':
+                translation = translation.find('numerusform')
+            yield name, message.find('source').text, translation.text or ''
 
 
 def edges(text):
@@ -84,16 +87,17 @@ def test_every_text_listed_for_translators_is_in_every_ts_file(ts, monkeypatch):
     translations.dont_execute()
     assert len(listed) > 150
     sources = {(context, source) for context, source, _ in messages(ts)}
-    # pylupdate6 leaves out empty texts
+    # an empty text has nothing to translate
     assert {pair for pair in listed if pair[1]} - sources == set()
 
 
 @pytest.fixture(scope='module')
 def program_texts(tmp_path_factory):
     """(context, source) of every text the code passes to translate(), as
-    update_translation.py collects them with pylupdate6."""
+    update_translation.py collects them with lupdate."""
     fresh = tmp_path_factory.mktemp('lupdate') / 'fresh.ts'
-    lupdate(sorted(str(path) for path in TRANSLATIONS.parent.rglob('*.py')), [str(fresh)], no_obsolete=True)
+    update_translation.lupdate(sorted(str(path) for path in TRANSLATIONS.parent.rglob('*.py')), [str(fresh)],
+                               quiet=True)
     return {(context, source) for context, source, _ in messages(fresh)}
 
 
@@ -107,10 +111,80 @@ def test_ts_file_holds_exactly_the_programs_texts(ts, program_texts):
         f'{ts.name}: (missing, no longer in the program). {REFRESH}'
 
 
+def called_texts():
+    """(context, text) of every translate() call in puddletag's code that
+    gives both as literals, read without lupdate."""
+    texts = set()
+    for path in sorted(TRANSLATIONS.parent.rglob('*.py')):
+        for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+            if (isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'translate'
+                    and len(node.args) >= 2
+                    and all(isinstance(arg, ast.Constant) and isinstance(arg.value, str) for arg in node.args[:2])):
+                texts.add((node.args[0].value, node.args[1].value))
+    return texts
+
+
+@pytest.mark.parametrize('ts', every_file())
+def test_every_translate_call_in_the_code_is_in_every_ts_file(ts):
+    # translate.txt: update_translation.py collects the texts. Read here
+    # without lupdate, which leaves out a call that gives its count as n=
+    # (probed on synthetic code).
+    called = called_texts()
+    assert len(called) > 700
+    sources = {(context, source) for context, source, _ in messages(ts)}
+    assert sorted(pair for pair in called - sources if pair[1]) == [], f'{ts.name}: {REFRESH}'
+
+
+@pytest.mark.parametrize('ts', every_file())
+def test_ts_file_records_no_source_locations(ts):
+    # Synthetic: the docs are silent. A text's line number changed in every
+    # .ts file whenever code above it moved, so each refresh rewrote all of
+    # them; without locations a refresh changes a file only where a text
+    # changed.
+    assert ET.parse(ts).getroot().find('.//location') is None, REFRESH
+
+
+SYNTHETIC_TS = '''<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="fr_FR">
+<context>
+    <name>First</name>
+    <message>
+        <source>Hello</source>
+        <translation>Bonjour</translation>
+    </message>
+</context>
+</TS>
+'''
+
+
+def test_refresh_leaves_a_ts_file_alone_when_code_moves(tmp_path):
+    # Synthetic code and .ts file.
+    code, ts = tmp_path / 'synthetic.py', tmp_path / 'synthetic_fr.ts'
+    ts.write_text(SYNTHETIC_TS, encoding='utf-8')
+    code.write_text('translate("First", "Hello")\n', encoding='utf-8')
+    update_translation.lupdate([str(code)], [str(ts)], quiet=True)
+    refreshed = ts.read_bytes()
+    code.write_text('\n\n\ntranslate("First", "Hello")\n', encoding='utf-8')
+    update_translation.lupdate([str(code)], [str(ts)], quiet=True)
+    assert ts.read_bytes() == refreshed
+
+
+def test_refresh_guesses_no_translation(tmp_path):
+    # Synthetic code and .ts file. lrelease puts a translation marked
+    # unfinished in the .qm too, so a translation lupdate guessed from
+    # another text would be shown before a translator checked it.
+    code, ts = tmp_path / 'synthetic.py', tmp_path / 'synthetic_fr.ts'
+    ts.write_text(SYNTHETIC_TS, encoding='utf-8')
+    code.write_text('translate("First", "Hello")\ntranslate("Second", "Hello")\n', encoding='utf-8')
+    update_translation.lupdate([str(code)], [str(ts)], quiet=True)
+    assert sorted(messages(ts)) == [('First', 'Hello', 'Bonjour'), ('Second', 'Hello', '')]
+
+
 def test_translations_py_is_up_to_date():
     # translate.txt: "Then run update_translation.py": it lists the commands'
     # and menus' names and tooltips, the functions' texts and the tool
-    # windows' names in translations.py, where pylupdate6 finds them.
+    # windows' names in translations.py, where lupdate finds them.
     part = Path(translations.__file__).read_text(encoding='utf-8').partition(update_translation.MARKER)[2]
     listed = listed_texts('def generated():' + part)
     made = set(update_translation.generated_texts())
