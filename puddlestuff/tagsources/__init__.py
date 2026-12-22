@@ -158,10 +158,7 @@ BUILTIN_SOURCES = {
     # 'discogs': 'Discogs.com',
     'freedb': 'FreeDB',
     'musicbrainz': 'MusicBrainz',
-}
-
-
-def builtin_sources():
+(Enable built-in AcoustID tag source)
     """The `info` of each built-in source that can be imported."""
     sources = []
     for module, name in BUILTIN_SOURCES.items():
