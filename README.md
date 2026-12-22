@@ -2,32 +2,13 @@
 
 A customized fork of [puddletag](https://github.com/Mohammad049-mm/puddletag) featuring the built-in **MultiStream Tags** plugin, **AcoustID** audio fingerprinting support, custom application branding, and a streamlined startup without the splash screen.
 
+
 ## Installation (Fedora RPM)
 
-Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
-
-```bash
-sudo dnf install ./puddletag-*.x86_64.rpm
-## Installation (Flatpak — Recommended)
-Download the latest **`puddletag.flatpak`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
-
-```bash
- (Change Flatpak installation command to version 3.0.0)
-flatpak install --user -y puddletag.flatpak
-Download the latest **`.rpm`** package directly from the [Releases page](https://github.com "Mohammad049-mm puddletag releases") and install it with:
-Download the latest **`.rpm`** package directly from the [Releases page](https://github.com) and install it with:
-Download the latest **`.rpm`** package directly from the [Releases page](hhttps://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0) and install it with:
-
-```bash
-sudo dnf install ./puddletag-*.x86_64.rpm
-```
-1. Download the latest **`.rpm`** package directly from the [Releases page](https://github.com).
-1. Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases).
+1. Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases/tag/3.0.0).
 2. Install or upgrade the package using `dnf` (all required system dependencies such as Qt6 and `chromaprint-tools` are resolved automatically):
-
-   Install the generated package:
    ```bash
-   sudo dnf install ./puddletag-*.rpm
+   sudo dnf install ./puddletag-*.x86_64.rpm
    ```
 
 ## What's New in This Fork
@@ -36,21 +17,19 @@ sudo dnf install ./puddletag-*.x86_64.rpm
   - **iTunes / Apple Music:** Fetch high-resolution cover art and track metadata worldwide.
   - **Deezer:** Retrieve song metadata, track numbers, and album covers.
   - **LRCLIB:** Automatically search and embed plain/synced lyrics and metadata.
+- **AcoustID Fingerprinting:** Built-in support for audio fingerprinting via `chromaprint-tools` (`fpcalc`).
 - **Custom Branding & UI:** Updated application icons and disabled startup splash screen for faster launching.
 
 ## Run from Source (Linux / Fedora)
 
 1. Install the required Fedora dependencies:
    ```bash
-   sudo dnf install python3-mutagen python3-configobj python3-pyparsing python3-pyqt6 python3-unidecode python3-send2trash python3-lxml python3-pillow python3-requests
+   sudo dnf install python3-mutagen python3-pyparsing python3-pyqt6 python3-unidecode python3-send2trash python3-acoustid python3-pillow python3-requests chromaprint-tools
    ```
 2. Run directly from the repository root:
    ```bash
    ./puddletag
    ```
-
-
-
 
 
 [![CI](https://img.shields.io/github/actions/workflow/status/puddletag/puddletag/publish-to-pypi.yml?branch=master&label=CI)](https://github.com/puddletag/puddletag/actions/workflows/publish-to-pypi.yml?query=branch%3Amaster)
