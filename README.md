@@ -1,6 +1,6 @@
 # puddletag
 
-A customized fork of [puddletag](https://github.com) featuring the built-in **MultiStream Tags** plugin, **AcoustID** audio fingerprinting support, custom application branding, and a streamlined startup without the splash screen.
+A customized fork of [puddletag](https://github.com/Mohammad049-mm/puddletag) featuring the built-in **MultiStream Tags** plugin, **AcoustID** audio fingerprinting support, custom application branding, and a streamlined startup without the splash screen.
 
 ## Installation (Fedora RPM)
 
@@ -22,12 +22,13 @@ Download the latest **`.rpm`** package directly from the [Releases page](hhttps:
 sudo dnf install ./puddletag-*.x86_64.rpm
 ```
 1. Download the latest **`.rpm`** package directly from the [Releases page](https://github.com).
+1. Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases).
 2. Install or upgrade the package using `dnf` (all required system dependencies such as Qt6 and `chromaprint-tools` are resolved automatically):
    ```bash
    sudo dnf install ./puddletag-*.rpm
    ```
 
- Install the generated package:
+   Install the generated package:
    ```bash
    sudo dnf install ./puddletag-*.rpm
    ```
