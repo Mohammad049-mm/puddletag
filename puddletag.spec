@@ -1,7 +1,7 @@
 %{?python_disable_dependency_generator}
 %global debug_package %{nil}
 %global _missing_build_ids_terminate_build 0
-%global pkg_version py314
+%global pkg_version 3.0.0
 
 Name:           puddletag
 Version:        %(echo %{pkg_version} | sed -E 's/(rc|b|a)/~\1/')

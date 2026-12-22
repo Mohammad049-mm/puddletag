@@ -10,9 +10,9 @@ if [ -n "$1" ]; then
 else
     VER=$(python3 -c '
 import re
-for f in ("pyproject.toml", "puddlestuff/__init__.py", "setup.py"):
+for f in ("puddlestuff/__init__.py", "setup.py"):
     try:
-        m = re.search(r"(?:__version__|version)\s*=\s*[\"\x27]([^\"\x27]+)[\"\x27]", open(f).read())
+        m = re.search(r"\b(?:__version__|version)\s*=\s*[\"\x27]([^\"\x27]+)[\"\x27]", open(f).read())
         if m:
             print(m.group(1))
             break
