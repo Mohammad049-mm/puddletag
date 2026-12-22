@@ -27,13 +27,7 @@ sudo dnf install ./puddletag-*.x86_64.rpm
    sudo dnf install ./puddletag-*.rpm
    ```
 
-## Build Your Own RPM (Fedora)
-
-1. Run the automated build script directly from the repository root:
-   ```bash
-   ./build-puddletag.sh
-   ```
-2. Install the generated package:
+ Install the generated package:
    ```bash
    sudo dnf install ./puddletag-*.rpm
    ```
