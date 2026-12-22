@@ -25,6 +25,7 @@ Requires:       python3-unidecode
 Requires:       python3-audioread
 Requires:       python3-requests
 Requires:       python3-send2trash
+Requires:       chromaprint-tools
 
 %description
 Custom build of puddletag %{pkg_version} audio tag editor for Fedora GNOME.
@@ -44,9 +45,9 @@ mkdir -p %{buildroot}%{python3_sitelib}/puddlestuff/plugins
 cp -r puddlestuff/plugins/* %{buildroot}%{python3_sitelib}/puddlestuff/plugins/
 rm -rf %{buildroot}%{python3_sitelib}/puddlestuff/plugins/multisource/libs/bin
 echo "%{python3_sitelib}/puddlestuff/plugins/multisource/libs" > %{buildroot}%{python3_sitelib}/puddletag-multisource.pth
-cp -a acoustid.py %{buildroot}%{python3_sitelib}/
-cp -ar pyacoustid-*.dist-info %{buildroot}%{python3_sitelib}/ 2>/dev/null || :
-install -Dm 0755 fpcalc %{buildroot}%{_bindir}/fpcalc
+
+install -Dm 0644 acoustid.py %{buildroot}%{python3_sitelib}/acoustid.py
+cp -r pyacoustid-*.dist-info %{buildroot}%{python3_sitelib}/
 
 install -Dm 0644 puddletag.png %{buildroot}%{_datadir}/pixmaps/puddletag.png
 install -Dm 0644 puddletag.1 %{buildroot}%{_mandir}/man1/puddletag.1
@@ -56,7 +57,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/puddletag.desktop || 
 %license LICENSE
 %doc README.md
 %{_bindir}/puddletag
-%{_bindir}/fpcalc
 %{python3_sitelib}/acoustid.py
 %{python3_sitelib}/__pycache__/acoustid*
 %{python3_sitelib}/pyacoustid-*.dist-info/
@@ -70,4 +70,3 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/puddletag.desktop || 
 
 %changelog
 * Tue Dec 22 2026 Mohammad <mohammad@localhost> - 3.0.0~rc1-1
-- Disable automatic python dist generator and fix Fedora package names
