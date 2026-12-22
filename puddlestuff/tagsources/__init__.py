@@ -154,11 +154,14 @@ def write_log(msg, *args):
 # The built-in tag sources' modules, with the name the Tag Sources window
 # lists, which the warning gives when a module can't be imported.
 BUILTIN_SOURCES = {
-    # 'acoust_id': 'AcoustID',
+    'acoust_id': 'AcoustID',
     # 'discogs': 'Discogs.com',
     'freedb': 'FreeDB',
     'musicbrainz': 'MusicBrainz',
-(Enable built-in AcoustID tag source)
+}
+
+
+def builtin_sources():
     """The `info` of each built-in source that can be imported."""
     sources = []
     for module, name in BUILTIN_SOURCES.items():
