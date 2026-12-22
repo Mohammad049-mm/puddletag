@@ -24,9 +24,6 @@ sudo dnf install ./puddletag-*.x86_64.rpm
 1. Download the latest **`.rpm`** package directly from the [Releases page](https://github.com).
 1. Download the latest **`.rpm`** package directly from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases).
 2. Install or upgrade the package using `dnf` (all required system dependencies such as Qt6 and `chromaprint-tools` are resolved automatically):
-   ```bash
-   sudo dnf install ./puddletag-*.rpm
-   ```
 
    Install the generated package:
    ```bash
