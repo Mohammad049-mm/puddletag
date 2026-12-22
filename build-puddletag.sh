@@ -10,7 +10,7 @@ if [ -n "$1" ]; then
 else
     VER=$(python3 -c '
 import re
-for f in ("puddlestuff/__init__.py", "setup.py"):
+for f in ("pyproject.toml", "puddlestuff/__init__.py", "setup.py"):
     try:
         m = re.search(r"(?:__version__|version)\s*=\s*[\"\x27]([^\"\x27]+)[\"\x27]", open(f).read())
         if m:
@@ -25,6 +25,10 @@ if [ -z "$VER" ]; then
     VER=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')
 fi
 
+if [ -z "$VER" ]; then
+    VER="3.0.0"
+fi
+
 echo "==> Baue puddletag Version: $VER direkt im Git-Ordner"
 
 # Archiv in temporärem Ordner bauen
@@ -34,7 +38,7 @@ tar --exclude='.git' --exclude='.venv' --exclude='build-puddletag.sh' \
     -czf "$TMPDIR/puddletag-${VER}.tar.gz" .
 
 # Version in der lokalen .spec-Datei setzen
-sed -i "s|^%global pkg_version .*|%global pkg_version ${VER}|" "$WORKDIR/puddletag.spec"
+sed -i "s|^%global pkg_version.*|%global pkg_version ${VER}|" "$WORKDIR/puddletag.spec"
 
 # RPM bauen und das fertige Paket direkt in den Git-Ordner legen
 rpmbuild --define "_topdir $TMPDIR" \
