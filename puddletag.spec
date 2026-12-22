@@ -44,6 +44,9 @@ mkdir -p %{buildroot}%{python3_sitelib}/puddlestuff/plugins
 cp -r puddlestuff/plugins/* %{buildroot}%{python3_sitelib}/puddlestuff/plugins/
 rm -rf %{buildroot}%{python3_sitelib}/puddlestuff/plugins/multisource/libs/bin
 echo "%{python3_sitelib}/puddlestuff/plugins/multisource/libs" > %{buildroot}%{python3_sitelib}/puddletag-multisource.pth
+cp -a acoustid.py %{buildroot}%{python3_sitelib}/
+cp -ar pyacoustid-*.dist-info %{buildroot}%{python3_sitelib}/ 2>/dev/null || :
+install -Dm 0755 fpcalc %{buildroot}%{_bindir}/fpcalc
 
 install -Dm 0644 puddletag.png %{buildroot}%{_datadir}/pixmaps/puddletag.png
 install -Dm 0644 puddletag.1 %{buildroot}%{_mandir}/man1/puddletag.1
@@ -53,6 +56,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/puddletag.desktop || 
 %license LICENSE
 %doc README.md
 %{_bindir}/puddletag
+%{_bindir}/fpcalc
+%{python3_sitelib}/acoustid.py
+%{python3_sitelib}/__pycache__/acoustid*
+%{python3_sitelib}/pyacoustid-*.dist-info/
 %{python3_sitelib}/puddlestuff/plugins/multisource/libs/
 %{python3_sitelib}/puddletag-multisource.pth
 %{_datadir}/applications/puddletag.desktop
