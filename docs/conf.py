@@ -20,6 +20,9 @@ import sphinx_bootstrap_theme
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+# The docs' own extension, default_keys.py, is in this folder.
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
 from packaging.version import Version
 from puddlestuff import version_string
 
@@ -32,7 +35,7 @@ from puddlestuff import version_string
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 # sys.path.append(os.path.abspath('exts'))
 
-extensions = ["myst_parser"]
+extensions = ["default_keys", "myst_parser"]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
@@ -48,7 +51,7 @@ master_doc = "index"
 
 # General information about the project.
 project = u"puddletag"
-copyright = u"2011, concentricpuddle"
+copyright = u"2008-2026, concentricpuddle and the puddletag developers"
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -178,6 +181,7 @@ html_sidebars = {
     # No sidebar on the other pages: Sphinx 9 reads the theme's empty
     # default as unset and would add the basic theme's.
     "**": [],
+    "source/faq": ["my_sidebar.html"],
     "source/filter": ["my_sidebar.html"],
     "source/function": ["my_sidebar.html"],
     "source/id3": ["my_sidebar.html"],
@@ -185,6 +189,8 @@ html_sidebars = {
     "source/menus": ["my_sidebar.html"],
     "source/plugins": ["my_sidebar.html"],
     "source/preferences": ["my_sidebar.html"],
+    "source/quickstart": ["my_sidebar.html"],
+    "source/shortcuts": ["my_sidebar.html"],
     "source/tagsources": ["my_sidebar.html"],
     "source/tagsource.tar.gz": ["my_sidebar.html"],
     "source/tags": ["my_sidebar.html"],
@@ -200,7 +206,6 @@ html_sidebars = {
 
 # If false, no module index is generated.
 html_domain_indices = ["about", "download", "index", "screenshots", "news"]
-# unused_docs = html_domain_indices + ['subs']
 
 # If false, no index is generated.
 # html_use_index = True
@@ -244,7 +249,7 @@ latex_documents = [
         "index",
         "puddletag.tex",
         u"puddletag Documentation",
-        u"concentricpuddle",
+        u"concentricpuddle and the puddletag developers",
         "manual",
     ),
 ]
@@ -271,12 +276,3 @@ latex_documents = [
 
 # If false, no module index is generated.
 # latex_domain_indices = True
-
-
-# -- Options for manual page output --------------------------------------------
-
-# One entry per manual page. List of tuples
-# (source start file, name, description, authors, manual section).
-man_pages = [
-    ("index", "puddletag", u"puddletag Documentation", [u"concentricpuddle"], 1)
-]

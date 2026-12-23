@@ -26,6 +26,18 @@ announces each new release.
   `~/.local/share/puddletag` and `~/.local/state/puddletag`, as when
   they aren't set: move your files there from the old folder if you
   had some.
+- File->Tag wrote part of a file whose folders the pattern doesn't
+  match: with `/_%genre%/%title%`, a file in a folder not starting
+  with `_` kept its genre but got a new title. Such a file is now left
+  as it is, and so is one in a folder other than the one a pattern's
+  plain-text folder names.
+- A `.` folder in a Tag->File pattern, such as
+  `$if(%discnumber%,Disc %discnumber%,.)`, is now left out as an empty
+  one is: it stayed in the file's path, and in a pattern not starting
+  with `/` it moved the file one folder up.
+- Typing a field such as `albumartist` when adding a column no longer
+  turns it into a longer name such as `albumartistsortorder`: the
+  names that match are offered in a list instead.
 
 ## [3.0.0rc1] - 2026-12-21
 

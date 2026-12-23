@@ -140,6 +140,24 @@ def test_file_to_tag_writes_musicbrainz_track_id(make_audio):
     assert saved['title'] == ['Song']
 
 
+def test_file_to_tag_unmatched_folder_leaves_the_file_alone():
+    # menus.txt: "A file whose name the pattern doesn't match is left as it
+    # is." Folders and file name as in discussion 985's layout.
+    assert file_to_tag('/_%genre%/%title%', '/music/misc/02 - Tune.mp3') == {}
+
+
+def test_file_to_tag_unmatched_plain_text_folder_leaves_the_file_alone():
+    # menus.txt: "A file whose name the pattern doesn't match is left as it
+    # is." Synthetic folders.
+    assert file_to_tag('/mnt/music/%artist%/%album%/%dummy%', '/home/me/Music/Band/Album/01.mp3') == {}
+
+
+def test_file_to_tag_matching_plain_text_folder_reads_the_fields():
+    # Synthetic folders.
+    assert file_to_tag('/mnt/music/%artist%/%album%/%dummy%', '/mnt/music/Band/Album/01.mp3') == {
+        'artist': 'Band', 'album': 'Album'}
+
+
 BEFORE_THE_FAME = {'artist': 'Before The Fame', 'album': 'The Vinyl LP',
                    'title': 'Sounds Better Than Anything After', 'track': '10'}
 UNKNOWN_PATH = 'home/concentricpuddle/multimedia/music/Indie/unsorted/unknown.mp3'
@@ -233,7 +251,13 @@ def test_shared_tag_to_file(tag_to_file, pattern, path, tags, expected):
 def test_dot_folder_is_no_folder(tag_to_file):
     # D1028's answer: "Using a dot as "no-op" between them seems to work."
     new_path = tag_to_file(DISC_FOLDERS, 'music/x.flac', **dict(ALBUM, disctotal='1'))
-    assert os.path.normpath(new_path) == '/mnt/data/music/Band/Album/03 - Song.flac'
+    assert new_path == '/mnt/data/music/Band/Album/03 - Song.flac'
+
+
+def test_dot_folder_is_not_counted_in_a_relative_pattern(tag_to_file):
+    # discussion 1028's answer: "Using a dot as "no-op" between them seems to work."
+    pattern = '%album%/$if(%discnumber%,Disc %discnumber%,.)/%title%'
+    assert tag_to_file(pattern, 'library/Album/x.flac', album='Album', title='Song') == 'library/Album/Song.flac'
 
 
 def test_empty_folder_is_no_folder(tag_to_file):
