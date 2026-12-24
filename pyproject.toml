@@ -55,6 +55,7 @@ skip = [
 ]
 
 [tool.ruff]
+extend-exclude = ["puddlestuff/plugins/multisource/libs/"]
 # The oldest Python that setup.py's python_requires allows.
 target-version = "py314"
 # The launcher, which has no .py extension.
