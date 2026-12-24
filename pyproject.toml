@@ -49,6 +49,7 @@ skip = [
     "./build",
     "./dist",
     "./docs/_build",
+    "./puddlestuff/plugins/multisource/libs",
     "./tests/data",
     "./venv",
     "__pycache__",
