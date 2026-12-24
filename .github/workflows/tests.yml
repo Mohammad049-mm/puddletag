@@ -5,6 +5,9 @@ name: Tests
 # A pull request's checks run again only on its own activity (a push,
 # "Update branch", or closing and reopening it), never on a push to master.
 on:
+  push:
+    branches:
+      - meine-version
   pull_request:
   workflow_call:
 
