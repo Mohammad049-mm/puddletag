@@ -451,6 +451,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation>Verander wysigheid van kolomme.</translation>
     </message>
     <message>
+        <source>A column&apos;s Field must be the name of a field, such as track, not a pattern: {}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Select Columns</source>
         <translation>&amp;Kies Kolomme</translation>
     </message>
@@ -470,6 +474,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     </message>
     <message>
         <source>Confirm when moving files to the trash.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1025,6 +1033,17 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     <message>
         <source>Extended Tags: {}</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the changes made in Extended Tags to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the changes made in Extended Tags to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2465,6 +2484,10 @@ Do you want to go ahead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Nothing was saved in the field %s: it&apos;s a pattern, not the name of a field such as track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Couldn&apos;t remove the tag of %s: %s</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3508,11 +3531,11 @@ Egte: {}</translation>
 <context>
     <name>Tag Panel</name>
     <message>
-        <source>&amp;Artist</source>
+        <source>Art&amp;ist</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Title</source>
+        <source>Tit&amp;le</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3528,12 +3551,23 @@ Egte: {}</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Genre</source>
+        <source>Ge&amp;nre</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Comment</source>
+        <source>C&amp;omment</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the text typed in the Tag Panel to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the text typed in the Tag Panel to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>

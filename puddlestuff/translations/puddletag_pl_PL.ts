@@ -491,6 +491,10 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Dostosuj widoczność kolumn.</translation>
     </message>
     <message>
+        <source>A column&apos;s Field must be the name of a field, such as track, not a pattern: {}</source>
+        <translation>Kolumna musi wskazywać nazwę pola, np. track, a nie wzorzec: {}</translation>
+    </message>
+    <message>
         <source>&amp;Select Columns</source>
         <translation>&amp;Wybierz kolumny</translation>
     </message>
@@ -511,6 +515,10 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     <message>
         <source>Confirm when moving files to the trash.</source>
         <translation>Potwierdzaj przenoszenie plików do kosza.</translation>
+    </message>
+    <message>
+        <source>Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.</source>
+        <translation>Potwierdzaj, gdy niezapisane zmiany w panelu tagów lub w tagach rozszerzonych miałyby zostać utracone.</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1078,18 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <source>Extended Tags: {}</source>
         <translation>Tagi rozszerzone: {}</translation>
     </message>
+    <message>
+        <source>Save the changes made in Extended Tags to this file?</source>
+        <translation>Zapisać w tym pliku zmiany wprowadzone w tagach rozszerzonych?</translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the changes made in Extended Tags to %n files?</source>
+        <translation>
+            <numerusform>Zapisać w %n pliku zmiany wprowadzone w tagach rozszerzonych?</numerusform>
+            <numerusform>Zapisać w %n plikach zmiany wprowadzone w tagach rozszerzonych?</numerusform>
+            <numerusform>Zapisać w %n plikach zmiany wprowadzone w tagach rozszerzonych?</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>Fields</name>
@@ -1501,7 +1521,7 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
     </message>
     <message>
         <source>Sentence case</source>
-        <translation type="unfinished"></translation>
+        <translation>Jak w zdaniu</translation>
     </message>
     <message>
         <source>For &amp;Mixed Case, after any of:</source>
@@ -2539,6 +2559,10 @@ Czy chcesz kontynuować?</translation>
     <message>
         <source>Upgraded %s from version %d to %d; the old file is %s.bak</source>
         <translation>Zaktualizowano %s z wersji %d do %d; stary plik zapisano jako %s.bak</translation>
+    </message>
+    <message>
+        <source>Nothing was saved in the field %s: it&apos;s a pattern, not the name of a field such as track</source>
+        <translation>Nic nie zapisano w polu %s: to wzorzec, a nie nazwa pola, np. track</translation>
     </message>
     <message>
         <source>Couldn&apos;t remove the tag of %s: %s</source>
@@ -3593,12 +3617,12 @@ Zapisane: {}</translation>
 <context>
     <name>Tag Panel</name>
     <message>
-        <source>&amp;Artist</source>
+        <source>Art&amp;ist</source>
         <translation>&amp;Wykonawca</translation>
     </message>
     <message>
-        <source>&amp;Title</source>
-        <translation>&amp;Tytuł</translation>
+        <source>Tit&amp;le</source>
+        <translation>T&amp;ytuł</translation>
     </message>
     <message>
         <source>Al&amp;bum</source>
@@ -3613,12 +3637,24 @@ Zapisane: {}</translation>
         <translation>&amp;Rok</translation>
     </message>
     <message>
-        <source>&amp;Genre</source>
-        <translation>&amp;Gatunek</translation>
+        <source>Ge&amp;nre</source>
+        <translation>G&amp;atunek</translation>
     </message>
     <message>
-        <source>&amp;Comment</source>
-        <translation>&amp;Komentarz</translation>
+        <source>C&amp;omment</source>
+        <translation>Ko&amp;mentarz</translation>
+    </message>
+    <message>
+        <source>Save the text typed in the Tag Panel to this file?</source>
+        <translation>Zapisać w tym pliku tekst wpisany w panelu tagów?</translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the text typed in the Tag Panel to %n files?</source>
+        <translation>
+            <numerusform>Zapisać w %n pliku tekst wpisany w panelu tagów?</numerusform>
+            <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów?</numerusform>
+            <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów?</numerusform>
+        </translation>
     </message>
 </context>
 <context>

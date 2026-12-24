@@ -72,7 +72,7 @@ Choose the language puddletag is shown in: **<Autodetect>** uses your system's l
 
 Confirmations
 -------------
-Confirmations let you know that you're about to do something that can't be reversed. Turn off the ones that you find grating.
+Confirmations let you know that you're about to do something that can't be reversed. Turn off the ones that you find grating. With **Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost** off, text typed in the Tag Panel and changes made in the Extended Tags tool window are thrown away without asking.
 
 Mappings
 --------
@@ -177,7 +177,7 @@ Tag Panel
 
 This is where you can edit Tag Panel settings. puddletag will show the **Title** above a combo box that'll be populated using the field you specify in the **Field** column.
 
-Use & in your Title to create an accelerator eg. '&Artist' will allow you to set focus to the relevant combo box by pressing 'Alt+A'
+Use & in your Title to create an accelerator eg. 'Art&ist' will allow you to set focus to the relevant combo box by pressing 'Alt+I'. Pick a letter that isn't underlined in the menu bar: with '&Artist', every other press of Alt+A would open the Actions menu instead.
 
 Row refers to the row number in which to show the field. If more than one row contains the same number, the fields will be listed on one row.
 
@@ -221,5 +221,5 @@ In this panel you can modify the columns listed in the file-view.
 
 + Any unchecked columns will not be shown.
 + **Title** is the title that'll be displayed on the file-view's header.
-+ Data will be retrieved from the **Field** you specify.
++ Data will be retrieved from the **Field** you specify. It is the name of a field, such as **albumartist**: a pattern, such as ``%artist% - %title%`` or ``$num(%track%,2)``, is refused when you click **OK**. A column that already had a pattern stays, but it's empty and nothing is saved in it: puddletag says so in **Messages**.
 + **Add** appends an empty column. **Duplicate** appends a copy of the selected column, ticked or not as the original; the file-view shows it once its **Title** or **Field** differs from the original's.

@@ -845,6 +845,47 @@ def test_dock_edit_keep_row(dock, mainwin, load, user, qtbot):
     qtbot.waitUntil(lambda: all(in_file(p).get('title') == ['New'] for p in paths))
 
 
+def test_dock_rename_keep_row(dock, mainwin, load, user, qtbot):
+    # plugins.txt: "Plugins->Save Extended (Ctrl+Shift+S) writes your changes
+    # to them". Docs silent about a renamed <keep> row; the window keeps each
+    # file's value. Synthetic files.
+    paths = load({'mood': 'M1', 'title': 'T'}, {'mood': 'M2', 'title': 'T'})
+    widget = show_dock(user, qtbot, mainwin)
+    double_click_row(user, widget, row_of(widget, 'mood'))
+    fill_field(user, qtbot, field='grouping', button='E&dit')
+    user.activate()
+    user.click_menu('Save Extended')
+    qtbot.waitUntil(lambda: [in_file(p) for p in paths] == [
+        {'grouping': ['M1'], 'title': ['T']}, {'grouping': ['M2'], 'title': ['T']}])
+    user.activate()
+    user.click_menu('&Undo')
+    qtbot.waitUntil(lambda: [in_file(p) for p in paths] == [
+        {'mood': ['M1'], 'title': ['T']}, {'mood': ['M2'], 'title': ['T']}])
+
+
+def test_dock_add_case_of_a_keep_row(dock, mainwin, load, user, qtbot):
+    # plugins.txt: "Plugins->Save Extended (Ctrl+Shift+S) writes your changes
+    # to them". Docs silent; the window adds the new value to each file's own.
+    # Synthetic files.
+    paths = load({'mood': 'M1', 'title': 'T'}, {'mood': 'M2', 'title': 'T'})
+    widget = show_dock(user, qtbot, mainwin)
+    user.click(widget.listbuttons.addButton)
+    fill_field(user, qtbot, 'Mood', 'New')
+    user.activate()
+    user.click_menu('Save Extended')
+    qtbot.waitUntil(lambda: [in_file(p)['mood'] for p in paths] == [['M1', 'New'], ['M2', 'New']])
+
+
+def test_escape_keeps_the_dock(dock, mainwin, load, user, qtbot):
+    # Docs silent; Esc in the dock leaves it as it is. Synthetic file.
+    load({'title': 'T1'})
+    widget = show_dock(user, qtbot, mainwin)
+    click_row(user, widget, 0)
+    user.press(Key.Key_Escape)
+    assert widget.isVisible()
+    assert rows(widget) == [('title', 'T1')]
+
+
 def test_dock_in_preview_mode(dock, mainwin, load, user, qtbot):
     # menus.txt: "When enabled any changes you make will not get written.
     # Instead any values you change that differ from the original will be
@@ -860,21 +901,6 @@ def test_dock_in_preview_mode(dock, mainwin, load, user, qtbot):
     user.click_menu('Save Extended')
     taginfo = mainwin._table.model().taginfo
     qtbot.waitUntil(lambda: all(audio.preview.get('genre') == ['Rock'] for audio in taginfo))
-    assert all('genre' not in in_file(p) for p in paths)
-
-
-def test_dock_drops_edits_on_a_new_selection(dock, mainwin, load, user, qtbot):
-    # Docs silent; the maintainer's call: a change of the selection drops
-    # the dock's unsaved edits.
-    paths = load({'title': 'T1'}, {'title': 'T2'})
-    widget = show_dock(user, qtbot, mainwin)
-    reselect(user, 2)
-    user.click(widget.listbuttons.addButton)
-    fill_field(user, qtbot, 'genre', 'Rock')
-    user.activate()
-    user.click_cell(user.cell(0, 'title'))
-    user.press(Key.Key_S, Ctrl | Shift)
-    assert not user.action('&Undo').isEnabled()
     assert all('genre' not in in_file(p) for p in paths)
 
 

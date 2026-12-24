@@ -6,12 +6,13 @@ Tags shows (menus.txt: "With it you can edit/see all the supported
 fields in a file"). Each change is checked in the window and in the
 file. Synthetic files and images.
 """
+import mutagen.apev2
 import mutagen.flac
 import mutagen.id3
 import mutagen.mp4
 import pytest
-from PyQt6.QtCore import QBuffer, QIODevice, QMimeData, QPointF, Qt, QUrl
-from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QImage
+from PyQt6.QtCore import QBuffer, QIODevice, QMimeData, QPointF, QRect, Qt, QUrl
+from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QImage, QPainter
 from PyQt6.QtWidgets import QApplication, QPushButton
 
 from puddlestuff import audioinfo
@@ -1013,3 +1014,128 @@ def test_picture_built_with_covers(qtbot):
     pic = PicWidget(images=[dict(FRONT)], imagetags=audioinfo.IMAGETAGS)
     qtbot.addWidget(pic)
     assert pic.context == '1/1'
+
+
+@pytest.mark.parametrize('width, height, edge', [
+    pytest.param(500, 400, 40, id='froze'),
+    pytest.param(640, 480, 100, id='cut off')])
+def test_cover_with_transparent_edges(load, mainwin, qtbot, user, width, height, edge):
+    # #1126: selecting a file whose cover has transparent edges froze
+    # puddletag, or showed the cover cut off, with scroll bars.
+    picture = QImage(width, height, QImage.Format.Format_ARGB32)
+    picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture)
+    painter.fillRect(QRect(edge, 0, width - 2 * edge, height), Qt.GlobalColor.red)
+    painter.end()
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    assert picture.save(buffer, 'PNG')
+    load('mp3', [{**FRONT, 'data': bytes(buffer.data())}])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    label = pic.label
+    assert pic._image_size.text() == f'{width}x{height}'
+    # The whole picture is in view, so no scroll bar has anything to show.
+    shown = label.mapFromScene(label.sceneRect()).boundingRect()
+    assert label.viewport().rect().contains(shown)
+    assert label.horizontalScrollBar().maximum() == label.verticalScrollBar().maximum() == 0
+
+
+def transparent_edges(width, height, opaque_width, opaque_height):
+    """A PNG cover whose middle opaque_width x opaque_height is opaque and
+    whose edges are transparent."""
+    picture = QImage(width, height, QImage.Format.Format_ARGB32)
+    picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture)
+    painter.fillRect((width - opaque_width) // 2, (height - opaque_height) // 2,
+                     opaque_width, opaque_height, Qt.GlobalColor.darkBlue)
+    painter.end()
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    assert picture.save(buffer, 'PNG')
+    return bytes(buffer.data())
+
+
+def shown_whole(label):
+    """Whether the whole picture lies inside its view: none of it cut off,
+    so no scroll bar is needed."""
+    return label.viewport().rect().contains(label.mapFromScene(label.sceneRect()).boundingRect())
+
+
+def test_full_size_window_shows_a_cover_with_transparent_edges_whole(mainwin, user, load, qtbot):
+    # tut3.txt: "Click on the cover to see it full-sized." Synthetic: a
+    # 400x300 cover whose middle 200x200 is opaque and whose edges are
+    # transparent; the window showed only its middle, enlarged (#1126).
+    load('mp3', [dict(FRONT, data=transparent_edges(400, 300, 200, 200))])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    viewport = pic.label.viewport()
+    user.click(viewport, viewport.rect().center())
+    qtbot.waitUntil(pic.win.isVisible)
+    assert pic.win.windowTitle() == 'Album Art: 400x300'
+    assert shown_whole(pic.win.label)
+
+
+def test_cover_with_transparent_edges_added_in_extended_tags_shown_whole(load, user, qtbot, dialogs, tmp_path):
+    # tut3.txt: "Extended tags has buttons for these operations next to the
+    # picture." #1126, synthetic: a 500x400 cover with 50 transparent
+    # pixels on each side froze puddletag as in the Artwork window.
+    [path] = load('mp3', [])
+    png = tmp_path / 'front.png'
+    png.write_bytes(transparent_edges(500, 400, 400, 400))
+    user.click_cell(user.cell(0, 'title'))
+    user.press(Key.Key_E, Ctrl)
+    win = extended_tags(qtbot)
+    user.activate(win)
+    pic = win.piclabel
+    dialogs.answer('QFileDialog.getOpenFileName', (str(png), ''))
+    user.click(pic.addpic)
+    assert pic.context == '1/1'
+    assert shown_whole(pic.label)
+
+    qtbot.wait(200)
+    assert shown_whole(pic.label)
+    assert not pic.label.horizontalScrollBar().isVisible()
+    assert not pic.label.verticalScrollBar().isVisible()
+    user.click(win.okcancel.okButton)
+    qtbot.waitUntil(lambda: bool(stored(path)))
+    assert stored(path) == [{'data': png.read_bytes(), 'description': '',
+                             'imagetype': 3, 'mime': 'image/png'}]
+
+
+def ape_pictures(path):
+    """The binary items of an APEv2 file, as mutagen reads them."""
+    return {key: bytes(value.value) for key, value in mutagen.apev2.APEv2(str(path)).items()
+            if value.kind == mutagen.apev2.BINARY}
+
+
+def test_artist_picture_added_to_a_wavpack_file_keeps_its_front_cover(
+        mainwin, make_audio, user, qtbot, dialogs, tmp_path):
+    # tut3.txt: "right click on the shown picture container to get a menu.
+    # With it you can add/remove/edit artwork" and "Choose a cover type by
+    # clicking the button next to the description box." Mp3tag saves each
+    # type under its own key (https://community.mp3tag.de/t/54604).
+    # Synthetic file and images.
+    music = tmp_path / 'music'
+    path = make_audio('01.wv', music, album='Album', title='Title 1')
+    ape = mutagen.apev2.APEv2(str(path))
+    ape['Cover Art (Front)'] = mutagen.apev2.APEValue(b'Front\0' + FRONT['data'], mutagen.apev2.BINARY)
+    ape.save()
+    mainwin.openDir(str(music), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 1)
+    user.activate()
+    png = tmp_path / 'artist.png'
+    png.write_bytes(image('PNG', 30))
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    add_cover(user, dialogs, pic, png)
+    describe(user, pic, 'Artist')
+    pick_type(user, qtbot, pic, '[A] Artist')
+    user.activate()
+    before = ape_pictures(path)
+    user.click_menu('&Save')
+    qtbot.waitUntil(lambda: ape_pictures(path) != before)
+    assert ape_pictures(path) == {'Cover Art (Artist)': b'Artist\0' + image('PNG', 30),
+                                  'Cover Art (Front)': b'Front\0' + FRONT['data']}
+    assert sorted((cover['description'], cover['imagetype'])
+                  for cover in mainwin._table.model().taginfo[0].images) == [('Artist', 8), ('Front', 3)]

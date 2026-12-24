@@ -10,7 +10,7 @@ File
 Open Folder :key:`&Open Folder`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off).
+Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off). An audio file puddletag can't read, such as an empty .m4a file or a raw AAC file named .m4a, isn't listed: :ref:`Messages <messages_window>` names it, and its details say why. A file of another kind, such as a cover, a playlist or a ``._`` file that macOS adds beside a song, is left out without a message.
 
 Add Folder
 ^^^^^^^^^^^
@@ -18,11 +18,11 @@ Works as Open Folder, but instead of replacing the File-View's contents, appends
 
 Load playlist
 ^^^^^^^^^^^^^
-Opens a dialog to import an m3u playlist into puddletag. The playlist's files are added after the files already shown.
+Opens a dialog to import an m3u playlist into puddletag. The playlist's files are added after the files already shown. A playlist must be saved in UTF-8: puddletag says so in **Messages** and loads nothing from one that isn't.
 
 Save playlist
 ^^^^^^^^^^^^^
-Save's the selected files of the File_view to a playlist, or every file when none is selected. The format to write for the extended info can be set in :ref:`Preferences <playlist>`.
+Save's the selected files of the File_view to a playlist, or every file when none is selected. The first file, which puddletag selects when it loads a folder, doesn't count until you click it or change the selection: right after a load, every file is saved. The format to write for the extended info can be set in :ref:`Preferences <playlist>`. The playlist is saved in UTF-8, with a file name that isn't valid UTF-8 written as it is on disk, which Load playlist then refuses. puddletag saves the playlist whole, through a new file it renames over the old one: a save that fails, on a full disk say, leaves the playlist that was there as it was. A playlist that is a link stays a link, and the file it points to is saved.
 
 Save :key:`&Save`
 ^^^^^^^^^^^^^^^^^
@@ -38,7 +38,7 @@ Opens the selected file's folder in the desktop's file manager. With several fil
 
 Remove from List
 ^^^^^^^^^^^^^^^^
-Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them.
+Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them. Text typed for them in the Tag Panel and changes made in the Extended Tags tool window, if not saved, are dropped too.
 
 Move to Trash :key:`Move to &Trash`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -272,7 +272,7 @@ Preview Mode
 
 Enable Preview Mode :key:`Enabl&e Preview Mode`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics.
+Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics. Text typed in the Tag Panel and not saved becomes a preview when it's enabled.
 
 Use :ref:`Write Previews <write_preview>` to save the changes to file.
 

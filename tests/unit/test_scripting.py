@@ -17,7 +17,7 @@ import pytest
 
 from puddlestuff import functions
 from puddlestuff.audioinfo import INFOTAGS
-from puddlestuff.findfunc import ParseError, parsefunc
+from puddlestuff.findfunc import ParseError, is_pattern, parsefunc
 
 GH = 'https://github.com/puddletag/puddletag'
 
@@ -224,12 +224,6 @@ def test_replace_with_regexp(text, regex, repl, matchcase, expected):
     assert functions.replaceWithReg({}, text, regex, repl, matchcase) == expected
 
 
-# Inside a function call's arguments the matched text is still read as
-# script: a % in it starts a field name, and a lone " a quoted string.
-GROUP_PARSED_IN_ARGUMENTS = pytest.mark.xfail(
-    strict=True, reason="matched text inside a function call's arguments is still parsed")
-
-
 @pytest.mark.parametrize('text, repl, expected', [
     ('say "hi"', '[$1]', '[say "hi"]'),
     ('50% off 20%', '[$1]', '[50% off 20%]'),
@@ -242,13 +236,38 @@ GROUP_PARSED_IN_ARGUMENTS = pytest.mark.xfail(
     ('a,b', '$upper("$1")', 'A,B'),
     ('a\\b', '$upper("$1")', 'A\\B'),
     ('say "hi"', '$upper("$1")', 'SAY "HI"'),
-    pytest.param('50% off 20%', '$upper($1)', '50% OFF 20%', marks=GROUP_PARSED_IN_ARGUMENTS),
-    pytest.param('5" disc', '$upper($1)', '5" DISC', marks=GROUP_PARSED_IN_ARGUMENTS),
+    ('50% off 20%', '$upper($1)', '50% OFF 20%'),
+    ('5" disc', '$upper($1)', '5" DISC'),
+    (' b', '$upper($1)', ' B'),
 ])
 def test_regex_group_is_text_not_script(text, repl, expected):
     # Synthetic. A group is the matched text, wherever its $N is, as I241's
     # reporter expected.
     assert functions.replaceWithReg({}, text, '(.+)', repl) == expected
+
+
+@pytest.mark.parametrize('text, repl, expected', [
+    ('artist', '$meta_sep($1," / ")', 'A / B'),
+    ('x', '$meta_sep(artist," $1 ")', 'A x B'),
+    ('"', '$meta_sep(artist,$1)', 'A"B'),
+    ('"', '$meta_sep(artist," $1 ")', 'A " B'),
+])
+def test_regex_group_in_an_argument_taken_as_typed(text, repl, expected):
+    # Synthetic. $meta_sep's arguments aren't searched for fields.
+    assert functions.replaceWithReg({'artist': ['A', 'B']}, text, '(.+)', repl) == expected
+
+
+@pytest.mark.parametrize('text, regex, repl, typed', [
+    ('50 percent off', r'(\d+) percent (\w+)', '$1% $2', '50% off'),
+    ('abc', '(.+)', '100% $1', '100% abc'),
+    ('title', '(.+)', '%$1%', '%title%'),
+    ('abc', '(.+)', '$upper(100% $1)', '$upper(100% abc)'),
+    ('title', '(.+)', '$upper(%$1%)', '$upper(%title%)'),
+])
+def test_regex_group_after_a_percent(text, regex, repl, typed):
+    # Synthetic. The replacement's own % starts a field's name, so the result
+    # is the one of the same script with the group's text typed in it.
+    assert functions.replaceWithReg({'title': ['Song']}, text, regex, repl) == run(typed, title='Song')
 
 
 # shared: scripts users posted in the tracker or their configs ------------------
@@ -697,3 +716,22 @@ def test_function_that_needs_the_file_in_a_script(script):
     message = f'SYNTAX ERROR in ${name}: function does not exist.'
     with pytest.raises(ParseError, match=re.escape(message)):
         run(script, artist='A')
+
+
+# scripting.txt: a pattern holds a %field% or a $function(...). The names are
+# synthetic, after those an ID3 TXXX description can hold.
+@pytest.mark.parametrize('name', [
+    '$', '$$', '$num', '$title', '%', '%%', '%title', '100%', '100% pure 50% off', 'A$AP(Rocky)',
+    'Mix (50%)', 'Price ($)', 'Rating (WMP)', 'US$(2010)', 'a%20b%20c', 'comment:(eng) $1', 'f(x)',
+    'num(track,2)', 'track, album',
+])
+def test_a_field_name_is_not_a_pattern(name):
+    assert not is_pattern(name)
+
+
+@pytest.mark.parametrize('text', [
+    '$meta(artist,0)', '$num(%track%,2)', '$num(track', '$upper(title)', '%Rating (WMP)%', '%__filename%',
+    '%album artist%', '%artist% - %title%', '%title%', '%исполнитель%', 'Disc $num(%discnumber%,2)',
+])
+def test_a_pattern_is_not_a_field_name(text):
+    assert is_pattern(text)
