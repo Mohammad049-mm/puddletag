@@ -8,18 +8,30 @@ from PyQt6.QtGui import QAction, QDesktopServices, QFileSystemModel
 from PyQt6.QtWidgets import QAbstractItemView, QCheckBox, QHeaderView, QMenu, QTreeView, QVBoxLayout, QWidget
 
 from ..constants import LEFTDOCK, QT_CONFIG
-from ..puddleobjects import (PuddleConfig, PuddleThread,
-                             PuddleHeader, issubfolder)
-from ..puddlesettings import (load_gen_settings,
-                              save_gen_settings)
+from ..puddleobjects import PuddleConfig, PuddleThread, PuddleHeader, issubfolder
+from ..puddlesettings import load_gen_settings, save_gen_settings
 from ..tagmodel import has_previews, has_typed_text
 from ..translations import translate
 
 qmutex = QMutex()
 
 NETWORK_FS_TYPES = {
-    '9p', 'afpfs', 'ceph', 'cifs', 'davfs', 'fuse.davfs', 'fuse.gvfsd-fuse', 'fuse.sshfs',
-    'glusterfs', 'gpfs', 'kio-fuse', 'lustre', 'nfs', 'nfs4', 'smbfs', 'sshfs',
+    '9p',
+    'afpfs',
+    'ceph',
+    'cifs',
+    'davfs',
+    'fuse.davfs',
+    'fuse.gvfsd-fuse',
+    'fuse.sshfs',
+    'glusterfs',
+    'gpfs',
+    'kio-fuse',
+    'lustre',
+    'nfs',
+    'nfs4',
+    'smbfs',
+    'sshfs',
 }
 MOUNTS = '/proc/mounts'
 
@@ -106,13 +118,13 @@ class DirModel(QFileSystemModel):
             return QFileSystemModel.hasChildren(self, parent)
 
         return QDirIterator(
-            path,
-            self.filter() | QDir.Filter.NoDotAndDotDot,
-            QDirIterator.IteratorFlag.NoIteratorFlags
+            path, self.filter() | QDir.Filter.NoDotAndDotDot, QDirIterator.IteratorFlag.NoIteratorFlags
         ).hasNext()
+
 
 class DirView(QTreeView):
     """The treeview used to select a directory."""
+
     removeFolders = pyqtSignal(list, bool, name='removeFolders')
     loadFiles = pyqtSignal(object, list, bool, name='loadFiles')
 
@@ -142,8 +154,26 @@ class DirView(QTreeView):
         self._threadRunning = False
 
         self._select = True
+        self._keep_in_view = False  # See _sorted.
+        # Only the user's scrolling triggers it, not scrollTo.
+        self.horizontalScrollBar().actionTriggered.connect(self._user_moved)
+        self.verticalScrollBar().actionTriggered.connect(self._user_moved)
 
         self.expanded.connect(lambda discarded: self.resizeColumnToContents(0))
+
+    def setModel(self, model):
+        super().setModel(model)
+        model.layoutChanged.connect(self._sorted)
+
+    def _sorted(self):
+        """The model lists folders in a thread and sorts them once they're
+        listed, which moves the folder selectDirs scrolled to: scroll to it
+        again, unless the user has clicked or scrolled in the tree since."""
+        if self._keep_in_view and self.currentIndex().isValid():
+            self.scrollTo(self.currentIndex())
+
+    def _user_moved(self):
+        self._keep_in_view = False
 
     def checkPreviews(self, old, selected, deselected):
         """Confirm to user if the files about to be unloaded have previews
@@ -155,13 +185,18 @@ class DirView(QTreeView):
         action (the selection is put back as it was), False if the user
         chooses to go ahead or there is nothing to lose.
         """
-        msg = translate('Previews', 'Some files have uncommitted previews. '
-                                    'Changes will be lost once you load a directory. <br />'
-                                    'Do you still want to load a new directory?<br />')
+        msg = translate(
+            'Previews',
+            'Some files have uncommitted previews. '
+            'Changes will be lost once you load a directory. <br />'
+            'Do you still want to load a new directory?<br />',
+        )
         subfolders = self._status['table'].subFolders
-        tags = [tag for tag in self._status['alltags']
-                if tag.dirpath in old or (subfolders and any(
-                    issubfolder(folder, tag.dirpath, None) for folder in old))]
+        tags = [
+            tag
+            for tag in self._status['alltags']
+            if tag.dirpath in old or (subfolders and any(issubfolder(folder, tag.dirpath, None) for folder in old))
+        ]
         if not has_typed_text(tags) and not has_previews(tags, parent=self.parentWidget(), msg=msg):
             return False
         smodel = self.selectionModel()
@@ -176,24 +211,20 @@ class DirView(QTreeView):
         connect = lambda o, s: o.triggered.connect(s)
 
         menu = QMenu(self)
-        refresh = QAction(translate("Dirview",
-                                    'Refresh Directory'), self)
+        refresh = QAction(translate('Dirview', 'Refresh Directory'), self)
 
         index = self.indexAt(event.pos())
         connect(refresh, lambda: self.refreshFolder(index))
 
         header = self.header()
         if self.header().isHidden():
-            show_header = QAction(translate("Dirview",
-                                            'Show Header'), self)
+            show_header = QAction(translate('Dirview', 'Show Header'), self)
             connect(show_header, header.show)
         else:
-            show_header = QAction(translate("Dirview",
-                                            'Hide Header'), self)
+            show_header = QAction(translate('Dirview', 'Hide Header'), self)
             connect(show_header, header.hide)
 
-        open_dir = QAction(translate(
-            'Dirview', 'Open in File Manager'), self)
+        open_dir = QAction(translate('Dirview', 'Open in File Manager'), self)
         connect(open_dir, lambda: self.openExtern(index))
 
         menu.addAction(refresh)
@@ -325,6 +356,7 @@ class DirView(QTreeView):
         thread.start()
 
     def mousePressEvent(self, event):
+        self._user_moved()
         if event.buttons() == Qt.MouseButton.RightButton:
             return
         else:
@@ -356,38 +388,37 @@ class DirView(QTreeView):
         self._threadRunning = True
         self.setEnabled(False)
         self.selectionModel().clear()
-        selectindex = self.selectionModel().select
-        getindex = self.model().index
-        parent = self.model().parent
 
         def func():
-            toselect = []
-            toexpand = []
+            # A network share can take long to answer. Only that waits here:
+            # the model, which the window's thread fills and sorts
+            # meanwhile, crashes when another thread looks a folder up in it.
+            existing = []
             for d in dirlist:
                 if not os.path.exists(d):
                     continue
                 if isinstance(d, bytes):
                     try:
                         d = str(d, 'utf8')
-                    except (UnicodeEncodeError, UnicodeDecodeError):
+                    except UnicodeEncodeError, UnicodeDecodeError:
                         pass
-                index = getindex(d)
-                toselect.append(index)
-                i = parent(index)
-                parents = []
-                while i.isValid():
-                    parents.append(i)
-                    i = parent(i)
-                toexpand.extend(parents)
-            return (toselect, toexpand)
+                existing.append(d)
+            return existing
 
-        def finished(val):
+        def finished(existing):
             qmutex.lock()
-            select = val[0]
-            expand = val[1]
+            selectindex = self.selectionModel().select
+            select = [self.model().index(d) for d in existing]
+            expand = []
+            for index in select:
+                i = index.parent()
+                while i.isValid():
+                    expand.append(i)
+                    i = i.parent()
             if select:
                 self.setCurrentIndex(select[0])
                 self.scrollTo(select[0])
+                self._keep_in_view = True
             [selectindex(z, QItemSelectionModel.SelectionFlag.Select) for z in select]
             if expand:
                 [self.expand(z) for z in expand]
@@ -403,8 +434,7 @@ class DirView(QTreeView):
 
     def saveSettings(self):
         settings = QSettings(QT_CONFIG, QSettings.Format.IniFormat)
-        settings.setValue('dirview/header',
-                          self.header().saveState())
+        settings.setValue('dirview/header', self.header().saveState())
         settings.setValue('dirview/hide', self.isHeaderHidden())
 
     def selectionChanged(self, selected, deselected):
@@ -414,10 +444,8 @@ class DirView(QTreeView):
             return
 
         getfilename = self.model().filePath
-        dirs = list(set([getfilename(i) for
-                         i in selected.indexes()]))
-        old = list(set([getfilename(i) for
-                        i in deselected.indexes()]))
+        dirs = list(set([getfilename(i) for i in selected.indexes()]))
+        old = list(set([getfilename(i) for i in deselected.indexes()]))
         if self._lastselection:
             if len(old) == self._lastselection:
                 append = False
@@ -451,7 +479,7 @@ class DirView(QTreeView):
             parent = parent.parent()
 
     def focusDir(self, dir_path):
-        """Focuses the component on the given path """
+        """Focuses the component on the given path"""
         self.selectDirs(dir_path)
 
 
@@ -474,8 +502,7 @@ class DirViewWidget(QWidget):
         ]
         self.emits = ['loadFiles', 'removeFolders']
 
-        self.subfolderCheck = QCheckBox(translate('Dirview', 'Subfolders'),
-                                        self)
+        self.subfolderCheck = QCheckBox(translate('Dirview', 'Subfolders'), self)
         self.subfolderCheck.stateChanged.connect(self.setSubFolders)
 
         layout = QVBoxLayout()
@@ -502,19 +529,18 @@ class DirViewWidget(QWidget):
 
     def setSubFolders(self, check):
         # PyQt6 passes stateChanged's value as an int
-        value = (Qt.CheckState(check) == Qt.CheckState.Checked)
+        value = Qt.CheckState(check) == Qt.CheckState.Checked
         self.dirview.subfolders = value
         save_gen_settings({'Su&bfolders': value})
         self._status['table'].subFolders = value
 
     def _focusDir(self, dir_path):
-        """Focuses the Filesystem component on the given path """
+        """Focuses the Filesystem component on the given path"""
         self.parentWidget().show()
         self.dirview.focusDir(dir_path)
 
-
     def focusCurrentFileParent(parent=None):
-        """Focuses the Filesystem component on the parent folder of the currently selected file """
+        """Focuses the Filesystem component on the parent folder of the currently selected file"""
 
         files = parent._status['selectedfiles']
         if not files:

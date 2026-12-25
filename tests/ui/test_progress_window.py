@@ -3,6 +3,7 @@ files, and the warning or question it shows when a file fails, run on
 synthetic commands: a generator that yields None for each file done and
 (message, count) for a file that failed. Synthetic commands and widgets.
 """
+
 import threading
 
 import pytest
@@ -11,7 +12,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 from puddlestuff import messages, puddleobjects, steps
-from puddlestuff.puddleobjects import ProgressWin, PuddleThread, progress
+from puddlestuff.puddleobjects import ProgressWin, PuddleThread, progress, stop_threads
 
 pytestmark = pytest.mark.ui
 
@@ -23,9 +24,11 @@ YesToAll = QMessageBox.StandardButton.YesToAll
 
 @pytest.fixture
 def parent(qtbot):
-    """The window a command's progress window and messages belong to."""
+    """The window a command's progress window and messages belong to. It waits
+    for its commands' threads before it closes, as the main window does: Qt
+    aborts when a thread is deleted while it runs."""
     widget = QWidget()
-    qtbot.addWidget(widget)
+    qtbot.addWidget(widget, before_close_func=lambda widget: stop_threads())
     return widget
 
 
@@ -68,6 +71,29 @@ def test_finished_run_closes_the_window_and_finishes(parent, qtbot):
     assert win.label.text() == 'Working 1 of 2...'
     qtbot.waitUntil(lambda: bool(done))
     assert done == [True]
+    assert not win.isVisible()
+
+
+def test_window_stays_until_the_command_ends(parent, qtbot):
+    # Synthetic: a command that takes a moment to end after its last file, as
+    # on a busy computer. The window, which keeps the keys from the main
+    # window, stays for it: Ctrl+Z pressed sooner found nothing to undo yet.
+    done = []
+    end = threading.Event()
+
+    def func():
+        yield None
+        yield None
+        end.wait(10)
+
+    progress(func, 'Working ', 2, lambda: done.append(True))(parent)
+    [win] = windows(parent)
+    qtbot.waitUntil(lambda: win.value == 2)
+    qtbot.wait(100)  # where the window would close too soon
+    before_the_end = win.isVisible(), win.label.text(), bool(done)
+    end.set()
+    qtbot.waitUntil(lambda: bool(done))
+    assert before_the_end == (True, 'Working 2 of 2...', False)
     assert not win.isVisible()
 
 
@@ -116,8 +142,7 @@ def test_cancel_stops_a_command_that_ignores_it(parent, qtbot):
             yield None  # a command that ignores the close
         steps.append('second file')
 
-    progress(func, 'Working ', 3, lambda: done.append(True),
-             lambda: cancelled.append(True))(parent)
+    progress(func, 'Working ', 3, lambda: done.append(True), lambda: cancelled.append(True))(parent)
     [win] = windows(parent)
     qtbot.waitUntil(started.is_set)
     qtbot.mouseClick(cancel_button(win), LEFT)
@@ -271,6 +296,7 @@ def test_files_after_yes_to_all_are_still_listed(parent, qtbot, dialogs, listed)
     dialogs.answer('QMessageBox.exec', YesToAll)
     progress(func, 'Writing ', 3, lambda: done.append(True))(parent)
     qtbot.waitUntil(lambda: bool(done))
-    assert listed() == [('ERROR', f"Couldn't write {name}: Permission denied")
-                        for name in ('01.mp3', '02.mp3', '03.mp3')]
+    assert listed() == [
+        ('ERROR', f"Couldn't write {name}: Permission denied") for name in ('01.mp3', '02.mp3', '03.mp3')
+    ]
     assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.exec']
