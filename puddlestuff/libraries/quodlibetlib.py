@@ -1,7 +1,7 @@
+import logging
 import os
 import pickle
 import time
-import traceback
 from collections import defaultdict
 from copy import deepcopy
 from functools import partial
@@ -15,6 +15,8 @@ from quodlibet.query import Query
 from .. import audioinfo
 from ..audioinfo.tag_versions import tags_in_file
 from ..audioinfo.util import (
+    CaselessDict,
+    MockTag,
     del_deco,
     fn_hash,
     getdeco,
@@ -28,8 +30,6 @@ from ..audioinfo.util import (
     stringtags,
     strlength,
     unicode_list,
-    CaselessDict,
-    MockTag,
 )
 from ..constants import HOMEDIR
 from ..musiclib import MusicLibError
@@ -122,8 +122,8 @@ class Tag(MockTag):
                     except TypeError, ValueError:
                         try:
                             value = str(value)  # Usually numbers
-                        except:
-                            traceback.print_exc()
+                        except Exception:
+                            logging.debug("Couldn't read the value of %s", key, exc_info=True)
                             continue
                 tags[key] = [value]
         del tags['~filename']
@@ -232,10 +232,11 @@ class Tag(MockTag):
 Tag = audioinfo.model_tag(Tag)
 
 
-class QuodLibet(object):
+class QuodLibet:
     def __init__(self, filepath):
         self.edited = False
-        self._tracks = pickle.load(open(filepath, 'rb'))
+        with open(filepath, 'rb') as f:
+            self._tracks = pickle.load(f)
 
         try:
             quodlibet.config.init()
@@ -284,7 +285,8 @@ class QuodLibet(object):
         if not self.edited:
             return
         filepath = self._filepath + '.puddletag'
-        pickle.dump(self._tracks, open(filepath, 'wb'))
+        with open(filepath, 'wb') as f:
+            pickle.dump(self._tracks, f)
         os.rename(self._filepath, self._filepath + '.bak')
         os.rename(filepath, self._filepath)
 
@@ -327,7 +329,7 @@ class QuodLibet(object):
 
 class DirLineEdit(QLineEdit):
     def __init__(self, *args, **kwargs):
-        super(DirLineEdit, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         completer = QCompleter()
         completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
 
@@ -376,12 +378,12 @@ class InitWidget(QWidget):
         dbpath = self.dbpath.text()
         try:
             return QuodLibet(dbpath)
-        except (IOError, OSError) as e:
-            raise MusicLibError(0, translate('QuodLibet', '{} ({})').format(e.strerror, e.filename))
-        except pickle.UnpicklingError, EOFError:
+        except OSError as e:
+            raise MusicLibError(0, translate('QuodLibet', '{} ({})').format(e.strerror, e.filename)) from e
+        except (pickle.UnpicklingError, EOFError) as e:
             raise MusicLibError(
                 0, translate('QuodLibet', '{} is an invalid QuodLibet music library file.').format(dbpath)
-            )
+            ) from e
 
 
 name = 'Quodlibet'

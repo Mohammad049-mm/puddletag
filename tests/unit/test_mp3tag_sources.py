@@ -1403,10 +1403,10 @@ def test_debug_on_writes_the_named_file(folder, tmp_path, monkeypatch):
     # filesystem being littered with junk files."
     monkeypatch.chdir(tmp_path)
 
-    fields = album_fields(folder, 'debug "on" "debug.out"\noutputto "album"\nsay "ok"')
+    fields = album_fields(folder, 'debug "on" "debug.out"\noutputto "album"\nsay "Café"')
 
-    assert fields == {'album': 'ok'}
-    assert (tmp_path / 'debug.out').read_text() != ''
+    assert fields == {'album': 'Café'}
+    assert 'Café' in (tmp_path / 'debug.out').read_text(encoding='utf-8')
 
 
 def test_debug_off_writes_nothing(folder, tmp_path, monkeypatch):
@@ -1712,7 +1712,7 @@ def test_page_naming_an_unknown_charset_is_read_as_utf8(folder, server):
     # Docs-silent: the maintainer's choice (not a quote): a page naming a
     # charset Python doesn't know is read as UTF-8. The charset is
     # synthetic.
-    server.add('/album', '<html><head><meta charset="x-synthetic"></head>\nCafé\n'.encode('utf-8'))
+    server.add('/album', '<html><head><meta charset="x-synthetic"></head>\nCafé\n'.encode())
 
     fields = retrieve_page(folder, server, 'outputto "album"\nfindline "Caf"\nsayrest')[0]
 

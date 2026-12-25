@@ -1,13 +1,11 @@
-# -*- coding: utf-8 -*-
-
 # Function plugin tutorial
 # Last updated 11 August 2010
-# copyright concentricpuddle, GPLv2
+# copyright concentricpuddle, GPL version 3 or later
 
 # There are three types of controls that are allowed in creating a dialog
 # for an Function. TEXT, COMBO and CHECKBOX correspond to a lineedit, combobox
 # and a checkbox respectively.
-from puddlestuff.constants import TEXT, COMBO, CHECKBOX
+from puddlestuff.constants import CHECKBOX, COMBO, TEXT
 from puddlestuff.functions import FuncError
 
 
@@ -21,7 +19,7 @@ def append_text(tags, suffix, combo, checkbox):
     try:
         return tags['artist'] + suffix
     except KeyError:
-        raise FuncError('No artist field found')
+        raise FuncError('No artist field found') from None
 
 
 # If you're not creating an Function, nothing else is needed, but to let

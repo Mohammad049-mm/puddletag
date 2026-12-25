@@ -10,7 +10,7 @@ File
 Open Folder :key:`&Open Folder`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off). An audio file puddletag can't read, such as an empty .m4a file or a raw AAC file named .m4a, isn't listed: :ref:`Messages <messages_window>` names it, and its details say why. A file of another kind, such as a cover, a playlist or a ``._`` file that macOS adds beside a song, is left out without a message.
+Imports a folder into puddletag. All files with supported/valid tags are read. Reading subfolders is turned on by default (use the :ref:`Preferences <subfolders>` dialog to turn it off). An audio file puddletag can't read, such as an empty .m4a file or a raw AAC file named .m4a, isn't listed: :ref:`Messages <messages_window>` names it, and its details say why. A file of another kind, such as a cover, a playlist or a ``._`` file that macOS adds beside a song, is left out without a message, unless puddletag can't open it, because you have no permission to read it, say: :ref:`Messages <messages_window>` then names it and says why.
 
 Add Folder
 ^^^^^^^^^^^
@@ -38,7 +38,7 @@ Opens the selected file's folder in the desktop's file manager. With several fil
 
 Remove from List
 ^^^^^^^^^^^^^^^^
-Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them. Text typed for them in the Tag Panel and changes made in the Extended Tags tool window, if not saved, are dropped too.
+Removes the selected files from the list without asking, and leaves them as they are on disk. Their edits drop out of the undo history, and in preview mode their unsaved edits are dropped with them. Text typed for them in the Tag Panel and changes made in the Artwork and Extended Tags tool windows, if not saved, are dropped too.
 
 Move to Trash :key:`Move to &Trash`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -272,7 +272,7 @@ Preview Mode
 
 Enable Preview Mode :key:`Enabl&e Preview Mode`
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics. Text typed in the Tag Panel and not saved becomes a preview when it's enabled.
+Enables/Disables preview mode. When enabled any changes you make will not get written. Instead any values you change that differ from the original will be shown as emboldened text in the File-View and Extended Tags dialog. Values that you've changed, but are the same as the underlying value will be shown in italics. Text typed in the Tag Panel and not saved becomes a preview when it's enabled, and so does a cover changed in the Artwork window. A cover changed there while it's enabled becomes one when you **Save**.
 
 Use :ref:`Write Previews <write_preview>` to save the changes to file.
 
@@ -378,7 +378,7 @@ Help
 
 Messages
 ^^^^^^^^
-Lists what puddletag told you since it started, oldest first: what it did for you, such as your menus merged into a new version or a settings file converted, and what it couldn't do, such as a file it couldn't write or a plugin that didn't load, and why. An icon shows what each one is: a blue **i** for plain information, such as what a tag source looked up, a bell for something puddletag did for you, such as your menus merged into a new version, a yellow **!** for a warning, a red sign for an error and a grey gear for a debug message. A message with details, such as the error behind it, has an icon at the end of its row: click it to see them below the list. Hover over a message too long for the window to read it whole. Right-click a message to copy it, with or without its details (Ctrl+C copies it too). **Show debug messages**, off each time puddletag starts, also lists the lines puddletag records for a problem report.
+Lists what puddletag told you since it started, oldest first: what it did for you, such as your menus merged into a new version or a settings file converted, and what it couldn't do, such as a file it couldn't write or a plugin that didn't load, and why. An icon shows what each one is: a blue **i** for plain information, such as what a tag source looked up, a bell for something puddletag did for you, such as your menus merged into a new version, a yellow **!** for a warning, a red sign for an error and a grey gear for a debug message. A message with details, such as the error behind it, has an icon at the end of its row: click it to see them below the list. A failure you can put right, such as a file you have no permission to write to, says why in its line, and its traceback is only in the log file. Hover over a message too long for the window to read it whole. Right-click a message to copy it, with or without its details (Ctrl+C copies it too). **Show debug messages**, off each time puddletag starts, also lists the lines puddletag records for a problem report.
 
 The window opens by itself at the end of start-up when there's a notice, a warning or an error among its messages, and later whenever a warning or an error comes; it doesn't take the keyboard from the window you're typing in. The icon at the right end of the status bar opens it too, and closes it when it's open: a badge on it counts the messages that came while the window was closed (debug messages aside), in the colour of the most serious one: blue, yellow for a warning, red for an error.
 

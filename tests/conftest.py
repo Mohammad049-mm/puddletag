@@ -76,7 +76,7 @@ class ModalDialogs:
     ``dialogs.answer('QMessageBox.question', QMessageBox.StandardButton.Yes)``.
     A dialog with no queued answer raises, and is also recorded in
     ``unexpected`` so the test still fails if puddletag swallows the exception
-    in one of its bare ``except:`` blocks.
+    in one of its ``except Exception`` blocks.
     """
 
     def __init__(self):
@@ -650,6 +650,7 @@ class WaitClock:
 @pytest.fixture
 def acoustid_clock(acoust_id, monkeypatch):
     import acoustid
+
     from puddlestuff.tagsources import musicbrainz
 
     clock = WaitClock()
@@ -666,6 +667,7 @@ def acoustid_service(acoustid_clock, monkeypatch, web_server):
     """The local server in place of AcoustID's and MusicBrainz's, and a
     clock that makes the sources' waits take no time."""
     import acoustid
+
     from puddlestuff.tagsources import musicbrainz
 
     # set_base_url changes this global: monkeypatch puts it back.

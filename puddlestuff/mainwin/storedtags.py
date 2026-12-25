@@ -1,3 +1,4 @@
+import logging
 import os
 
 from mutagen import MutagenError
@@ -5,7 +6,7 @@ from PyQt6.QtCore import QMutex, Qt
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QGridLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from .. import audioinfo
+from .. import audioinfo, messages
 from ..audioinfo import tag_versions
 from ..constants import LEFTDOCK, SELECTIONCHANGED
 from ..puddleobjects import PuddleThread, natural_sort_key
@@ -71,7 +72,7 @@ class StoredTags(QScrollArea):
                 audio = audioinfo._Tag(filepath)
                 tags = tag_versions.tags_in_file(filepath)
             except (OSError, MutagenError) as e:
-                return [(translate('Stored Tags', 'Error'), e.strerror if isinstance(e, OSError) else str(e))]
+                return [(translate('Stored Tags', 'Error'), messages.reason(e))]
 
             if isinstance(audio, audioinfo.id3.Tag):
                 if 'ID3v2.4' in tags:
@@ -89,9 +90,11 @@ class StoredTags(QScrollArea):
             for tag in tags:
                 if not tag == audio['__tag_read']:
                     try:
-                        ret.append((tag, sort_dict(tag_versions.tag_values(filepath, tag))))
-                    except:
-                        continue
+                        ret.append((tag, sort_dict(tag_versions.tag_values(filepath, tag) or {})))
+                    except Exception as e:
+                        # mutagen raises any error on a damaged tag.
+                        logging.debug("Couldn't read the %s tag of %s", tag, filepath, exc_info=True)
+                        ret.append((tag, messages.reason(e)))
             return ret
 
         def _load(tags):
@@ -137,7 +140,7 @@ class StoredTags(QScrollArea):
         thread.start()
 
     def showEvent(self, event):
-        super(StoredTags, self).showEvent(event)
+        super().showEvent(event)
         self.load()
 
     def wheelEvent(self, e):

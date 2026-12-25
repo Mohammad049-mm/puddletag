@@ -22,6 +22,7 @@ A customized fork of [puddletag](https://github.com/Mohammad049-mm/puddletag) fe
 
 ## Run from Source (Linux / Fedora)
 
+<<<<<<< HEAD
 1. Install the required Fedora dependencies:
    ```bash
    sudo dnf install python3-mutagen python3-pyparsing python3-pyqt6 python3-unidecode python3-send2trash python3-acoustid python3-pillow python3-requests chromaprint-tools
@@ -30,3 +31,4 @@ A customized fork of [puddletag](https://github.com/Mohammad049-mm/puddletag) fe
    ```bash
    python3 puddletag
    ```
+

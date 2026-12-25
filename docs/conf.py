@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-#
 # puddletag documentation build configuration file, created by
 # sphinx-quickstart on Tue Mar 22 20:40:26 2011.
 #
@@ -11,7 +9,8 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
-import sys, os
+import os
+import sys
 
 import sphinx_bootstrap_theme
 from docutils import nodes
@@ -25,6 +24,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from packaging.version import Version
+
 from puddlestuff import version_string
 
 # -- General configuration -----------------------------------------------------
@@ -36,7 +36,7 @@ from puddlestuff import version_string
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 # sys.path.append(os.path.abspath('exts'))
 
-extensions = ['default_keys', 'myst_parser']
+extensions = ['default_keys', 'myst_parser', 'sphinx_copybutton']
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
@@ -171,6 +171,7 @@ html_title = 'puddletag'
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
+html_css_files = ['puddletag.css']
 
 # If not '', a 'Last updated on:' timestamp is inserted at every page bottom,
 # using the given strftime format.
@@ -197,7 +198,6 @@ html_sidebars = {
     'source/quickstart': ['my_sidebar.html'],
     'source/shortcuts': ['my_sidebar.html'],
     'source/tagsources': ['my_sidebar.html'],
-    'source/tagsource.tar.gz': ['my_sidebar.html'],
     'source/tags': ['my_sidebar.html'],
     'source/troubleshooting': ['my_sidebar.html'],
     'source/tut3': ['my_sidebar.html'],

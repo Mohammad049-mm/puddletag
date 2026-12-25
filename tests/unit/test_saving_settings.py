@@ -95,17 +95,51 @@ def test_settings_file_stays_whole_on_a_full_disk(tmp_path, listed):
     assert sorted(os.listdir(tmp_path)) == ['puddletag.conf']
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can write in a read-only folder')
+def test_settings_folder_that_cant_be_made_gives_the_reason(tmp_path, listed):
+    # menus.txt: "When puddletag can't save its settings, because their
+    # folder or a file in it can't be written to, or the disk is full, it
+    # says so once in **Messages**, naming the folder and the reason".
+    # Synthetic.
+    locked = tmp_path / 'locked'
+    locked.mkdir()
+    locked.chmod(0o555)
+    try:
+        PuddleConfig(str(locked / 'sub' / 'x.conf')).set('s', 'k', 1)
+        assert warned(listed) == [CANT_SAVE.format(locked / 'sub', 'Permission denied')]
+
+        config = PuddleConfig(str(locked / 'sub' / 'x.conf'))
+        config.data['s'] = {'k': 1}
+        with pytest.raises(PermissionError):
+            config.save(report=False)
+    finally:
+        locked.chmod(0o755)
+
+
+def test_settings_file_named_without_a_folder(tmp_path, monkeypatch, listed):
+    # menus.txt: "When puddletag can't save its settings, because their
+    # folder or a file in it can't be written to, or the disk is full, it
+    # says so once in **Messages**". A settings file named without a folder
+    # is saved in the current one, and nothing is said. Synthetic.
+    monkeypatch.chdir(tmp_path)
+
+    PuddleConfig('x.conf').set('s', 'k', 1)
+
+    assert on_disk(tmp_path / 'x.conf') == {'s': {'k': 1}}
+    assert warned(listed) == []
+
+
 def test_menus_file_stays_whole_on_a_full_disk(clean_profile, listed):
     # menus.txt (saved whole): "a save that fails, on a full disk say, or
     # is cut short by a crash leaves the file as it was." The menus text
     # is synthetic, too long for the disk.
     path = Path(ls.menu_path)
-    path.write_text('{}')
+    path.write_text('{}', encoding='utf-8')
 
     with disk_full():
         assert ls.write_file(str(path), json.dumps({'x': 'x' * (2 * LIMIT)})) is False
 
-    assert path.read_text() == '{}'
+    assert path.read_text(encoding='utf-8') == '{}'
     assert beside('menus') == ['menus']
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
     assert message.details().splitlines()[0] == str(path)
@@ -117,13 +151,13 @@ def test_backup_copy_stays_whole_on_a_full_disk(clean_profile):
     # is cut short by a crash leaves the file as it was." Synthetic files;
     # the menus file is too long for the disk.
     path = Path(ls.menu_path)
-    path.write_text(json.dumps({'x': 'x' * (2 * LIMIT)}))
-    Path(ls.menu_path + '.bak').write_text('{"older": 1}')
+    path.write_text(json.dumps({'x': 'x' * (2 * LIMIT)}), encoding='utf-8')
+    Path(ls.menu_path + '.bak').write_text('{"older": 1}', encoding='utf-8')
 
     with disk_full():
         assert ls.keep_copy(str(path)) is False
 
-    assert Path(ls.menu_path + '.bak').read_text() == '{"older": 1}'
+    assert Path(ls.menu_path + '.bak').read_text(encoding='utf-8') == '{"older": 1}'
     assert beside('menus') == ['menus', 'menus.bak']
 
 
@@ -282,6 +316,44 @@ def test_read_only_genres_file_is_left_alone(tmp_path, listed):
     assert warned(listed) == [CANT_SAVE.format(tmp_path, 'Permission denied')]
     assert path.read_text() == 'Pop'
     assert sorted(os.listdir(tmp_path)) == ['genres']
+
+
+def spoil_not_utf8(path):
+    path.write_bytes(b'Caf\xe9')
+
+
+def spoil_unreadable(path):
+    path.write_text('Pop')
+    path.chmod(0)
+
+
+@pytest.mark.parametrize(
+    'spoil',
+    [
+        spoil_not_utf8,
+        pytest.param(
+            spoil_unreadable,
+            marks=pytest.mark.skipif(os.geteuid() == 0, reason='root can read a file without permissions'),
+        ),
+    ],
+)
+def test_settings_list_it_cant_read_gives_the_defaults(tmp_path, spoil):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a hand
+    # edit, is renamed with ``.bad-`` and the date and time added to its name
+    # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
+    # puddletag goes on without what the file held, and, once its window is
+    # up, names the file and what was wrong in **Messages**." Synthetic.
+    genres_file = tmp_path / 'genres'
+    mappings_file = tmp_path / 'mappings'
+    spoil(genres_file)
+    spoil(mappings_file)
+
+    assert genres.load_genres(str(genres_file)) == audioinfo.GENRES
+    assert audioinfo.loadmapping(str(mappings_file), {'a': {'b': 'c'}}) == {'a': {'b': 'c'}}
+
+    for path in (genres_file, mappings_file):
+        assert not path.exists()
+        assert len(list(tmp_path.glob(path.name + '.bad-*'))) == 1
 
 
 def test_mappings_file_stays_whole_on_a_full_disk(clean_profile, qtbot, monkeypatch, listed):

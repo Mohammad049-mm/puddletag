@@ -7,6 +7,8 @@ fields in a file"). Each change is checked in the window and in the
 file. Synthetic files and images.
 """
 
+import os
+
 import mutagen.apev2
 import mutagen.flac
 import mutagen.id3
@@ -20,6 +22,7 @@ from puddlestuff import audioinfo
 from puddlestuff.helperwin import EditField, ExTags
 from puddlestuff.mainwin.artwork import ArtworkWidget
 from puddlestuff.puddleobjects import PicWidget
+from puddlestuff.tagsources import RetrievalError
 
 pytestmark = pytest.mark.ui
 
@@ -327,6 +330,21 @@ def test_blank_removes_several_covers_of_one_file(mainwin, user, load, qtbot):
 
     user.click_menu('&Save')
     qtbot.waitUntil(lambda: stored(path) == [])
+
+
+def test_blank_cant_be_changed(mainwin, user, load, qtbot):
+    # tut3.txt: "If the picture should <blank> artwork will be removed
+    # upon saving." <blank> is not a cover, so nothing in it can be edited
+    # (docs silent: synthetic expectation).
+    load('mp3', [], [])
+    select(user, 1)
+    pic = artwork(user, mainwin, qtbot)
+    assert pic.context == '2/2'
+
+    assert not pic.editpic.isEnabled()
+    assert not pic.removepic.isEnabled()
+    assert not pic._image_desc.isEnabled()
+    assert pic.addpic.isEnabled()
 
 
 def test_two_covers_without_descriptions(mainwin, user, load, qtbot, dialogs, tmp_path):
@@ -760,14 +778,62 @@ def test_dropped_file_that_is_not_an_image(mainwin, user, load, qtbot, tmp_path)
     assert len(pic.images) == 2
 
 
-def test_dropped_file_that_is_gone(mainwin, user, load, qtbot, tmp_path):
-    # The docs don't say; this is what puddletag does (synthetic: a file
-    # that doesn't exist, dropped on the picture, adds nothing).
+def test_dropped_file_that_is_gone(mainwin, user, load, qtbot, tmp_path, listed):
+    # tut3.txt says nothing of a file that can't be read; menus.txt,
+    # Messages: "what it couldn't do ..., and why." Synthetic: a file that
+    # doesn't exist, dropped on the picture, adds nothing and is named.
     load('mp3', [])
     pic = artwork(user, mainwin, qtbot)
     select(user, 1)
     assert drag_onto(pic.label, file_urls(tmp_path / 'missing.png'))
     assert pic.context == '2/2'
+    assert listed() == [('ERROR', f"Couldn't read the cover {tmp_path / 'missing.png'}: No such file or directory")]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can read any file')
+@pytest.mark.parametrize('how', ['&Add cover', '&Change cover', 'drop'])
+def test_cover_it_cant_read_is_named(load, mainwin, user, qtbot, dialogs, listed, tmp_path, how):
+    # tut3.txt says nothing of a file that can't be read; menus.txt,
+    # Messages: "what it couldn't do ..., and why." Synthetic: a picture
+    # without any permission, with a name that needs decoding in an address.
+    load('mp3', [FRONT])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    before = shown_cover(pic)
+    locked = tmp_path / 'locked é.png'
+    locked.write_bytes(image('PNG', 20))
+    locked.chmod(0)
+    if how == 'drop':
+        assert drag_onto(pic.label, file_urls(locked))
+    else:
+        dialogs.answer('QFileDialog.getOpenFileName', (str(locked), ''))
+        right_click(user, pic, how)
+
+    assert listed() == [('ERROR', f"Couldn't read the cover {locked}: Permission denied")]
+    [message] = listed.messages()
+    assert message.details() == ''
+    assert 'PermissionError' in message.line
+    assert shown_cover(pic) == before
+    assert pic.images[2]['data'] == FRONT['data']
+
+
+def test_dropped_address_that_cant_be_fetched_is_named(mainwin, user, load, qtbot, listed, monkeypatch):
+    # tut3.txt says nothing of a web address that can't be fetched; menus.txt,
+    # Messages: "what it couldn't do ..., and why." Synthetic: an address
+    # dropped on the picture, and a connection that fails.
+    def urlopen(url, *args, **kwargs):
+        raise RetrievalError('Connection Error: timed out')
+
+    monkeypatch.setattr('puddlestuff.tagsources.urlopen', urlopen)
+    load('mp3', [])
+    pic = artwork(user, mainwin, qtbot)
+    select(user, 1)
+    mime = QMimeData()
+    mime.setUrls([QUrl('https://example.org/a.png')])
+    assert drag_onto(pic.label, mime)
+
+    assert pic.context == '2/2'
+    assert listed() == [('ERROR', "Couldn't read the cover https://example.org/a.png: Connection Error: timed out")]
 
 
 def test_click_shows_the_cover_full_size(mainwin, user, load, qtbot):
@@ -825,7 +891,8 @@ def test_save_cover_to_file_cancelled(load, mainwin, user, qtbot, dialogs, tmp_p
 
 def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, listed, tmp_path):
     # Synthetic: the docs don't describe Save cover to file; a folder that
-    # doesn't exist makes the write fail, and puddletag says so.
+    # doesn't exist makes the write fail, and puddletag says why in a line,
+    # with its traceback only in the log file (menus.txt, Messages).
     load('mp3', [FRONT])
     pic = artwork(user, mainwin, qtbot)
     select(user, 1)
@@ -833,9 +900,10 @@ def test_save_cover_to_file_fails(load, mainwin, user, qtbot, dialogs, listed, t
     dialogs.answer('QFileDialog.getSaveFileName', (str(out), ''))
     right_click(user, pic, '&Save cover to file')
 
-    assert listed() == [('ERROR', f"Couldn't write the cover to {out}")]
+    assert listed() == [('ERROR', f"Couldn't write the cover to {out}: No such file or directory")]
     [message] = listed.messages()
-    assert 'FileNotFoundError' in message.details()
+    assert message.details() == ''
+    assert 'FileNotFoundError' in message.line
 
 
 def test_save_cover_to_file_with_a_script_error_in_the_pattern(load, mainwin, user, qtbot, dialogs, listed, tmp_path):

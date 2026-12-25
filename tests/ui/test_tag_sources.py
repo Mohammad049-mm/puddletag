@@ -659,8 +659,8 @@ def test_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbo
 
 
 def test_unhandled_search_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbot, user, dialogs):
-    # The docs don't say; this is what puddletag does (the traceback on stderr
-    # is expected). Synthetic source and error.
+    # The docs don't say; this is what puddletag does (Messages lists it).
+    # Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     fail_to_search(user, qtbot, window, RuntimeError('Synthetic crash'), 'An unhandled error occurred: Synthetic crash')
     assert albums(window) == []
@@ -717,8 +717,8 @@ def test_retrieval_error_is_shown_and_the_album_can_be_retried(mainwin, make_aud
 
 
 def test_unhandled_retrieval_error_is_shown_in_the_window(mainwin, make_audio, tmp_path, qtbot, user):
-    # The docs don't say; this is what puddletag does (the traceback on stderr
-    # is expected). Synthetic source and error.
+    # The docs don't say; this is what puddletag does (Messages lists it).
+    # Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     fail_to_retrieve(
         user, qtbot, window, RuntimeError('Synthetic crash'), 'An unhandled error occurred: Synthetic crash'
@@ -1649,8 +1649,8 @@ def test_submit_sends_the_selected_files_and_says_so(more_sources, mainwin, make
 
 
 def test_unhandled_submit_error_is_shown_in_the_window(more_sources, mainwin, make_audio, tmp_path, qtbot, user):
-    # The docs don't say; this is what puddletag does (the traceback on stderr
-    # is expected). Synthetic source and error.
+    # The docs don't say; this is what puddletag does (Messages lists it).
+    # Synthetic source and error.
     window, paths = load(mainwin, make_audio, tmp_path, qtbot, user)
     pick(user, qtbot, window.sourcelist, 'Submitter')
     user.activate()
@@ -2427,7 +2427,7 @@ def test_expand_error_collapses_the_album_and_expands_again(
     expand, error, label, mainwin, make_audio, tmp_path, qtbot, user
 ):
     # The docs don't say what a failed retrieval does; this is what puddletag
-    # should do (the traceback on stderr is expected): one retrieval per
+    # should do (Messages lists it): one retrieval per
     # expand, the error shown, and the next expand retrieves again.
     # tagsources.txt's example plugin: "Raise puddlestuff.tagsources.RetrievalError
     # if an error occurs." Synthetic source and error.
@@ -2445,6 +2445,63 @@ def test_expand_error_collapses_the_album_and_expands_again(
     assert window.listbox.isExpanded(index)
     assert the_source().retrieved == ['alpha', 'alpha']
     assert len(track_rows(window, 'Alpha')) == 3
+
+
+def source_error(listed):
+    """The one error in Messages."""
+    [message] = [m for m in listed.messages() if m.levelname == 'ERROR']
+    return message
+
+
+@pytest.mark.parametrize('step', ['expand', 'retrieve', 'search'])
+def test_unhandled_source_error_is_listed_with_its_traceback(step, mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # menus.txt, Messages: "Lists what puddletag told you since it started
+    # ... and what it couldn't do ... and why ... A message with details, such
+    # as the error behind it, has an icon at the end of its row". The docs say
+    # nothing of this error in particular: the Tag Sources window shows it,
+    # and Messages lists it with its traceback without opening. Synthetic
+    # source and error.
+    window, _ = load(mainwin, make_audio, tmp_path, qtbot, user)
+    error, label = RuntimeError('Synthetic crash'), 'An unhandled error occurred: Synthetic crash'
+    if step == 'expand':
+        fail_to_expand(user, qtbot, window, expand_with_the_arrow, error, label)
+    elif step == 'retrieve':
+        fail_to_retrieve(user, qtbot, window, error, label)
+    else:
+        fail_to_search(user, qtbot, window, error, label)
+
+    message = source_error(listed)
+    assert message.text() == 'Tag source Synthetic failed: Synthetic crash'
+    assert 'RuntimeError: Synthetic crash' in message.details()
+    assert not mainwin._messages.isVisible()
+
+
+def test_unhandled_submit_error_is_listed_with_its_traceback(
+    more_sources, mainwin, make_audio, tmp_path, qtbot, user, listed
+):
+    # As above, for Submit Tags. Synthetic source and error.
+    window, _ = load(mainwin, make_audio, tmp_path, qtbot, user)
+    pick(user, qtbot, window.sourcelist, 'Submitter')
+    user.activate()
+    instance(Submitter).errors.append(RuntimeError('Synthetic crash'))
+
+    submit_and_wait(user, qtbot, window, 'An unhandled error occurred: Synthetic crash')
+
+    message = source_error(listed)
+    assert message.text() == 'Tag source Submitter failed: Synthetic crash'
+    assert 'RuntimeError: Synthetic crash' in message.details()
+    assert not mainwin._messages.isVisible()
+
+
+def test_retrieval_error_is_no_error_in_messages(mainwin, make_audio, tmp_path, qtbot, user, listed):
+    # tagsources.txt's example plugin: "Raise puddlestuff.tagsources.RetrievalError
+    # if an error occurs." The window shows it; it is no error of puddletag's,
+    # so Messages doesn't list one. Synthetic source and error.
+    window, _ = load(mainwin, make_audio, tmp_path, qtbot, user)
+
+    fail_to_search(user, qtbot, window, RetrievalError('Synthetic failure'), 'An error occurred: Synthetic failure')
+
+    assert [m for m in listed.messages() if m.levelname == 'ERROR'] == []
 
 
 def test_click_on_the_album_after_a_failed_expand_retrieves_it(mainwin, make_audio, tmp_path, qtbot, user):
@@ -2538,9 +2595,11 @@ def mp3tag_script_and_a_folder(clean_profile):
     (mp3tag_folder() / 'Synthetic Folder.src').mkdir()
 
 
-def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainwin, user, qtbot, caplog):
+def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainwin, user, qtbot, caplog, listed):
     # tagsources.txt: "A tag source that can't be loaded is left out, and the
     # reason is shown in the Tag Sources window and listed in **Messages**."
+    # A folder where a script should be is a failure you can put right: one
+    # line, and its traceback is only in the log file (menus.txt, Messages).
     # The script and folder are synthetic.
     user.click_menu('Tag Sources')
     window = tag_sources_window()
@@ -2555,6 +2614,9 @@ def test_mp3tag_script_that_raises_is_left_out(mp3tag_script_and_a_folder, mainw
     assert message.startswith(
         f"Couldn't load Mp3tag Tag Source {mp3tag_folder() / 'Synthetic Folder.src'}: [Errno 21] Is a directory"
     )
+    [shown] = [m for m in listed.messages() if 'Synthetic Folder' in m.text()]
+    assert shown.details() == ''
+    assert 'IsADirectoryError' in shown.line
 
 
 def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
@@ -2581,12 +2643,12 @@ def test_built_in_source_that_cant_load_is_a_warning(monkeypatch, listed):
     assert 'ImportError: synthetic' in message.details()
 
 
-def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed, caplog):
+def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypatch, listed):
     # The docs are silent: a built-in source whose library isn't installed is
     # left out and the warning names the source, without the import's
-    # traceback; the traceback goes to the log file at DEBUG, for anyone who
-    # needs it, as the maintainer decided. The error is synthetic, as
-    # pyacoustid's absence gives it.
+    # traceback; the traceback goes to the log file, for anyone who needs it,
+    # as the maintainer decided. The error is synthetic, as pyacoustid's
+    # absence gives it.
     import puddlestuff.tagsources
 
     real = puddlestuff.tagsources.import_module
@@ -2597,7 +2659,6 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
         return real(name)
 
     monkeypatch.setattr(puddlestuff.tagsources, 'import_module', import_module)
-    caplog.set_level(logging.DEBUG)
 
     sources = puddlestuff.tagsources.builtin_sources()
 
@@ -2605,15 +2666,15 @@ def test_built_in_source_missing_a_module_names_it_without_a_traceback(monkeypat
     [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
     assert message.text() == "Tag source AcoustID could not be loaded: No module named 'acoustid'"
     assert message.details() == ''
-    [debug] = [r for r in caplog.records if r.levelno == logging.DEBUG and r.exc_info]
-    assert isinstance(debug.exc_info[1], ModuleNotFoundError)
+    assert "ModuleNotFoundError: No module named 'acoustid'" in message.line
 
 
 def test_built_in_sources_are_named_as_the_list_shows():
     # The docs are silent on the warning's wording; the maintainer chose the
     # name the Tag Sources window lists, and this keeps the two from drifting.
-    import puddlestuff.tagsources
     from importlib import import_module
+
+    import puddlestuff.tagsources
 
     names = {
         module: import_module(f'puddlestuff.tagsources.{module}').info.name
@@ -2693,7 +2754,7 @@ def synthetic_mapped(clean_profile):
     Synthetic."""
     config = PuddleConfig(str(Path(CONFIGDIR) / 'tagsources.conf'))
     config.set('tagsources', 'lastsource', 'Synthetic')
-    Path(CONFIGDIR, 'mappings').write_text('Synthetic,title,subtitle\n')
+    Path(CONFIGDIR, 'mappings').write_text('Synthetic,title,subtitle\n', encoding='utf-8')
 
 
 def test_mapping_for_the_source_the_window_opens_on(synthetic_mapped, mainwin, make_audio, tmp_path, qtbot, user):

@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 # functions.py
 
-# Copyright (C) 2008-2010 concentricpuddle, GPLv2
+# Copyright (C) 2008-2010 concentricpuddle, GPL version 3 or later
 
 """A module that defines functions that are to be used throughout puddletag.
 
@@ -34,20 +33,21 @@ This line is further split into three parts
     The third contains the default arguments as shown to the user."""
 
 import decimal
+import logging
 import math
 import operator
 import os
 import re
-import traceback
 from collections import defaultdict
-from unidecode import unidecode
 
 import mutagen
 import pyparsing
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
+from unidecode import unidecode
 
-from . import audioinfo
+from . import audioinfo, messages
 from .audioinfo import encode_fn, tag_versions
-from .puddleobjects import safe_name, fnmatch, natural_sort_key
+from .puddleobjects import fnmatch, natural_sort_key, safe_name
 from .translations import translate
 
 PATH = audioinfo.PATH
@@ -177,7 +177,7 @@ euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030,
         # it is below, and doesn't look at the name for an empty one.
         b'a'.decode(enc_name, 'replace')
     except LookupError, ValueError:
-        raise FuncError(translate('Functions', 'Unknown encoding: "{}"').format(enc_name))
+        raise FuncError(translate('Functions', 'Unknown encoding: "{}"').format(enc_name)) from None
     try:
         raw = text.encode('latin1')
     except UnicodeEncodeError:
@@ -252,9 +252,9 @@ def import_text(m_tags, p_pattern, r_tags):
     if not filename:
         return
     try:
-        with open(filename, 'tr', encoding='utf-8') as textfile:
+        with open(filename, encoding='utf-8') as textfile:
             return textfile.read()
-    except EnvironmentError:
+    except OSError:
         return
     except UnicodeDecodeError:
         return
@@ -272,7 +272,7 @@ def left(text, n):
     try:
         n = int(n)
     except TypeError, ValueError:
-        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
+        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n)) from None
     return text[:n]
 
 
@@ -288,12 +288,26 @@ def less(text, text1):
     return _compare(operator.lt, text, text1)
 
 
-def _load_image(filename):
+def _load_image(filename, state):
+    """The picture in the file, or None. One that can't be read, or a folder
+    a wildcard matches, is named once in a run, and not at all for the
+    example an action's window shows."""
     try:
-        return {'data': open(filename, 'rb').read()}
-    except EnvironmentError:
-        traceback.print_exc()
-        pass
+        with open(filename, 'rb') as f:
+            return {'data': f.read()}
+    except OSError as e:
+        filename = os.path.normpath(filename)
+        unread = state.setdefault('__unread_covers', set())
+        if filename not in unread and not state.get('__example'):
+            unread.add(filename)
+            logging.warning(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read the cover %s: %s"),
+                filename,
+                messages.reason(e),
+                exc_info=e,
+                extra={'expected': True},
+            )
+        return None
 
 
 def load_images(r_tags, filepatterns, desc, matchcase, state=None):
@@ -301,6 +315,7 @@ def load_images(r_tags, filepatterns, desc, matchcase, state=None):
     "&Filenames to check (;-separated, shell wildcards [eg. *] allowed)", text
     &Default description (can be pattern):, text
     Match filename's &case:, check"""
+    state = {} if state is None else state
     tags = r_tags
 
     images = []
@@ -321,7 +336,7 @@ def load_images(r_tags, filepatterns, desc, matchcase, state=None):
             if filename not in filenames:
                 filenames.append(filename)
     for filename in filenames:
-        image = _load_image(filename)
+        image = _load_image(filename, state)
         if not image:
             continue
         desc = formatValue(tags, desc)
@@ -649,7 +664,7 @@ def replaceWithReg(m_tags, text, regex, repl='', matchcase=False, m_text=None, s
         try:
             return re.sub(regex, replace_tokens, value, count=0, flags=flags)
         except (OverflowError, re.error) as e:
-            raise findfunc.FuncError(str(e))
+            raise findfunc.FuncError(str(e)) from e
 
     if not multiple:
         return replace_matches(text)
@@ -708,7 +723,7 @@ def right(text, n):
     try:
         n = int(n)
     except TypeError, ValueError:
-        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n))
+        raise FuncError(translate('Functions', 'Integer expected, got "{}"').format(n)) from None
     if n == 0:
         return ''
     return text[-int(n) :]
@@ -767,9 +782,8 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
             i += 1
 
         if write:
-            fobj = open(fn, 'w+b')
-            fobj.write(data)
-            fobj.close()
+            with open(fn, 'w+b') as fobj:
+                fobj.write(data)
         else:
             return fn
 
@@ -895,7 +909,7 @@ def update_from_tag(r_tags, fields, tag='APEv2'):
             values = tag.usertags if tag is not None else None
         if values is None:
             return
-    except EnvironmentError, mutagen.MutagenError:
+    except OSError, ValueError, mutagen.MutagenError:
         return
     values = dict((k, v) for k, v in values.items() if not k.startswith('__'))
     fields = [_f for _f in [z.strip() for z in fields.split(';')] if _f]

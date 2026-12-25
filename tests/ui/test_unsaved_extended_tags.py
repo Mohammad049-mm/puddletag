@@ -441,6 +441,7 @@ def test_confirmation_turned_off(edited, mainwin, user, qtbot, dialogs, monkeypa
     # preferences.txt, Confirmations: with the confirmation off, changes made
     # in the Extended Tags tool window are thrown away without asking.
     from PyQt6.QtWidgets import QCheckBox
+
     from puddlestuff import confirmations
 
     widget, paths = edited
@@ -451,7 +452,7 @@ def test_confirmation_turned_off(edited, mainwin, user, qtbot, dialogs, monkeypa
     [box] = [
         c
         for c in window.findChildren(QCheckBox)
-        if c.text() == 'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.'
+        if c.text() == 'Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.'
     ]
     assert box.isChecked()
     user.click(box)

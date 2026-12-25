@@ -1,10 +1,10 @@
+import contextlib
 import struct
 
 import mutagen.id3
 from mutagen.id3 import ParseID3v1
 
-from . import apev2
-from . import id3
+from . import apev2, id3
 
 APEv2_Tag = apev2.Tag
 
@@ -35,18 +35,19 @@ def fullread(fileobj, size):
     return data
 
 
-def get_v2(fn):
-    close_file = isinstance(fn, str)
-    fileobj = open(fn, 'rb') if close_file else fn
+def opened(fn):
+    """fn opened to read its bytes, for a `with`; a file object stays open,
+    as its caller goes on reading it."""
+    return open(fn, 'rb') if isinstance(fn, str) else contextlib.nullcontext(fn)
 
+
+def get_v2(fn):
     size = 5
     try:
-        id3, vmaj, vrev = struct.unpack('>3sBB', fullread(fileobj, size))
+        with opened(fn) as fileobj:
+            id3, vmaj, vrev = struct.unpack('>3sBB', fullread(fileobj, size))
     except EOFError:
         return
-    finally:
-        if close_file:
-            fileobj.close()
 
     if id3 == b'ID3' and vmaj in _v2_nums:
         return (2, vmaj, vrev) if vrev != 0 else (2, vmaj)
@@ -54,13 +55,9 @@ def get_v2(fn):
 
 
 def id3v1_values(fn):
-    close_file = isinstance(fn, str)
-    fileobj = open(fn, 'rb') if close_file else fn
-
-    fileobj.seek(-128, 2)
-    frames = ParseID3v1(fileobj.read(128))
-    if close_file:
-        fileobj.close()
+    with opened(fn) as fileobj:
+        fileobj.seek(-128, 2)
+        frames = ParseID3v1(fileobj.read(128))
     if frames:
         return convert_id3_frames(frames)
 
@@ -70,17 +67,14 @@ def id3v2_values(fn):
 
     try:
         frames = mutagen.id3.ID3(fn)
-    except:
+    except mutagen.id3.ID3NoHeaderError:
         return None
     if frames:
         return convert_id3_frames(frames)
 
 
 def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
-    close_file = isinstance(fn, str)
-    fileobj = open(fn, 'rb') if close_file else fn
-
-    try:
+    with opened(fn) as fileobj:
         tags = []
         tail = b''
         check_tail = (ID3_V1 in to_check) or (APEv2 in to_check)
@@ -88,13 +82,13 @@ def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
             try:
                 fileobj.seek(-160, 2)
                 tail = fileobj.read(160)
-            except IOError, OSError:
+            except OSError:
                 try:
                     fileobj.seek(0, 2)
                     size = fileobj.tell()
                     fileobj.seek(0)
                     tail = fileobj.read(size)
-                except IOError, OSError:
+                except OSError:
                     tail = b''
 
         has_v1_tag = (ID3_V1 in to_check) and len(tail) >= 128 and tail[-128:-125] == b'TAG'
@@ -113,9 +107,6 @@ def tags_in_file(fn, to_check=(ID3_V1, ID3_V2, APEv2), known_v2=None):
             tags.append('APEv2')
 
         return tags
-    finally:
-        if close_file:
-            fileobj.close()
 
 
 _value_types = {

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import os
 
 from PyQt6.QtCore import Qt
@@ -6,16 +5,16 @@ from PyQt6.QtWidgets import QHBoxLayout, QListWidgetItem, QWidget
 
 from . import audioinfo
 from .constants import CONFIGDIR
-from .puddleobjects import ListButtons, ListBox, settings_not_saved, write_atomic
+from .puddleobjects import ListBox, ListButtons, read_settings_lines, settings_not_saved, write_atomic
 
 
 def load_genres(filepath=None):
     if not filepath:
         filepath = os.path.join(CONFIGDIR, 'genres')
-    try:
-        return [x.strip() for x in open(filepath, 'r').readlines() if x.strip()]
-    except IOError, OSError:
+    lines = read_settings_lines(filepath)
+    if lines is None:
         return audioinfo.GENRES[::]
+    return [line.strip() for line in lines if line.strip()]
 
 
 def save_genres(genres, filepath=None):

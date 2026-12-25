@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Main puddletag executable"""
 
 import os
 os.environ["PATH"] = os.path.dirname(os.path.abspath(__file__)) + os.pathsep + os.environ.get("PATH", "")
 import sys
-from optparse import OptionParser, SUPPRESS_HELP
+from optparse import SUPPRESS_HELP, OptionParser
 
 
 def migrate_settings() -> None:
@@ -47,7 +46,7 @@ def check_libs():
         try:
             __import__(lib[0])
         except ImportError:
-            print((msg % lib))
+            print(msg % lib)
             errors.append(msg % lib)
             found = False
 
@@ -57,7 +56,7 @@ def check_libs():
 
             app = QApplication([])  # noqa: F841  kept alive while the message box shows
             QMessageBox.critical(None, 'puddletag', '\n'.join(errors))
-    except:
+    except ImportError:  # PyQt6 is what's missing: printed above
         pass
 
     if not found:
@@ -69,8 +68,7 @@ def init(options, qapp):
 
     Parses command line options. Upgrades the settings. Loads
     Translations. Sets fontsize."""
-    from puddlestuff import changeset, version_string
-    from puddlestuff import logger
+    from puddlestuff import changeset, logger, version_string
     from puddlestuff.logger import init_logger
     from puddlestuff.puddleobjects import check_settings_folders
     from puddlestuff.settings_upgrade import upgrade, upgrade_tag_sources
@@ -227,7 +225,7 @@ def parse_cmd_options():
 
 def print_version():
     """Print the version, as -v asks."""
-    from puddlestuff import version_string, changeset
+    from puddlestuff import changeset, version_string
 
     if changeset:
         print('puddletag Version: {}, Changeset: {}'.format(version_string, changeset))
@@ -238,6 +236,7 @@ def print_version():
 def splashscreen():
     from PyQt6.QtGui import QFont, QPainter, QPixmap
     from PyQt6.QtWidgets import QSplashScreen
+
     from puddlestuff import version_string
 
     pixmap = QPixmap('icons:puddlelogo.png')
@@ -260,9 +259,10 @@ if __name__ == '__main__':
         print_version()
         sys.exit(0)
     check_libs()
-    from PyQt6.QtWidgets import QApplication
-    from PyQt6.QtCore import pyqtRemoveInputHook, QTranslator, QLibraryInfo, QLocale, QT_TRANSLATE_NOOP
     import logging
+
+    from PyQt6.QtCore import QT_TRANSLATE_NOOP, QLibraryInfo, QLocale, QTranslator, pyqtRemoveInputHook
+    from PyQt6.QtWidgets import QApplication
 
     pyqtRemoveInputHook()
 
@@ -273,10 +273,10 @@ if __name__ == '__main__':
 
     migrate_settings()
     from puddlestuff.puddleobjects import (
+        PuddleConfig,
         get_icon,
         get_languages,
         language_locale,
-        PuddleConfig,
         saved_language,
         stop_threads,
     )
@@ -292,8 +292,8 @@ if __name__ == '__main__':
             sys.exit(1)
 
     # Depends on init being called first.
-    from puddlestuff.puddletag import MainWin
     from puddlestuff.puddlesettings import load_gen_settings
+    from puddlestuff.puddletag import MainWin
 
     app.setWindowIcon(get_icon(None, 'appicon.svg'))
     # A Flatpak names the desktop file after its app id (flatpak-builder's
@@ -307,23 +307,8 @@ if __name__ == '__main__':
     app.processEvents()
     try:
         win = MainWin()
-    except Exception:
+    except Exception:  # noqa: BLE001  report_startup_error shows and logs it
         #splash.close()
         errorhook.report_startup_error(*sys.exc_info())
         sys.exit(1)
     #splash.close()
-    win.setVisible(True)
-    app.processEvents()
-
-    # Check if dirnames passed on command line.
-    if filenames:
-        win.openFiles(filenames, False)
-    elif load_gen_settings([('&Load last folder at startup', False)])[0][1]:
-        if win._lastdir and os.path.exists(win._lastdir[0]):
-            win.openDir(win._lastdir[0], False)
-    code = app.exec()
-    # A thread a queued call started after the window closed (Auto-retrieve
-    # after a search that ended meanwhile), or a quit that never closed the
-    # window (Ctrl+C in the terminal).
-    stop_threads()
-    sys.exit(code)

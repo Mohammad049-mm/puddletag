@@ -4,19 +4,18 @@ import re
 import urllib.parse
 from copy import deepcopy
 
+from pyparsing import Combine, Optional, QuotedString, Word, ZeroOrMore, nums, printables
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
-from pyparsing import nums, printables, Combine, Optional, QuotedString, Word, ZeroOrMore
-
-from .funcs import FUNCTIONS
-
-from puddlestuff.tagsources import urlopen, get_encoding, write_log, retrieve_cover, set_status, RetrievalError
 
 from puddlestuff import findfunc
 from puddlestuff.audioinfo.util import CaselessDict
 from puddlestuff.constants import CHECKBOX
 from puddlestuff.functions import format_value
+from puddlestuff.tagsources import RetrievalError, get_encoding, retrieve_cover, set_status, urlopen, write_log
 from puddlestuff.translations import translate
 from puddlestuff.util import convert_dict as _convert_dict
+
+from .funcs import FUNCTIONS
 
 
 class ParseError(Exception):
@@ -99,7 +98,9 @@ def find_idents(lines):
             try:
                 name, value = parse_ident(line)
             except AttributeError:
-                raise ParseError(translate('Mp3tag', 'line {} is not a [Key]=value line: {}').format(i + 1, line))
+                raise ParseError(
+                    translate('Mp3tag', 'line {} is not a [Key]=value line: {}').format(i + 1, line)
+                ) from None
             idents[name.lower()] = value
             ident_lines[i] = name.lower()
         elif not line or line.startswith('#'):
@@ -148,7 +149,7 @@ def open_script(filename):
         with open(filename, encoding='utf-8-sig') as f:
             lines = f.readlines()
     except UnicodeDecodeError:
-        raise ParseError(translate('Mp3tag', 'not UTF-8 text'))
+        raise ParseError(translate('Mp3tag', 'not UTF-8 text')) from None
     idents, search, album = find_idents(lines)
     return idents, search, album
 
@@ -217,7 +218,7 @@ def parse_search_page(indexformat, page, search_source, url=None):
     return [_f for _f in map(convert_dict, albums) if _f]
 
 
-class Cursor(object):
+class Cursor:
     def __init__(self, text, source_lines):
         self.text = text
         self.all_lines = [z + ' ' for z in text.split('\n')] + [' ']
@@ -238,11 +239,11 @@ class Cursor(object):
 
     @debug_file.setter
     def debug_file(self, filename):
-        if not filename:
-            self._debug_file = None
-            return
-        f = open(filename, 'w')
-        self._debug_file = f
+        self._debug_file = filename or None
+        if filename:
+            # Emptied here; log() adds to it.
+            with open(filename, 'w', encoding='utf-8'):
+                pass
 
     @property
     def field(self):
@@ -282,8 +283,8 @@ class Cursor(object):
 
     def log(self, text):
         if self.debug and self.debug_file:
-            self._debug_file.write(('\n' + text))
-            self._debug_file.flush()
+            with open(self.debug_file, 'a', encoding='utf-8') as f:
+                f.write('\n' + text)
         elif self.debug:
             logging.debug('%s', text)
 
@@ -315,7 +316,7 @@ class Cursor(object):
         self.stop = False
 
 
-class Mp3TagSource(object):
+class Mp3TagSource:
     def __init__(self, idents, search_source, album_source):
 
         self._get_cover = True
@@ -372,7 +373,7 @@ class Mp3TagSource(object):
                         'Mp3tag',
                         "[SearchBy] uses a function puddletag doesn't have ({}). Type the search in the Search box.",
                     ).format(e)
-                )
+                ) from e
 
         ret = []
         for value in dict.fromkeys(v for v in values if v and v.strip()):
