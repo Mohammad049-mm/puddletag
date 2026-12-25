@@ -12,7 +12,7 @@ else
 import re
 for f in ("puddlestuff/__init__.py", "setup.py"):
     try:
-        m = re.search(r"\b(?:__version__|version)\s*=\s*[\"\x27]([^\"\x27]+)[\"\x27]", open(f).read())
+        m = re.search(r"\b(?:__version__|version|version_string)\s*=\s*[\"\x27]([^\"\x27]+)[\"\x27]", open(f).read())
         if m:
             print(m.group(1))
             break
