@@ -13,6 +13,22 @@ announces each new release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A cover added, changed or removed in the Artwork window is no longer
+  thrown away when you select other files, load or refresh a folder, or
+  exit without saving it: puddletag asks whether to save it, in one
+  question with text typed in the Tag Panel (#1160).
+- File → Save ignored a cover removed in the Artwork window when the
+  file selected before had none.
+- In the Artwork window, adding a cover to files whose covers differ and
+  removing it again made the next Save delete all their covers.
+- puddletag starts again when its genres, its tag mappings, its list of
+  fields or the order of the Mass Tagging profiles isn't UTF-8 text, as
+  after an edit in an editor set to another encoding. It goes on without
+  that file, keeps it with `.bad-` and the date added to its name, and
+  names it in Messages.
+
 ## [3.0.0] - 2026-12-24
 
 ### Added

@@ -2,8 +2,83 @@ from copy import deepcopy
 
 import mutagen
 
-from .constants import *
-from .util import *
+from .constants import (  # noqa: F401  used as audioinfo.DATA etc., by plugins too
+    DATA,
+    DEFAULT_COVER,
+    DESCRIPTION,
+    DIRNAME,
+    DIRPATH,
+    DUAL_CHANNEL,
+    EXTENSION,
+    FIELDS,
+    FILENAME,
+    FILENAME_NO_EXT,
+    FILETAGS,
+    GENRES,
+    IMAGE_FIELD,
+    IMAGE_MIMETYPE,
+    IMAGE_SIZE,
+    IMAGE_TYPE_FIELD,
+    IMAGETAGS,
+    IMAGETYPE,
+    IMAGETYPES,
+    INFOTAGS,
+    JOINT_STEREO,
+    MIMETYPE,
+    MODES,
+    MONO,
+    NUM_IMAGES,
+    PARENT_DIR,
+    PATH,
+    READONLY,
+    STEREO,
+)
+from .util import (  # noqa: F401  used as audioinfo.usertags etc., by plugins too
+    FS_ENC,
+    LYRICS_PREFIX,
+    CaselessDict,
+    FieldNameError,
+    MockTag,
+    app_name,
+    b64_to_img,
+    commonimages,
+    commontags,
+    cover_info,
+    decode_fn,
+    del_deco,
+    encode_fn,
+    fn_hash,
+    get_filename_tags,
+    get_image_dimensions,
+    get_mime,
+    get_total,
+    getdeco,
+    getfilename,
+    getinfo,
+    img_to_b64,
+    info_to_dict,
+    isempty,
+    keys_deco,
+    lngfrequency,
+    lnglength,
+    lngtime,
+    parse_image,
+    path_to_string,
+    set_total,
+    setdeco,
+    setmodtime,
+    splitext,
+    str_filesize,
+    strbitrate,
+    strfrequency,
+    stringtags,
+    strlength,
+    strtime,
+    tag_to_json,
+    to_string,
+    unicode_list,
+    usertags,
+)
 
 AbstractTag = MockTag
 
@@ -19,13 +94,12 @@ revmapping = {}
 
 
 def loadmapping(filepath, default=None):
-    try:
-        lines = open(filepath, 'r').read().split('\n')
-    except IOError, OSError:
-        if default:
-            return default
-        else:
-            return {}
+    # Imported here: puddleobjects imports this package.
+    from ..puddleobjects import read_settings_lines
+
+    lines = read_settings_lines(filepath)
+    if lines is None:
+        return default or {}
     mappings = {}
     for l in lines:
         tags = [z.strip() for z in l.split(',')]
@@ -123,7 +197,7 @@ def open_tag(filename, tag_class=lambda kind: kind[1]):
         return None
 
 
-from . import id3, vorbis, apev2, mp4, wma
+from . import apev2, id3, mp4, vorbis, wma
 
 tag_modules = (id3, vorbis, apev2, mp4, wma)
 

@@ -9,12 +9,12 @@ import importlib
 import json
 import logging
 import os
+import shutil
 import sys
-import tarfile
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QBuffer, QIODevice, QPoint, QPointF, QSize, QTranslator, Qt
+from PyQt6.QtCore import QBuffer, QIODevice, QPoint, QPointF, QSize, Qt, QTranslator
 from PyQt6.QtGui import QImage, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionViewItem
 
@@ -58,6 +58,7 @@ def test_actions_window_lists_the_actions_in_name_order(qtbot, clean_profile, mo
     # The docs don't say; users shouldn't see an order that varies by machine.
     # Synthetic: the listing comes back in reverse name order.
     import glob as glob_module
+
     from puddlestuff.actiondlg import ActionWindow
 
     real_glob = glob_module.glob
@@ -76,6 +77,7 @@ def test_action_steps_can_be_removed_with_no_file_selected(mainwin, user, qtbot)
     # #933: in the Actions dock with no file selected, editing an action and
     # removing a step crashed. The action is the default Case Conversion.
     from PyQt6.QtWidgets import QApplication
+
     from puddlestuff.actiondlg import CreateAction
     from puddlestuff.mainwin.action_dialogs import ActionDialog
 
@@ -244,7 +246,7 @@ def write_action(filename, name, functions):
             'func_name': func_name,
             'module': 'puddlestuff.functions',
         }
-    with open(action_path(filename), 'w') as f:
+    with open(action_path(filename), 'w', encoding='utf-8') as f:
         json.dump(data, f)
 
 
@@ -1263,7 +1265,7 @@ def test_option_saved_translated_opens_selected_and_saves_english(loaded, user, 
         close_window(user, qtbot, window)
     finally:
         QApplication.removeTranslator(translator)
-    with open(action_path('upper.action')) as f:
+    with open(action_path('upper.action'), encoding='utf-8') as f:
         assert json.load(f)['Func0']['arguments'] == ['UPPER CASE', '., !']
 
 
@@ -1294,6 +1296,7 @@ def test_functions_dock_opens_on_the_first_function_once_the_last_is_gone(
     # plugin function whose plugin was turned off), the dock opens on the
     # first function of its list, Autonumbering, as on a first start.
     from PyQt6.QtWidgets import QPushButton
+
     from puddlestuff import functions, puddletag
     from puddlestuff.mainwin.action_dialogs import FunctionDialog
 
@@ -1349,7 +1352,7 @@ def test_taken_name_is_refused_for_a_new_action(how, loaded, user, qtbot, dialog
 # didn't load, or of a newer puddletag, and a step it can't read.
 
 DOCS = Path(__file__).parents[2] / 'docs'
-FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin.tar.gz'
+FUNCTION_EXAMPLE = DOCS / 'source' / 'functionplugin'
 
 # Synthetic steps, each as puddletag saves one: a function a newer
 # puddletag could have; the docs' Function plugin example, "Append text to
@@ -1381,14 +1384,14 @@ def write_steps(filename, name, *sections):
     Returns what it wrote."""
     data = {'info': {'name': name}}
     data.update((f'Func{i}', section) for i, section in enumerate(sections))
-    with open(action_path(filename), 'w') as f:
+    with open(action_path(filename), 'w', encoding='utf-8') as f:
         json.dump(data, f)
     return data
 
 
 def saved(filename):
     """The .action file, as JSON."""
-    with open(action_path(filename)) as f:
+    with open(action_path(filename), encoding='utf-8') as f:
         return json.load(f)
 
 
@@ -1430,12 +1433,10 @@ def tick(*folders):
 
 @pytest.fixture
 def example_plugin(clean_profile, no_plugin_functions):
-    """The docs' Function plugin example extracted into the user's plugin
+    """The docs' Function plugin example saved in the user's plugin
     folder, as plugins.txt says, not ticked. Plugins load when puddletag
     starts: list this fixture before loaded."""
-    os.makedirs(PLUGINDIR, exist_ok=True)
-    with tarfile.open(FUNCTION_EXAMPLE) as archive:
-        archive.extractall(PLUGINDIR, filter='data')
+    shutil.copytree(FUNCTION_EXAMPLE, Path(PLUGINDIR) / FUNCTION_EXAMPLE.name)
 
 
 @pytest.fixture
@@ -1443,18 +1444,30 @@ def example_plugin_on(example_plugin):
     tick('functionplugin')
 
 
-@pytest.fixture
-def broken_plugin(clean_profile, no_plugin_functions):
-    """A synthetic plugin, ticked, that fails to import: list this fixture
-    before loaded."""
+def write_failing_plugin(code):
+    """A synthetic plugin, ticked, whose __init__.py is code."""
     folder = Path(PLUGINDIR) / 'brokenfuncs'
     folder.mkdir(parents=True)
     (folder / 'info').write_text(
         '[info]\nauthor = Synthetic Author\ndescription = A synthetic plugin\n'
         'name = Broken Functions\npuddletag_version = 2.5.0\nversion = 1.0\n'
     )
-    (folder / '__init__.py').write_text("raise RuntimeError('synthetic import failure')\n")
+    (folder / '__init__.py').write_text(code)
     tick('brokenfuncs')
+
+
+@pytest.fixture
+def broken_plugin(clean_profile, no_plugin_functions):
+    """A synthetic plugin, ticked, that fails to import: list this fixture
+    before loaded."""
+    write_failing_plugin("raise RuntimeError('synthetic import failure')\n")
+
+
+@pytest.fixture
+def plugin_missing_a_library(clean_profile, no_plugin_functions):
+    """A synthetic plugin, ticked, that needs a library that isn't
+    installed: list this fixture before loaded."""
+    write_failing_plugin('import nosuch_library\n')
 
 
 def tick_plugin(user, page, name):
@@ -1666,6 +1679,20 @@ def test_skipped_step_of_a_plugin_that_didnt_load(broken_plugin, loaded, user, q
     assert 'RuntimeError: synthetic import failure' in details
 
 
+def test_skipped_step_of_a_plugin_missing_a_library(plugin_missing_a_library, loaded, user, qtbot, listed):
+    # Also plugins.txt: "A plugin that can't be loaded is left out, and the
+    # reason is listed in **Messages** (Help menu)." A library that isn't
+    # installed is a failure you can put right: the details say which, with
+    # no traceback.
+    step = {'arguments': [], 'fields': ['genre'], 'func_name': 'tidy_up', 'module': 'puddlestuff.plugins.brokenfuncs'}
+    text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, step)
+    assert (
+        text == "Action Tidy skipped step 2, tidy_up: its plugin, Broken Functions, didn't load when puddletag started."
+    )
+    assert details.endswith("No module named 'nosuch_library'")
+    assert 'Traceback' not in details
+
+
 def test_skipped_step_of_a_plugin_that_isnt_installed(no_plugin_functions, loaded, user, qtbot, listed):
     text, details = skipped_once(loaded, user, qtbot, listed, UPPER_TITLE, PLUGIN_STEP)
     assert text == (
@@ -1780,6 +1807,43 @@ def test_action_preview_counts_the_images(artwork_action, mainwin, user, qtbot, 
     close_window(user, qtbot, window)
     assert audioinfo.Tag(str(path)).images == []
     assert mainwin._table.model().taginfo[0].images == []
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason='root can read any file')
+def test_action_names_a_cover_it_cant_read(artwork_action, mainwin, make_audio, user, qtbot, listed):
+    # menus.txt, Messages: "what it couldn't do ..., and why." The docs are
+    # silent on a cover it can't read, or a folder a wildcard matches: a run
+    # names each once, however many files it covers, and the action's preview
+    # says nothing. Synthetic file, pictures and action.
+    path, save = artwork_action
+    second = make_audio('02.mp3', path.parent, artist='artist 2', title='title 2')
+    folder = path.parent / 'covers'
+    folder.mkdir()
+    save('a.png;b.png;cover*')
+    mainwin.openDir(str(path.parent), False)
+    qtbot.waitUntil(lambda: mainwin._table.model().rowCount() == 2)
+    # Once the folder is open: opening it would name the cover too.
+    locked = path.parent / 'a.png'
+    locked.chmod(0)
+    user.activate()
+    user.click_cell(user.cell(0, 'title'))
+    user.click_cell(user.cell(1, 'title'), Qt.KeyboardModifier.ShiftModifier)
+    window = open_actions(user, qtbot)
+    assert preview_of_artwork(user, window) == '<b>__image</b>: 1 image'
+    assert listed(logging.WARNING) == []
+
+    user.click(window.okcancel.okButton)
+    qtbot.waitUntil(lambda: not window.isVisible())
+    written(qtbot, user, second, '__num_images', '1')
+
+    assert audioinfo.Tag(str(path))['__num_images'] == '1'
+    assert listed(logging.WARNING) == [
+        ('WARNING', f"Couldn't read the cover {locked}: Permission denied"),
+        ('WARNING', f"Couldn't read the cover {folder}: Is a directory"),
+    ]
+    message = listed.messages(logging.WARNING)[0]
+    assert message.details() == ''
+    assert 'PermissionError' in message.line
 
 
 @pytest.mark.parametrize(

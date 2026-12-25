@@ -15,14 +15,14 @@ def clean_files(dirpath):
         if not path.endswith('.html'):
             continue
         try:
-            with open(path, 'r+') as f:
+            with open(path, 'r+', encoding='utf-8') as f:
                 print('Fixing: ' + path)
                 text = f.read()
                 text = remove_h1(text)
                 f.seek(0)
                 f.write(text)
                 f.truncate()
-        except IOError, OSError:
+        except OSError:
             print('Could not edit: ' + path)
 
 

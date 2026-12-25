@@ -3,16 +3,15 @@ import re
 import threading
 import time
 import urllib.parse
-import urllib.request
 from collections import defaultdict
 from itertools import chain
+from xml.dom import Node, minidom
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
-from xml.dom import minidom, Node
 
 from puddlestuff.audioinfo import IMAGETYPES, get_mime, strlength
 from puddlestuff.constants import CHECKBOX, COMBO
-from puddlestuff.tagsources import find_id, write_log, RetrievalError, urlopen, parse_searchstring
+from puddlestuff.tagsources import RetrievalError, find_id, parse_searchstring, urlopen, write_log
 from puddlestuff.util import isempty, translate
 
 SERVER = 'https://musicbrainz.org/ws/2/'
@@ -365,7 +364,7 @@ def retrieve_cover_links(album_id, extra=None):
         data = urlopen(url)
     except RetrievalError as e:
         if e.code == 404:
-            raise RetrievalError(translate('MusicBrainz', 'No images exist for this album.'), 404)
+            raise RetrievalError(translate('MusicBrainz', 'No images exist for this album.'), 404) from e
         raise e
 
     if extra is None:
@@ -440,7 +439,7 @@ def to_list(v, arg=None):
         return [v, arg] if arg is not None else [v]
 
 
-class MusicBrainz(object):
+class MusicBrainz:
     name = 'MusicBrainz'
 
     group_by = ['album', 'artist']
@@ -456,7 +455,7 @@ class MusicBrainz(object):
     )
 
     def __init__(self):
-        super(MusicBrainz, self).__init__()
+        super().__init__()
         self.__image_size = ORIG
         self.__num_images = 0
         self.__get_images = True

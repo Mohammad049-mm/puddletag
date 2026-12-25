@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from os import path
 
 version_string = '3.0.0'
@@ -16,24 +14,24 @@ if '__file__' in globals():
     hash_file = path.join(git_root, '.git', 'HEAD')
     if path.exists(hash_file):
         try:
-            with open(hash_file) as f:
+            with open(hash_file, encoding='utf-8') as f:
                 changeset = f.read().strip()
             if changeset.startswith('ref: '):
                 hash_file = path.join(git_root, '.git', *(changeset[5:].split('/')))
                 ref = changeset[5:]
                 try:
-                    with open(hash_file) as f:
+                    with open(hash_file, encoding='utf-8') as f:
                         changeset = f.read().strip()
                 except FileNotFoundError:
                     # git moves branch refs into packed-refs; with the
                     # reftable format neither file exists.
                     changeset = None
-                    with open(path.join(git_root, '.git', 'packed-refs')) as f:
+                    with open(path.join(git_root, '.git', 'packed-refs'), encoding='utf-8') as f:
                         for line in f:
                             if line[:1] not in '#^' and line.strip().endswith(' ' + ref):
                                 changeset = line.split()[0]
                                 break
-        except EnvironmentError, AttributeError:
+        except OSError, AttributeError:
             pass
 
 # for PEP-396 compatibility

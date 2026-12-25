@@ -1,7 +1,6 @@
 import glob
 import logging
 import os
-import traceback
 from copy import deepcopy
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt, pyqtRemoveInputHook, pyqtSignal
@@ -23,33 +22,32 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from .. import audioinfo
-from ..constants import TEXT, COMBO, SPINBOX, CHECKBOX, RIGHTDOCK, CONFIGDIR
+from .. import audioinfo, messages
+from ..constants import CHECKBOX, COMBO, CONFIGDIR, RIGHTDOCK, SPINBOX, TEXT
 from ..findfunc import FuncError
 from ..functions import replace_regex
 from ..puddleobjects import (
-    create_buddy,
-    get_icon,
-    winsettings,
     ListBox,
     ListButtons,
     OKCancel,
     PuddleConfig,
     PuddleThread,
+    create_buddy,
+    get_icon,
+    winsettings,
 )
 from ..tagsources import (
     DEFAULT_USERAGENT,
-    current_useragent,
-    tagsources,
-    status_obj,
-    set_useragent,
-    write_log,
     RetrievalError,
-    mp3tag,
     SubmissionError,
+    current_useragent,
+    mp3tag,
+    set_useragent,
+    status_obj,
+    tagsources,
+    write_log,
 )
 from ..util import split_by_field, to_string, translate
-
 from .releasewidget import ReleaseWidget, default_albumpattern
 
 pyqtRemoveInputHook()
@@ -120,7 +118,11 @@ def load_mp3tag_sources(dirpath=MTAG_SOURCE_DIR, failures=None):
                 failures.append((os.path.basename(f), str(error)))
         except Exception as error:
             logging.warning(
-                QT_TRANSLATE_NOOP('Messages', "Couldn't load Mp3tag Tag Source %s: %s"), f, error, exc_info=True
+                QT_TRANSLATE_NOOP('Messages', "Couldn't load Mp3tag Tag Source %s: %s"),
+                f,
+                error,
+                exc_info=True,
+                extra={'expected': messages.expected(error)},
             )
             if failures is not None:
                 failures.append((os.path.basename(f), str(error)))
@@ -927,16 +929,24 @@ class MainWin(QWidget):
             self.label.setText(translate('Tag Sources', '<b>Select some files or enter search parameters.</b>'))
             return
 
+        source = self.curSource
+
         def search():
             try:
                 if text:
-                    return self.curSource.keyword_search(text), None
+                    return source.keyword_search(text), None
                 else:
-                    return tag_source_search(self.curSource, group, files)
+                    return tag_source_search(source, group, files)
             except RetrievalError as e:
                 return translate('Tag Sources', 'An error occurred: {}').format(str(e))
             except Exception as e:
-                traceback.print_exc()
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', 'Tag source %s failed: %s'),
+                    source.name,
+                    e,
+                    exc_info=True,
+                    extra={'shown': True},
+                )
                 return translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e))
 
         self.searchButton.setEnabled(False)
@@ -952,14 +962,22 @@ class MainWin(QWidget):
             self.submitButton.setEnabled(True)
             self.label.setText(text)
 
+        source = self.curSource
+
         def submit():
             try:
-                message = self.curSource.submit(files)
+                message = source.submit(files)
             except SubmissionError as e:
                 logging.debug('Submit failed', exc_info=True)
                 return translate('Tag Sources', 'An error occurred: {}').format(str(e))
             except Exception as e:
-                traceback.print_exc()
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', 'Tag source %s failed: %s'),
+                    source.name,
+                    e,
+                    exc_info=True,
+                    extra={'shown': True},
+                )
                 return translate('Tag Sources', 'An unhandled error occurred: {}').format(str(e))
 
             return message or translate('Tag Sources', 'Submission completed.')

@@ -1,15 +1,15 @@
 import gzip
 import json
+import numbers
 import re
 import time
-import numbers
 from copy import deepcopy
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from puddlestuff.audioinfo import DATA, isempty
 from puddlestuff.constants import CHECKBOX, COMBO, TEXT
-from puddlestuff.tagsources import find_id, write_log, RetrievalError
+from puddlestuff.tagsources import RetrievalError, find_id, write_log
 from puddlestuff.tagsources import urlopen as tagsources_urlopen
 from puddlestuff.util import translate
 
@@ -303,13 +303,13 @@ def urlopen(url, token=''):
 
     try:
         data = gzip.decompress(data)
-    except IOError:
+    except OSError:
         'Gzipped data not returned.'
 
     return data
 
 
-class Discogs(object):
+class Discogs:
     name = 'Discogs.com'
     group_by = ['album', 'artist']
     tooltip = translate(
@@ -319,7 +319,7 @@ class Discogs(object):
     )
 
     def __init__(self):
-        super(Discogs, self).__init__()
+        super().__init__()
         self._getcover = True
         self.covertype = LARGEIMAGE
 
@@ -359,10 +359,7 @@ class Discogs(object):
         else:
             raise RetrievalError(translate('Discogs', 'Discogs release id should be an integer.'))
 
-        try:
-            return [self.retrieve(r_id)]
-        except Exception as e:
-            raise RetrievalError(str(e))
+        return [self.retrieve(r_id)]
 
     def search(self, album, artists):
 

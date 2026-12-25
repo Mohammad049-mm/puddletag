@@ -480,7 +480,7 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.</source>
+        <source>Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2397,6 +2397,10 @@ Do you want to go ahead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Couldn&apos;t read the plugin folder %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Plugin %s not loaded: a plugin that comes with puddletag has its folder&apos;s name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2438,19 +2442,19 @@ Do you want to go ahead?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Couldn&apos;t read %s, so it isn&apos;t loaded: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write the cover to %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is left as it is: it can&apos;t be renamed (%s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is kept as %s</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t read %s, so it isn&apos;t loaded</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t write the cover to %s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2721,6 +2725,22 @@ Do you want to go ahead?</source>
         <source>Couldn&apos;t update the modification time of %s: %s</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Music library %s could not be loaded: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tag source %s failed: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read %s, so its tags aren&apos;t exported: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read the cover %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>
@@ -2894,12 +2914,6 @@ Do you want to go ahead?</source>
     <message>
         <source>Invalid library</source>
         <translation>Неверная библиотека</translation>
-    </message>
-    <message>
-        <source>Error loading {}: {}
-</source>
-        <translation>Ошибка при загрузке {}: {}
-</translation>
     </message>
     <message>
         <source>Anonymous Library</source>
@@ -3577,6 +3591,30 @@ Real: {}</source>
     </message>
     <message numerus="yes">
         <source>Save the text typed in the Tag Panel to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the changes made in the Artwork window to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to %n files?</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>

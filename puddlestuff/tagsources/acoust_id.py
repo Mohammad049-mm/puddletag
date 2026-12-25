@@ -6,7 +6,6 @@ import acoustid
 from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from puddlestuff import audioinfo, tagsources
-
 from puddlestuff.constants import SPINBOX, TEXT
 from puddlestuff.messages import Text, log_text
 from puddlestuff.tagsources import MissingProgramError, RetrievalError, SubmissionError, set_status, write_log
@@ -272,7 +271,7 @@ def retrieve_album_info(album, tracks):
     return info, new_tracks
 
 
-class AcoustID(object):
+class AcoustID:
     name = 'AcoustID'
     group_by = ['album', None]
 
@@ -321,7 +320,7 @@ class AcoustID(object):
                 set_status(WEB_ERROR_MSG.format(str(e)))
                 write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving data: %s'), e)
                 if not tracks:
-                    raise RetrievalError(WEB_ERROR_MSG.format(str(e)))
+                    raise RetrievalError(WEB_ERROR_MSG.format(str(e))) from e
                 break
 
             if hasattr(info, 'items'):
@@ -404,7 +403,7 @@ class AcoustID(object):
             logging.debug('Submit failed', exc_info=True)
             message = SUBMIT_ERROR_MSG.format(str(e))
             write_log(QT_TRANSLATE_NOOP('Messages', 'Error submitting data: %s'), e)
-            raise SubmissionError(message)
+            raise SubmissionError(message) from e
 
     def retrieve(self, info):
         return None

@@ -56,7 +56,7 @@ def shortcuts_with(name, **values):
     data = json.loads(SHIPPED.read_text())
     [entry] = [entry for entry in data.values() if entry.get('name') == name]
     entry.update(values)
-    with open(ls.shortcut_path, 'w') as f:
+    with open(ls.shortcut_path, 'w', encoding='utf-8') as f:
         json.dump(data, f)
 
 
@@ -75,7 +75,7 @@ def loaded(mainwin, make_audio, tmp_path, qtbot, user):
 def unreadable_shortcuts(clean_profile):
     """A shortcuts file cut off in the middle, written before mainwin
     builds the window. Synthetic."""
-    with open(ls.shortcut_path, 'w') as f:
+    with open(ls.shortcut_path, 'w', encoding='utf-8') as f:
         f.write('{"info": {"version": "34"}, "shortcut1": {')
 
 
@@ -97,7 +97,7 @@ def ascii_filesystem(monkeypatch):
 def test_unreadable_shortcuts_file_is_replaced(unreadable_shortcuts, mainwin, user):
     # The docs are silent: puddletag replaces a shortcuts file it can't read
     # with the shipped one and starts, with the menus in place.
-    with open(ls.shortcut_path) as f:
+    with open(ls.shortcut_path, encoding='utf-8') as f:
         assert json.load(f) == json.loads(SHIPPED.read_text())
     assert user.action('Refresh &Selected')
 
@@ -301,7 +301,7 @@ def damaged_settings(request, clean_profile):
     leaves it, written before mainwin builds the window: puddletag.conf
     is read first at start-up, confirmations near the end, after the
     warning about an ASCII filesystem. Synthetic."""
-    with open(os.path.join(constants.CONFIGDIR, request.param), 'w') as f:
+    with open(os.path.join(constants.CONFIGDIR, request.param), 'w', encoding='utf-8') as f:
         f.write(SETTINGS_CUT_SHORT)
     return request.param
 
@@ -317,7 +317,7 @@ def test_settings_file_it_cannot_read_is_kept_and_named(damaged_settings, mainwi
 
     assert os.path.join(constants.CONFIGDIR, damaged_settings) in text
     assert kept in text
-    assert Path(kept).read_text() == SETTINGS_CUT_SHORT
+    assert Path(kept).read_text(encoding='utf-8') == SETTINGS_CUT_SHORT
     qtbot.waitUntil(mainwin._messages.isVisible)
 
 
@@ -327,6 +327,37 @@ def test_settings_file_it_cannot_read_is_named_once(damaged_settings, mainwin, l
     restart()
 
     assert [m for m in listed() if m[0] == 'WARNING'] == []
+
+
+NOT_UTF8 = b'Caf\xe9,x,y\nPop\n'
+
+
+@pytest.fixture(params=['genres', 'mappings', 'masstagging/order', 'usertags'])
+def settings_not_utf8(request, clean_profile):
+    """A settings file saved in Latin-1, as an editor set to it leaves it.
+    Synthetic."""
+    path = Path(constants.CONFIGDIR) / request.param
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(NOT_UTF8)
+    return path
+
+
+def test_settings_file_not_in_utf8_is_kept_and_named(settings_not_utf8, mainwin, listed, qtbot):
+    # menus.txt: "One it can't read, cut short by a crash or broken by a hand
+    # edit, is renamed with ``.bad-`` and the date and time added to its name
+    # (``puddletag.conf.bad-20261129-164500``), so nothing saves over it:
+    # puddletag goes on without what the file held, and, once its window is
+    # up, names the file and what was wrong in **Messages**."
+    assert mainwin.isVisible()
+    [kept] = settings_not_utf8.parent.glob(settings_not_utf8.name + '.bad-*')
+    [message] = [m for m in listed.messages() if m.levelname == 'WARNING']
+
+    assert kept.read_bytes() == NOT_UTF8
+    assert message.text() == (
+        f"Couldn't read {settings_not_utf8}, so puddletag goes on without the settings it holds; it is kept as {kept}"
+    )
+    assert "can't decode byte 0xe9" in message.details()
+    qtbot.waitUntil(mainwin._messages.isVisible)
 
 
 @pytest.fixture

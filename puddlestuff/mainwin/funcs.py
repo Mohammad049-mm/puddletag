@@ -2,24 +2,19 @@ import json
 import logging
 import os
 from collections import OrderedDict
-from typing import List, Optional
+from functools import partial
 
-from PyQt6.QtCore import QMimeData, QT_TRANSLATE_NOOP, pyqtSignal, QObject
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QMimeData, QObject, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
-from .. import actiondlg
-from .. import findfunc
-from .. import helperwin
-from .. import steps
-from ..puddleobjects import PuddleConfig, PuddleDock, errormsg
-
-from ..audioinfo import PATH, DIRNAME, DIRPATH, FILETAGS, AbstractTag, tag_to_json, encode_fn, decode_fn
+from .. import about as about
+from .. import actiondlg, findfunc, functions, helperwin, musiclib, steps
+from ..audioinfo import DIRNAME, DIRPATH, FILETAGS, PATH, AbstractTag, decode_fn, encode_fn, tag_to_json
 from ..audioinfo.util import b64_to_img
-from .. import musiclib, about as about
-from ..util import split_by_tag, translate, to_string
-from .. import functions
-from .tagtools import *
 from ..constants import HOMEDIR, SEPARATOR
+from ..puddleobjects import PuddleConfig, PuddleDock, errormsg
+from ..util import split_by_tag, to_string, translate
+from .tagtools import remove_apev2, remove_id3, remove_id3v1, remove_id3v2  # noqa: F401  menu commands, found by name
 
 path = os.path
 
@@ -312,8 +307,8 @@ def _pad(trknum, total, padlen):
 
 
 def number_tracks(
-    tags: List[AbstractTag],
-    parent: Optional[QObject],
+    tags: list[AbstractTag],
+    parent: QObject | None,
     offset: int,
     numtracks: int,
     restartdirs: bool,

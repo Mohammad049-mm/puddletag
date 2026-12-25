@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Module for importing music libraries into puddletag.
 
 See puddlestuff.libraries.quodlibetlib for an example implementation.
@@ -10,11 +9,11 @@ LibraryTree->Actual widget used to show library info.
 
 """
 
-import sys
+import logging
 from collections import defaultdict
 from functools import partial
 
-from PyQt6.QtCore import QObject, QT_TRANSLATE_NOOP, Qt, pyqtRemoveInputHook, pyqtSignal
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QObject, Qt, pyqtRemoveInputHook, pyqtSignal
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -32,13 +31,12 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from . import libraries
-
+from . import libraries, messages
 from .constants import RIGHTDOCK
 from .helperwin import RefusalLabel
-from .puddleobjects import winsettings, OKCancel, ProgressWin, PuddleThread, wait_for
-from .util import to_string
+from .puddleobjects import OKCancel, ProgressWin, PuddleThread, wait_for, winsettings
 from .translations import translate
+from .util import to_string
 
 pyqtRemoveInputHook()
 
@@ -135,8 +133,14 @@ class LibChooseDialog(QDialog):
                 if not hasattr(lib, 'InitWidget'):
                     raise Exception(translate('MusicLib', 'Invalid library'))
             except Exception as detail:
-                msg = translate('MusicLib', 'Error loading {}: {}\n').format(libname, str(detail))
-                sys.stderr.write(msg)
+                # A library of a program that isn't installed is no error.
+                logging.info(
+                    QT_TRANSLATE_NOOP('Messages', 'Music library %s could not be loaded: %s'),
+                    libname,
+                    detail,
+                    exc_info=True,
+                    extra={'expected': messages.expected(detail)},
+                )
                 continue
 
             try:

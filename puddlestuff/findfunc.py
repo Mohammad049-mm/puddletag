@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import json
 import logging
 import math
@@ -9,7 +8,6 @@ from copy import deepcopy
 from decimal import MAX_EMAX, MIN_ETINY, Decimal, InvalidOperation, Overflow
 from functools import partial
 
-from PyQt6.QtCore import QT_TRANSLATE_NOOP
 from pyparsing import (
     CharsNotIn,
     Combine,
@@ -21,12 +19,13 @@ from pyparsing import (
     Word,
     alphanums,
 )
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
 
 from . import audioinfo
-from .constants import CHECKBOX, PLUGINDIR, SEPARATOR, SPINBOX, SYNTAX_ERROR, SYNTAX_ARG_ERROR
+from .constants import CHECKBOX, PLUGINDIR, SEPARATOR, SPINBOX, SYNTAX_ARG_ERROR, SYNTAX_ERROR
 from .funcprint import pprint
 from .puddleobjects import PuddleConfig
-from .util import PluginFunction, translate, to_list, to_string
+from .util import PluginFunction, to_list, to_string, translate
 
 numtimes = 0
 stringtags = audioinfo.stringtags
@@ -242,7 +241,7 @@ def load_macro_info(filename):
                     else:
                         func.args = arguments
                     func.section = deepcopy(cparser.data[section])
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  a plugin's function can raise anything; UnknownFunction keeps it
                     func = UnknownFunction(
                         cparser.data[section], (traceback.format_exception_only(e)[-1].strip(), traceback.format_exc())
                     )
@@ -291,7 +290,7 @@ def get_function_arguments(funcname, func, arguments, reserved, fmt=True, *dicts
                     raise ValueError(arg)
                 topass[param] = number
             except InvalidOperation, ValueError:
-                raise ParseError(SYNTAX_ARG_ERROR.format(funcname, no + 1))
+                raise ParseError(SYNTAX_ARG_ERROR.format(funcname, no + 1)) from None
         else:
             if isinstance(arg, str) and fmt:
                 topass[param] = replacevars(arg, *dicts)
@@ -326,7 +325,7 @@ def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None, stat
     try:
         func = functions[funcname]
     except KeyError:
-        raise ParseError(SYNTAX_ERROR.format(funcname, translate('Defaults', 'function does not exist.')))
+        raise ParseError(SYNTAX_ERROR.format(funcname, translate('Defaults', 'function does not exist.'))) from None
 
     # A script has no file to hand these, so it can't call them.
     if func in no_fields or (
@@ -348,12 +347,12 @@ def run_format_func(funcname, arguments, m_audio, s_audio=None, extra=None, stat
         return ret
     except TypeError as e:
         message = SYNTAX_ERROR.format(funcname, arglen_error(e, topass, func, False))
-        raise ParseError(message)
+        raise ParseError(message) from e
     except FuncError as e:
         message = SYNTAX_ERROR.format(funcname, e.message.replace(_PATH_SEP_MARK, '/'))
-        raise ParseError(message)
+        raise ParseError(message) from e
     except InvalidOperation, Overflow, OverflowError:
-        raise ParseError(SYNTAX_ERROR.format(funcname, translate('Functions', 'Number too large.')))
+        raise ParseError(SYNTAX_ERROR.format(funcname, translate('Functions', 'Number too large.'))) from None
 
 
 def parsefunc(s, m_audio, s_audio=None, state=None, extra=None, ret_i=False, path_sep=None):
@@ -420,7 +419,7 @@ def parsefunc(s, m_audio, s_audio=None, state=None, extra=None, ret_i=False, pat
             c = s[i]
         except IndexError:  # Parsing's done.
             if in_func:
-                raise ParseError(SYNTAX_ERROR.format(func[0], br_error))
+                raise ParseError(SYNTAX_ERROR.format(func[0], br_error)) from None
             if token:
                 tokens.append(replacevars(''.join(token), tags))
             break
@@ -1072,7 +1071,7 @@ def report_skipped(funcs):
             )
 
 
-class Macro(object):
+class Macro:
     def __init__(self, filename=None):
         object.__init__(self)
         self.name = ''

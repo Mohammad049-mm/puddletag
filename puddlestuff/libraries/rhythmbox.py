@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # rhythmbox.py
 
 # Copyright (C) 2008-2009 concentricpuddle
@@ -20,8 +19,6 @@
 # Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 import os
-import urllib.error
-import urllib.parse
 import urllib.request
 from collections import defaultdict
 from os import path
@@ -31,8 +28,7 @@ from xml.sax.handler import ContentHandler
 from PyQt6.QtCore import QDir, QUrl
 from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
-from .. import audioinfo
-from .. import musiclib
+from .. import audioinfo, musiclib
 from ..util import translate
 
 FILENAME, PATH = audioinfo.FILENAME, audioinfo.PATH
@@ -176,18 +172,18 @@ class DBParser(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError:
+        except ValueError as e:
             if not os.path.exists(filename):
                 msg = '%s does not exist.' % filename
             else:
                 msg = '%s is not a valid Rhythmbox XML database.' % filename
-            raise musiclib.MusicLibError(0, msg)
-        except (IOError, OSError) as detail:
+            raise musiclib.MusicLibError(0, msg) from e
+        except OSError as detail:
             if not os.path.exists(filename):
                 msg = '%s does not exist.' % filename
             else:
                 msg = detail.strerror()
-            raise musiclib.MusicLibError(0, msg)
+            raise musiclib.MusicLibError(0, msg) from detail
         self.filename = filename
         return self.albums, self.tracks
 
@@ -234,18 +230,18 @@ class RhythmDB(ContentHandler):
         parser.setContentHandler(self)
         try:
             parser.parse(filename)
-        except ValueError:
+        except ValueError as e:
             if not os.path.exists(filename):
                 msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
                 msg = translate('Rhythmbox', '{} is not a valid Rhythmbox XML database.').format(filename)
-            raise musiclib.MusicLibError(0, msg)
-        except (IOError, OSError) as detail:
+            raise musiclib.MusicLibError(0, msg) from e
+        except OSError as detail:
             if not os.path.exists(filename):
                 msg = translate('Rhythmbox', '{} does not exist.').format(filename)
             else:
                 msg = detail.strerror
-            raise musiclib.MusicLibError(0, msg)
+            raise musiclib.MusicLibError(0, msg) from detail
         self.filename = filename
 
     def startElement(self, name, attrs):
@@ -417,46 +413,45 @@ class RhythmDB(ContentHandler):
 
     def save(self):
         filename = path.join(path.dirname(self.filename), 'rhythmbox.xml')
-        f = open(filename, 'w')
-        entry = [self.head + '\n']
-        for album in self.tracks:
-            for track in album:
-                entry.append('  <entry type="song">\n')
-                for key, tagvalue in track.items():
-                    try:
-                        if key.startswith('___'):
-                            tagname = key[len('___') :]
-                        else:
-                            temp = RECONVERSION[key](tagvalue)
-                            tagname = list(temp.keys())[0]
-                            tagvalue = temp[tagname]
-                    except TypeError:
-                        tagname = RECONVERSION[key]
-                    except KeyError:
-                        continue
+        with open(filename, 'w', encoding='utf-8') as f:
+            entry = [self.head + '\n']
+            for album in self.tracks:
+                for track in album:
+                    entry.append('  <entry type="song">\n')
+                    for key, tagvalue in track.items():
+                        try:
+                            if key.startswith('___'):
+                                tagname = key[len('___') :]
+                            else:
+                                temp = RECONVERSION[key](tagvalue)
+                                tagname = list(temp.keys())[0]
+                                tagvalue = temp[tagname]
+                        except TypeError:
+                            tagname = RECONVERSION[key]
+                        except KeyError:
+                            continue
+                        entry.append(
+                            '    <%s>%s</%s>\n'
+                            % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname))
+                        )
+                    entry.append('  </entry>\n')
+                    f.write(''.join(entry))
+                    entry = []
+
+            entry = []
+            for value in self.extravalues:
+                entry.append('  <entry type ="%s">\n' % value['name'])
+                [
                     entry.append(
                         '    <%s>%s</%s>\n'
-                        % (self._escapedText(tagname), self._escapedText(tagvalue), self._escapedText(tagname))
+                        % (self._escapedText(val), self._escapedText(value[val]), self._escapedText(val))
                     )
+                    for val in value
+                ]
                 entry.append('  </entry>\n')
-                f.write((''.join(entry)))
+                f.write(''.join(entry))
                 entry = []
-
-        entry = []
-        for value in self.extravalues:
-            entry.append('  <entry type ="%s">\n' % value['name'])
-            [
-                entry.append(
-                    '    <%s>%s</%s>\n'
-                    % (self._escapedText(val), self._escapedText(value[val]), self._escapedText(val))
-                )
-                for val in value
-            ]
-            entry.append('  </entry>\n')
-            f.write((''.join(entry)))
-            entry = []
-        f.write('</rhythmdb>')
-        f.close()
+            f.write('</rhythmdb>')
         backup = path.join(path.dirname(self.filename), 'oldrhythmdb.xml')
         if not path.exists(backup):
             os.rename(self.filename, backup)

@@ -517,8 +517,8 @@ Polski: &lt;b&gt;Tomasz „Ludvick” Niedzielski&lt;/b&gt;.
         <translation>Potwierdzaj przenoszenie plików do kosza.</translation>
     </message>
     <message>
-        <source>Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.</source>
-        <translation>Potwierdzaj, gdy niezapisane zmiany w panelu tagów lub w tagach rozszerzonych miałyby zostać utracone.</translation>
+        <source>Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2464,6 +2464,10 @@ Czy chcesz kontynuować?</translation>
         <translation>Zbiorcze tagowanie nie powiodło się dla grupy plików: %s</translation>
     </message>
     <message>
+        <source>Couldn&apos;t read the plugin folder %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Plugin %s not loaded: a plugin that comes with puddletag has its folder&apos;s name</source>
         <translation>Nie załadowano wtyczki %s: wtyczka dostarczana z puddletag ma katalog o tej samej nazwie</translation>
     </message>
@@ -2505,20 +2509,20 @@ Czy chcesz kontynuować?</translation>
         <translation>Nie można zapisać ustawień puddletag w %s: %s. Zmienione ustawienia nie zostaną zachowane.</translation>
     </message>
     <message>
+        <source>Couldn&apos;t read %s, so it isn&apos;t loaded: %s</source>
+        <translation>Nie udało się odczytać %s, więc nie został załadowany: %s</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write the cover to %s: %s</source>
+        <translation>Nie udało się zapisać okładki do %s: %s</translation>
+    </message>
+    <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is left as it is: it can&apos;t be renamed (%s)</source>
         <translation>Nie udało się odczytać %s, więc puddletag działa dalej bez zapisanych w nim ustawień; plik pozostawiono bez zmian, bo nie można zmienić jego nazwy (%s)</translation>
     </message>
     <message>
         <source>Couldn&apos;t read %s, so puddletag goes on without the settings it holds; it is kept as %s</source>
         <translation>Nie udało się odczytać %s, więc puddletag działa dalej bez zapisanych w nim ustawień; plik zachowano jako %s</translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t read %s, so it isn&apos;t loaded</source>
-        <translation>Nie udało się odczytać %s, więc nie został załadowany</translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t write the cover to %s</source>
-        <translation>Nie udało się zapisać okładki do %s</translation>
     </message>
     <message>
         <source>Plugin %s failed to start</source>
@@ -2788,6 +2792,22 @@ Czy chcesz kontynuować?</translation>
         <source>Couldn&apos;t update the modification time of %s: %s</source>
         <translation>Nie udało się zaktualizować czasu modyfikacji %s: %s</translation>
     </message>
+    <message>
+        <source>Music library %s could not be loaded: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tag source %s failed: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read %s, so its tags aren&apos;t exported: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t read the cover %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Messages Window</name>
@@ -2967,12 +2987,6 @@ Czy chcesz kontynuować?</translation>
     <message>
         <source>Invalid library</source>
         <translation>Nieprawidłowa biblioteka</translation>
-    </message>
-    <message>
-        <source>Error loading {}: {}
-</source>
-        <translation>Błąd ładowania {}: {}
-</translation>
     </message>
     <message>
         <source>Anonymous Library</source>
@@ -3654,6 +3668,30 @@ Zapisane: {}</translation>
             <numerusform>Zapisać w %n pliku tekst wpisany w panelu tagów?</numerusform>
             <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów?</numerusform>
             <numerusform>Zapisać w %n plikach tekst wpisany w panelu tagów?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the changes made in the Artwork window to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to this file?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Save the text typed in the Tag Panel and the changes made in the Artwork window to %n files?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
 </context>

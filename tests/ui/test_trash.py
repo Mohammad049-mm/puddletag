@@ -16,6 +16,7 @@ from PyQt6.QtCore import Qt, QTranslator
 from PyQt6.QtWidgets import QApplication, QCheckBox, QMessageBox
 
 from puddlestuff import audioinfo, confirmations, constants, steps
+from test_file_menu import set_check_box
 
 pytestmark = pytest.mark.ui
 
@@ -201,8 +202,7 @@ def test_confirmation_turned_off(mainwin, user, loaded, qtbot, dialogs, restore_
     window = user.open_preferences('Confirmations')
     [box] = [c for c in window.findChildren(QCheckBox) if c.text() == 'Confirm when moving files to the trash.']
     assert box.isChecked()
-    user.click(box)
-    assert not box.isChecked()
+    set_check_box(user, window, box.text(), False)
     user.click(window.okbuttons.okButton)
     qtbot.waitUntil(lambda: not window.isVisible())
     user.activate()
@@ -214,7 +214,7 @@ def test_confirmation_turned_off(mainwin, user, loaded, qtbot, dialogs, restore_
     assert dialogs.calls == []
     assert loaded_paths(table) == [str(paths[0]), str(paths[2])]
     assert len(trashed(paths[1])) == 1
-    with open(confirmations._filename) as f:
+    with open(confirmations._filename, encoding='utf-8') as f:
         saved = {c['name']: c['value'] for c in json.load(f).values()}
     assert saved == {'trash_files': False, 'preview_mode': True, 'unsaved_text': True}
 
@@ -362,7 +362,9 @@ def test_file_that_cannot_be_trashed(user, loaded, dialogs, qtbot, listed):
         os.chmod(paths[1].parent, 0o755)
     assert 'Answered "move to the trash": Yes' in steps.recent()
     assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
-    assert [m.details().splitlines()[-1].split(':')[0] for m in listed.messages(logging.ERROR)] == ['PermissionError']
+    [message] = listed.messages(logging.ERROR)
+    assert message.details() == ''
+    assert 'PermissionError' in message.line
     assert all(p.exists() for p in paths)
     assert loaded_paths(table) == [str(p) for p in paths]
     assert not list((TRASH / 'files').glob(paths[1].name + '*'))
@@ -596,9 +598,8 @@ def test_disk_without_a_trash(user, loaded, qtbot, dialogs, listed, home_elsewhe
     qtbot.waitUntil(lambda: listed() != [])
     assert listed() == [('WARNING', NO_TRASH % mount_point(paths[1]))]
     [message] = listed.messages()
-    details = message.details().splitlines()
-    assert details[0] == str(paths[1])
-    assert details[-1].startswith('send2trash.exceptions.TrashPermissionError')
+    assert message.details() == str(paths[1])
+    assert 'TrashPermissionError' in message.line
     assert [name for name, args, kwargs in dialogs.calls] == ['QMessageBox.question']
     assert all(p.exists() for p in paths)
     assert loaded_paths(table) == [str(p) for p in paths]

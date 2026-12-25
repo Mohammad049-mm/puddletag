@@ -14,16 +14,18 @@ import stat
 import time
 from bisect import bisect_left, insort_left  # for unique function.
 from collections import defaultdict
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from copy import copy, deepcopy
 from functools import partial, total_ordering
 from glob import glob
 from io import StringIO
 from itertools import groupby  # for unique function.
-from typing import Any, Callable, Generator, List, NamedTuple, Optional, Tuple, Union
+from typing import Any, NamedTuple
 
 from PyQt6 import sip
 from PyQt6.QtCore import (
+    QT_TRANSLATE_NOOP,
     QBuffer,
     QByteArray,
     QCollator,
@@ -31,6 +33,8 @@ from PyQt6.QtCore import (
     QDir,
     QEvent,
     QEventLoop,
+    QFile,
+    QIODevice,
     QKeyCombination,
     QLocale,
     QLockFile,
@@ -39,13 +43,12 @@ from PyQt6.QtCore import (
     QRectF,
     QSettings,
     QSize,
+    Qt,
     QThread,
     QTimer,
-    Qt,
     pyqtSignal,
 )
-from PyQt6.QtCore import QFile, QIODevice, QT_TRANSLATE_NOOP
-from PyQt6.QtGui import QAction, QIcon, QPalette, QPixmap, QImage, QKeySequence
+from PyQt6.QtGui import QAction, QIcon, QImage, QKeySequence, QPalette, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
 from PyQt6.QtWidgets import (
@@ -81,9 +84,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from . import audioinfo, messages, steps
-from .audioinfo import DESCRIPTION, DATA, IMAGETYPE, DEFAULT_COVER, INFOTAGS, get_mime
-from . import constants
+from . import audioinfo, constants, messages, steps
+from .audioinfo import DATA, DEFAULT_COVER, DESCRIPTION, IMAGETYPE, INFOTAGS, get_mime
 from .constants import ACTIONDIR, CONFIGDIR
 from .translations import translate
 
@@ -214,12 +216,11 @@ def save_lock(filename):
         lock.unlock()
 
 
-def write_atomic(path, text, encoding=None):
+def write_atomic(path, text, encoding='utf-8'):
     """Writes text to path whole or not at all, through a new file beside
     it that is then renamed over it: a save that fails, or is cut short,
-    leaves the old file as it was. text is a str, written with encoding
-    (None: the one open() uses, so each file keeps the encoding its
-    reader expects), or bytes. A symbolic link stays a link, and the file
+    leaves the old file as it was. text is a str, written with encoding,
+    or bytes. A symbolic link stays a link, and the file
     it points to gets the text. The file keeps its permissions; a new file
     gets those open() would give it. A file that can't be written to is
     left alone: PermissionError, as open() raises."""
@@ -264,13 +265,71 @@ class DamagedConfig(NamedTuple):
     """A settings file PuddleConfig couldn't read."""
 
     path: str  # where it was
-    kept: Optional[str]  # its new name, or None when it couldn't be renamed
+    kept: str | None  # its new name, or None when it couldn't be renamed
     reason: str  # what was wrong, for the log
 
 
 # The settings files found damaged since puddletag started, until the
 # main window names them at start-up.
-damaged_configs: List[DamagedConfig] = []
+damaged_configs: list[DamagedConfig] = []
+
+
+def keep_aside(filename, prefix, reason):
+    """Rename the damaged file so that nothing saves over it, and
+    record it. Returns False when another puddletag moved it first. A
+    link stays: the file it points to is renamed, beside itself."""
+    real = os.path.realpath(filename) if os.path.islink(filename) else filename
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    kept = f'{real}.bad-{stamp}'
+    number = 2
+    # os.rename replaces an existing target.
+    while os.path.lexists(kept):
+        kept = f'{real}.bad-{stamp}-{number}'
+        number += 1
+    try:
+        os.rename(real, kept)
+    except FileNotFoundError:
+        return False
+    except OSError as e:
+        if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
+            return True
+        kept = None
+        logging.warning(
+            QT_TRANSLATE_NOOP(
+                'Messages',
+                "Couldn't read %s, so puddletag goes on without the settings it holds; "
+                "it is left as it is: it can't be renamed (%s)",
+            ),
+            filename,
+            e,
+            extra={'details': f'{prefix}: {reason}'},
+        )
+    else:
+        logging.warning(
+            QT_TRANSLATE_NOOP(
+                'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; it is kept as %s"
+            ),
+            filename,
+            kept,
+            extra={'details': f'{prefix}: {reason}'},
+        )
+    damaged_configs.append(DamagedConfig(filename, kept, reason))
+    return True
+
+
+def read_settings_lines(filename):
+    """The lines of a settings file that isn't JSON, or None when it's
+    missing or can't be read; one that can't be read is kept aside, as
+    PuddleConfig does."""
+    try:
+        with open(filename, encoding='utf-8-sig') as f:
+            return f.read().split('\n')
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeDecodeError) as error:
+        keep_aside(filename, 'Error reading config file', str(error))
+        return None
+
 
 # The settings folders already reported as unwritable this session.
 unsaved_folders = set()
@@ -300,7 +359,7 @@ def settings_not_saved(path, error, folder=None):
         folder,
         reason,
         exc_info=exception,
-        extra={'details': path},
+        extra={'details': path, 'expected': True},
     )
 
 
@@ -330,7 +389,7 @@ def check_settings_folders(folders=None):
             settings_not_saved(constants.CONFIG, 'Permission denied')
 
 
-class PuddleConfig(object):
+class PuddleConfig:
     """Module that allows you to values from INI config files, similar to
     Qt's Settings module (Created it because PyQt5.4.3 has problems with
     saving and loading lists.
@@ -382,49 +441,6 @@ class PuddleConfig(object):
         settings[section][key] = value
         self.save()
 
-    def _keep_aside(self, prefix, reason):
-        """Rename the damaged file so that nothing saves over it, and
-        record it. Returns False when another puddletag moved it first. A
-        link stays: the file it points to is renamed, beside itself."""
-        filename = self.filename
-        real = os.path.realpath(filename) if os.path.islink(filename) else filename
-        stamp = time.strftime('%Y%m%d-%H%M%S')
-        kept = f'{real}.bad-{stamp}'
-        number = 2
-        # os.rename replaces an existing target.
-        while os.path.lexists(kept):
-            kept = f'{real}.bad-{stamp}-{number}'
-            number += 1
-        try:
-            os.rename(real, kept)
-        except FileNotFoundError:
-            return False
-        except OSError as e:
-            if any(entry.path == filename and entry.kept is None for entry in damaged_configs):
-                return True
-            kept = None
-            logging.warning(
-                QT_TRANSLATE_NOOP(
-                    'Messages',
-                    "Couldn't read %s, so puddletag goes on without the settings it holds; "
-                    "it is left as it is: it can't be renamed (%s)",
-                ),
-                filename,
-                e,
-                extra={'details': f'{prefix}: {reason}'},
-            )
-        else:
-            logging.warning(
-                QT_TRANSLATE_NOOP(
-                    'Messages', "Couldn't read %s, so puddletag goes on without the settings it holds; it is kept as %s"
-                ),
-                filename,
-                kept,
-                extra={'details': f'{prefix}: {reason}'},
-            )
-        damaged_configs.append(DamagedConfig(filename, kept, reason))
-        return True
-
     def _read(self):
         """The settings in the file: {} when it is missing or empty, None
         when it is damaged (and kept aside)."""
@@ -437,22 +453,22 @@ class PuddleConfig(object):
                 return {}
             except OSError as e:
                 prefix = 'Error reading config file'
-                raise ValueError(str(e))
+                raise ValueError(str(e)) from e
             try:
                 text = raw.decode('utf-8-sig')
             except UnicodeDecodeError as e:
-                raise ValueError(str(e))
+                raise ValueError(str(e)) from e
             if not text.strip():
                 return {}
             try:
                 settings = json.loads(text)
             except json.JSONDecodeError as e:
-                raise ValueError(str(e))
+                raise ValueError(str(e)) from e
             if not isinstance(settings, dict):
                 raise ValueError(f'its top level is a {type(settings).__name__}, not an object')
             return settings
         except ValueError as e:
-            if not self._keep_aside(prefix, str(e)):
+            if not keep_aside(self.filename, prefix, str(e)):
                 return {}
             return None
 
@@ -505,16 +521,10 @@ class PuddleConfig(object):
             return
 
         filename = self.filename
-        if not os.path.exists(filename):
-            dirname = os.path.dirname(filename)
-            try:
-                os.makedirs(dirname)
-            except:
-                pass
-
-        # Held from the read to the rename: another puddletag saving this
-        # file meanwhile waits, then reads what this one wrote.
         try:
+            os.makedirs(os.path.dirname(os.path.abspath(filename)), exist_ok=True)
+            # Held from the read to the rename: another puddletag saving this
+            # file meanwhile waits, then reads what this one wrote.
             with save_lock(filename):
                 merged = self._read()
                 if merged is None:
@@ -728,7 +738,7 @@ HORIZONTAL = 1
 VERTICAL = 0
 
 
-def get_icon(name: Optional[str] = None, fallback: Optional[str] = None) -> QIcon:
+def get_icon(name: str | None = None, fallback: str | None = None) -> QIcon:
     """Return the icon with the given name from the current icon theme.
 
     If the theme does not contain such icon, fallback to built-in png of
@@ -926,11 +936,11 @@ class NaturalSortKey:
     with text. Digit runs compare by value, text through the collator.
     (QCollatorSortKey can't be used in a tuple: it has no ==.)"""
 
-    def __init__(self, parts: List[Union[str, int]], collator: QCollator):
+    def __init__(self, parts: list[str | int], collator: QCollator):
         self.parts = parts
         self.collator = collator
 
-    def _compare(self, other: 'NaturalSortKey') -> int:
+    def _compare(self, other: NaturalSortKey) -> int:
         for a, b in zip(self.parts, other.parts):
             if isinstance(a, int):
                 result = (a > b) - (a < b)
@@ -953,7 +963,7 @@ class NaturalSortKey:
     __hash__ = None
 
 
-def natural_sort_key(s: Union[str, List[str]], case_insensitive=True) -> NaturalSortKey:
+def natural_sort_key(s: str | list[str], case_insensitive=True) -> NaturalSortKey:
     """Return a sort-key for natural sorting the given string.
 
     Case-insensitive means uppercase- and lowercase-characters are treated equally.
@@ -972,7 +982,7 @@ def natural_sort_key(s: Union[str, List[str]], case_insensitive=True) -> Natural
     return NaturalSortKey([int(part) if i % 2 else part for i, part in enumerate(parts)], collator)
 
 
-def getfiles(files: Union[str, List[str]], subfolders: bool = False) -> Generator[str, None, None]:
+def getfiles(files: str | list[str], subfolders: bool = False) -> Generator[str]:
     """For the given path(s), yield all the files.
 
     If path does not exist, ignore it.
@@ -1002,8 +1012,14 @@ def getfiles(files: Union[str, List[str]], subfolders: bool = False) -> Generato
 def gettag(f):
     try:
         return audioinfo.Tag(f)
-    except:
-        logging.warning(QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded"), f, exc_info=True)
+    except Exception as e:
+        logging.warning(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't read %s, so it isn't loaded: %s"),
+            f,
+            messages.reason(e),
+            exc_info=e,
+            extra={'expected': messages.expected(e)},
+        )
         return
 
 
@@ -1059,11 +1075,10 @@ def fnmatch(pattern, files, matchcase=False):
 def gettaglist():
     cparser = PuddleConfig()
     filename = os.path.join(cparser.savedir, 'usertags')
-    try:
-        lines = sorted(set([z.strip() for z in open(filename, 'rt').read().split('\n')]))
-    except IOError, OSError:
-        lines = audioinfo.FIELDS[::]
-    return lines
+    lines = read_settings_lines(filename)
+    if lines is None:
+        return audioinfo.FIELDS[::]
+    return sorted(set(line.strip() for line in lines))
 
 
 def settaglist(tags):
@@ -1153,11 +1168,11 @@ def open_resourcefile(filename):
 
 
 def progress(
-    func: Callable[..., Generator[Optional[Tuple[str, int]], None, None]],
+    func: Callable[..., Generator[tuple[str, int] | None]],
     pstring: str,
     maximum: int,
-    threadfin: Optional[Callable[[], None]] = None,
-    on_cancel: Optional[Callable[[], None]] = None,
+    threadfin: Callable[[], None] | None = None,
+    on_cancel: Callable[[], None] | None = None,
 ) -> Callable[..., None]:
     """To be used for functions that need a threaded progressbar.
 
@@ -1245,7 +1260,7 @@ def progress(
                 try:
                     f.close()
                 except Exception:
-                    pass
+                    logging.debug('Closing the cancelled command failed', exc_info=True)
 
             if not err:
                 thread.win.emit(-1)
@@ -1677,7 +1692,7 @@ class ListButtons(QVBoxLayout):
 
     def setEnabled(self, value):
         [w.setEnabled(value) for w in self.widgets]
-        super(ListButtons, self).setEnabled(value)
+        super().setEnabled(value)
 
     def removeClicked(self):
         self.removeSignal.emit()
@@ -1795,7 +1810,7 @@ class ArtworkLabel(QGraphicsView):
     clicked = pyqtSignal(name='clicked')
 
     def __init__(self, *args, **kwargs):
-        super(ArtworkLabel, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
         # Roles, not a copy of the palette, so a change of theme shows.
         self.setBackgroundRole(QPalette.ColorRole.Window)
@@ -1830,18 +1845,18 @@ class ArtworkLabel(QGraphicsView):
     def dropEvent(self, event):
         mime = event.mimeData()
         if mime.hasUrls():
-            filenames = [str(z.toString()) for z in mime.urls()]
+            filenames = [url.toLocalFile() or url.toString() for url in mime.urls()]
             self.newImages.emit(filenames)
-        super(ArtworkLabel, self).dropEvent(event)
+        super().dropEvent(event)
 
     def mousePressEvent(self, event):
-        super(ArtworkLabel, self).mousePressEvent(event)
+        super().mousePressEvent(event)
         if event.buttons() == Qt.MouseButton.LeftButton:
             self.clicked.emit()
 
     def resizeEvent(self, event=None):
         if event is not None:
-            super(ArtworkLabel, self).resizeEvent(event)
+            super().resizeEvent(event)
         if self._svg.isVisible():
             item = self._svg
         else:
@@ -2366,8 +2381,14 @@ class PicWidget(QWidget):
             try:
                 with open(filename, 'wb') as f:
                     f.write(self.images[self.currentImage]['data'])
-            except EnvironmentError:
-                logging.error(QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s"), filename, exc_info=True)
+            except OSError as e:
+                logging.error(
+                    QT_TRANSLATE_NOOP('Messages', "Couldn't write the cover to %s: %s"),
+                    filename,
+                    messages.reason(e),
+                    exc_info=e,
+                    extra={'expected': True},
+                )
 
     def setNone(self):
         self.label.setFrameStyle(QFrame.Shape.Box)
@@ -2417,10 +2438,20 @@ class PicWidget(QWidget):
             image = QImage()
             try:
                 data = urlopen(filename)
-            except ValueError, RetrievalError:
+            except (ValueError, RetrievalError) as url_error:
                 try:
-                    data = open(filename, 'rb').read()
-                except EnvironmentError:
+                    with open(filename, 'rb') as f:
+                        data = f.read()
+                except OSError as e:
+                    # For a web address, why it couldn't be fetched.
+                    error = url_error if isinstance(url_error, RetrievalError) else e
+                    logging.error(
+                        QT_TRANSLATE_NOOP('Messages', "Couldn't read the cover %s: %s"),
+                        filename,
+                        messages.reason(error),
+                        exc_info=e,
+                        extra={'expected': True},
+                    )
                     continue
 
             if image.loadFromData(data):
@@ -2512,7 +2543,7 @@ class ProgressWin(QDialog):
     canceled = pyqtSignal(name='canceled')
 
     def __init__(
-        self, parent: Optional[QObject] = None, maximum: int = 100, progresstext: str = '', showcancel: bool = True
+        self, parent: QObject | None = None, maximum: int = 100, progresstext: str = '', showcancel: bool = True
     ) -> None:
         QDialog.__init__(self, parent)
         self._infunc = False
@@ -2591,7 +2622,7 @@ class ProgressWin(QDialog):
     def closeEvent(self, event):
         if hasattr(self, '_timer'):
             self._timer.stop()
-        super(ProgressWin, self).closeEvent(event)
+        super().closeEvent(event)
 
     @property
     def value(self) -> int:
@@ -2716,7 +2747,7 @@ class PuddleDock(QDockWidget):
 
 class PuddleHeader(QHeaderView):
     def __init__(self, orientation=Qt.Orientation.Horizontal, parent=None):
-        super(PuddleHeader, self).__init__(orientation, parent)
+        super().__init__(orientation, parent)
 
         self.setSortIndicatorShown(True)
         self.setSortIndicator(0, Qt.SortOrder.AscendingOrder)
@@ -2758,7 +2789,7 @@ class PuddleHeader(QHeaderView):
         menu.exec(event.globalPos())
 
 
-class PuddleStatus(object):
+class PuddleStatus:
     _status = {}
 
     def __init__(self):
@@ -2832,7 +2863,7 @@ class PuddleThread(QThread):
     stop = None
     finish_at_quit = False
 
-    def __init__(self, command: Callable[[], Any], parent: Optional[QObject] = None) -> None:
+    def __init__(self, command: Callable[[], Any], parent: QObject | None = None) -> None:
         QThread.__init__(self, parent)
         self.finished.connect(self._finish)
         self.command = command
@@ -2857,7 +2888,7 @@ class PuddleThread(QThread):
         self.threadfinished.emit(self.retval)
 
 
-def wait_for(thread: QThread, timeout: Optional[float] = None) -> bool:
+def wait_for(thread: QThread, timeout: float | None = None) -> bool:
     """Returns once thread has finished, or after timeout seconds. The
     window's events run meanwhile, as processEvents() runs them, but the
     wait uses no CPU. True if the thread isn't running when it returns.

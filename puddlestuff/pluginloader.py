@@ -5,14 +5,15 @@ import os
 import re
 import sys
 import traceback
-from os.path import exists
 from importlib import import_module
+from os.path import exists
 
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout
 
+from . import messages
 from . import plugins as plugins_package
-from .constants import FUNCTIONS, TAGSOURCE, PLUGINDIR, DIALOGS, MUSICLIBS, MODULES, FUNCTIONS_NO_PREVIEW
+from .constants import DIALOGS, FUNCTIONS, FUNCTIONS_NO_PREVIEW, MODULES, MUSICLIBS, PLUGINDIR, TAGSOURCE
 from .puddleobjects import PuddleConfig, settings_not_saved, winsettings
 from .translations import translate
 
@@ -30,7 +31,8 @@ PROPERTIES = [NAME, AUTHOR, DESC, PT_VERSION, VERSION]
 
 FAILED, LOADED, OFF = 'failed', 'loaded', 'off'
 # What the last load_plugins did with each plugin it found, by folder:
-# (name, OFF | LOADED | FAILED, the traceback of a failure or '').
+# (name, OFF | LOADED | FAILED, a failure's traceback, or its reason when the
+# user can put it right, or '').
 states = {}
 
 
@@ -81,8 +83,19 @@ def get_plugins(plugindir):
             settings_not_saved(plugindir, error)
             return []
     infos = []
+    try:
+        modules = os.listdir(plugindir)
+    except OSError as error:
+        logging.warning(
+            QT_TRANSLATE_NOOP('Messages', "Couldn't read the plugin folder %s: %s"),
+            plugindir,
+            error.strerror,
+            exc_info=True,
+            extra={'expected': True},
+        )
+        return []
     bundled = os.listdir(os.path.dirname(plugins_package.__file__))
-    for module in os.listdir(plugindir):
+    for module in modules:
         if plugindir == PLUGINDIR and module in bundled:
             logging.warning(
                 QT_TRANSLATE_NOOP(
@@ -158,9 +171,13 @@ def load_plugins(plugins=None, parent=None):
                 modules.append(module)
                 states[folder] = (plugin[NAME], LOADED, '')
             except Exception as e:
-                states[folder] = (plugin[NAME], FAILED, traceback.format_exc())
+                states[folder] = (plugin[NAME], FAILED, str(e) if messages.expected(e) else traceback.format_exc())
                 logging.warning(
-                    QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'), plugin[NAME], e, exc_info=True
+                    QT_TRANSLATE_NOOP('Messages', 'Plugin %s not loaded: %s'),
+                    plugin[NAME],
+                    e,
+                    exc_info=True,
+                    extra={'expected': messages.expected(e)},
                 )
         else:
             states[folder] = (plugin[NAME], OFF, '')
@@ -180,7 +197,7 @@ def load_plugins(plugins=None, parent=None):
 
 class InfoWidget(QLabel):
     def __init__(self, parent=None):
-        super(InfoWidget, self).__init__(parent)
+        super().__init__(parent)
         self.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         self.setWordWrap(True)
 
@@ -201,7 +218,7 @@ class InfoWidget(QLabel):
 
 class PluginConfig(QDialog):
     def __init__(self, parent=None):
-        super(PluginConfig, self).__init__(parent)
+        super().__init__(parent)
         winsettings('pluginconfig', self)
         self._listbox = QListWidget()
         info_display = InfoWidget()

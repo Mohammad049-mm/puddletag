@@ -27,9 +27,11 @@ from puddlestuff import loadshortcuts as ls
 from puddlestuff.helperwin import AutonumberDialog
 from puddlestuff.mainwin.tagsources import SimpleDialog
 from puddlestuff.masstag.dialogs import MassTagEdit, MassTagWindow, MTProfileEdit, TSProfileEdit
-from test_extended_tags import add_field, colour, edit_field, opened as opened_window, row_of
+from test_extended_tags import add_field, colour, edit_field, row_of
+from test_extended_tags import opened as opened_window
 from test_launcher import session_log, start
-from test_mass_tagging import button, click_item, opened as opened_modal
+from test_mass_tagging import button, click_item
+from test_mass_tagging import opened as opened_modal
 from test_preferences import buddy, edit_cell, find_box
 
 pytestmark = pytest.mark.ui
@@ -760,7 +762,7 @@ def test_confirmations_from_2_5_0_are_kept(upgraded, mainwin, user, make_audio, 
     assert boxes == {
         'Confirm when exiting preview mode.': False,
         'Confirm when moving files to the trash.': True,
-        'Confirm when unsaved changes in the Tag Panel or Extended Tags would be lost.': True,
+        'Confirm when unsaved changes in the Tag Panel, Artwork or Extended Tags would be lost.': True,
     }
     assert dialogs.calls == []
     assert mainwin._table.model().taginfo[0]['artist'] == ['Artist']
