@@ -6,18 +6,13 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from itertools import chain
-from xml.dom import Node, minidom
-from xml.sax.saxutils import escape
+
+from PyQt6.QtCore import QT_TRANSLATE_NOOP
+from xml.dom import minidom, Node
 
 from puddlestuff.audioinfo import IMAGETYPES, get_mime, strlength
 from puddlestuff.constants import CHECKBOX, COMBO
-from puddlestuff.tagsources import (
-    RetrievalError,
-    find_id,
-    parse_searchstring,
-    urlopen,
-    write_log,
-)
+from puddlestuff.tagsources import find_id, write_log, RetrievalError, urlopen, parse_searchstring
 from puddlestuff.util import isempty, translate
 
 SERVER = 'https://musicbrainz.org/ws/2/'
@@ -41,14 +36,16 @@ ARTIST_KEYS = {
 }
 
 ALBUM_KEYS = ARTIST_KEYS.copy()
-ALBUM_KEYS.update({
-    'name': 'album',
-    'id': ALBUMID_FIELD,
-    'type': 'album_type',
-    'xml:ext': '#xml:ext',
-    'title': 'album',
-    'track-count': '__numtracks',
-})
+ALBUM_KEYS.update(
+    {
+        'name': 'album',
+        'id': ALBUMID_FIELD,
+        'type': 'album_type',
+        'xml:ext': '#xml:ext',
+        'title': 'album',
+        'track-count': '__numtracks',
+    }
+)
 
 TRACK_KEYS = {
     'id': 'mbrainz_track_id',
@@ -66,17 +63,19 @@ ORIG = 2
 imagetypes = dict(reversed(i) for i in enumerate(IMAGETYPES))
 
 mb_imagetypes = {
-    "Front": "Cover (Front)",
-    "Back": "Cover (Back)",
-    "Other": "Other",
+    'Front': 'Cover (Front)',
+    'Back': 'Cover (Back)',
+    'Other': 'Other',
 }
 
 
 def children_to_text(node):
-    if istext(node): return
+    if istext(node):
+        return
     info = dict(list(node.attributes.items()))
     for ch in node.childNodes:
-        if istext(ch): continue
+        if istext(ch):
+            continue
         key = ch.tagName
         if key not in info:
             info[key] = node_to_text(ch)
@@ -86,8 +85,7 @@ def children_to_text(node):
 
 
 def convert_dict(d, fm):
-    return {fm.get(k, k): v for k, v in d.items() if
-                not isempty(v)}
+    return dict((fm.get(k, k), v) for k, v in d.items() if not isempty(v))
 
 
 def istext(node):
@@ -142,8 +140,7 @@ def parse_artist_credit(node):
     if not artists:
         return {}
 
-    artist = ''.join(z['artist']['name'] + z.get('joinphrase', '')
-                     for z in artists)
+    artist = ''.join(z['artist']['name'] + z.get('joinphrase', '') for z in artists)
     if len(artists) == 1:
         artist_id = artists[0]['artist']['id']
         return {
@@ -161,7 +158,7 @@ def parse_artist_credit(node):
 
 
 def parse_artist_relation(relations):
-    ret = defaultdict(list)
+    ret = defaultdict(lambda: [])
     for r in to_list(relations['relation']):
         field = r['type']
         desc = ''
@@ -172,7 +169,7 @@ def parse_artist_relation(relations):
             if not desc:
                 desc = r['artist']['name']
             else:
-                field = f'{desc} {field}'
+                field = '%s %s' % (desc, field)
                 desc = r['artist']['name']
         if desc and desc not in ret[field]:
             ret[field].append(desc)
@@ -180,27 +177,23 @@ def parse_artist_relation(relations):
 
 
 def parse_label_list(release_node):
-    labels = parse_node(release_node, 'label-info-list', 'label-info',
-                        'label')
+    labels = parse_node(release_node, 'label-info-list', 'label-info', 'label')
 
-    catalogs = [z['catalog-number'] for z in
-                parse_node(release_node, 'label-info-list', 'label-info', 'catalog-number')]
-    label_names = [z['label']['name'] for z in labels
-                   if 'label' in z and 'name' in z['label']]
-    label_ids = [z['label']['id'] for z in labels
-                 if 'label' in z and 'id' in z['label']]
+    catalogs = [
+        z['catalog-number'] for z in parse_node(release_node, 'label-info-list', 'label-info', 'catalog-number')
+    ]
+    label_names = [z['label']['name'] for z in labels if 'label' in z and 'name' in z['label']]
+    label_ids = [z['label']['id'] for z in labels if 'label' in z and 'id' in z['label']]
     return {
         'label': list(dict.fromkeys(label_names)),
         'mbrainz_label_id': list(dict.fromkeys(label_ids)),
-        'catalognumber': catalogs
+        'catalognumber': catalogs,
     }
 
 
 def parse_medium_list(r_node):
-    lists = [z for z in r_node.childNodes
-             if getattr(z, 'tagName', '') == 'medium-list']
-    count = sum(1 for l in lists for z in l.childNodes
-                if getattr(z, 'tagName', '') == 'medium')
+    lists = [z for z in r_node.childNodes if getattr(z, 'tagName', '') == 'medium-list']
+    count = sum(1 for l in lists for z in l.childNodes if getattr(z, 'tagName', '') == 'medium')
     if not count:
         return {}
 
@@ -209,8 +202,7 @@ def parse_medium_list(r_node):
 
 def parse_node(node, header_tag, sub_tag, check_tag):
     ret = []
-    nodes = [z for z in node.childNodes if
-             getattr(z, "tagName", '') == header_tag]
+    nodes = [z for z in node.childNodes if getattr(z, 'tagName', '') == header_tag]
     for node in nodes:
         header = children_to_text(node)
         for ch in node.getElementsByTagName(sub_tag):
@@ -225,7 +217,7 @@ def parse_node(node, header_tag, sub_tag, check_tag):
 
 
 def parse_recording_relation(relations):
-    info = defaultdict(list)
+    info = defaultdict(lambda: [])
 
     for relation in to_list(relations['relation']):
         recording = relation['recording']
@@ -234,7 +226,8 @@ def parse_recording_relation(relations):
         if 'artist-credit' in recording:
             desc = ''.join(
                 cr['artist']['name'] + cr.get('joinphrase', '')
-                for cr in to_list(recording['artist-credit']['name-credit']))
+                for cr in to_list(recording['artist-credit']['name-credit'])
+            )
 
         if 'title' in recording:
             if desc:
@@ -260,15 +253,15 @@ def parse_release(node):
             del info[k]
 
     if 'disambiguation' in info:
-        info['album'] = "{} ({})".format(info['album'], info['disambiguation'])
-        del (info['disambiguation'])
+        info['album'] = '%s (%s)' % (info['album'], info['disambiguation'])
+        del info['disambiguation']
 
     tracks = []
     for medium in node.getElementsByTagName('medium'):
         disc = children_to_text(medium)
-        disc = convert_dict({'discnumber': disc.get('position'),
-                             'format': disc.get('format'),
-                             'mbrainz_medium_id': disc.get('id')}, {})
+        disc = convert_dict(
+            {'discnumber': disc.get('position'), 'format': disc.get('format'), 'mbrainz_medium_id': disc.get('id')}, {}
+        )
         for track in parse_track_list(medium):
             track.update(disc)
             tracks.append(track)
@@ -290,15 +283,16 @@ def parse_track_list(node):
 
         feat = to_list(track['artist-credit']['name-credit']) if 'artist-credit' in track else []
         if feat:
-            names = [(z['artist']['name'], z.get('joinphrase', ''))
-                     for z in feat]
+            names = [(z['artist']['name'], z.get('joinphrase', '')) for z in feat]
 
-            track['artist'] = ''.join('{}{}'.format(*a) for a in names)
+            track['artist'] = ''.join('%s%s' % a for a in names)
             track['mbrainz_artist_id'] = [z['artist']['id'] for z in feat]
 
         for k, v in list(track.items()):
-            if not isinstance(track[k], (str, list)) or isinstance(v, list) and not isinstance(v[0], str):
-                del (track[k])
+            if not isinstance(track[k], (str, list)):
+                del track[k]
+            elif isinstance(v, list) and not isinstance(v[0], str):
+                del track[k]
 
         if 'length' in track:
             track['length'] = strlength(int(track['length']) / 1000)
@@ -316,7 +310,8 @@ def parse_track_relation(relation):
 
 
 def rec_children_to_text(node):
-    if istext(node): return
+    if istext(node):
+        return
     info = dict(list(node.attributes.items()))
     for ch in node.childNodes:
         if istext(ch):
@@ -350,10 +345,11 @@ def mb_urlopen(url):
 
 
 def retrieve_album(album_id):
-    url = SERVER + 'release/' + album_id + \
-          '?inc=recordings+artist-credits+labels+isrcs+tags+ratings' \
-          '+artist-rels+recording-rels+release-rels+release-group-rels' \
-          '+url-rels+work-rels+recording-level-rels+work-level-rels'
+    url = (
+        SERVER + 'release/' + album_id + '?inc=recordings+artist-credits+labels+isrcs+tags+ratings'
+        '+artist-rels+recording-rels+release-rels+release-group-rels'
+        '+url-rels+work-rels+recording-level-rels+work-level-rels'
+    )
 
     data = mb_urlopen(url)
     return parse_album(data)
@@ -363,15 +359,14 @@ def retrieve_cover_links(album_id, extra=None):
     if extra is None:
         url = COVER_SERVER + 'release/' + album_id
     else:
-        url = f'{COVER_SERVER}release/{album_id}/{extra}'
-    write_log(translate('MusicBrainz', "Retrieving cover: {}").format(url))
+        url = '%srelease/%s/%s' % (COVER_SERVER, album_id, extra)
+    write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving cover: %s'), url)
     try:
         data = urlopen(url)
     except RetrievalError as e:
         if e.code == 404:
-            raise RetrievalError(translate("MusicBrainz",
-                                           "No images exist for this album."), 404)
-        raise
+            raise RetrievalError(translate('MusicBrainz', 'No images exist for this album.'), 404)
+        raise e
 
     if extra is None:
         return json.loads(data)
@@ -381,12 +376,12 @@ def retrieve_cover_links(album_id, extra=None):
 def retrieve_covers(cover_links, size=LARGE):
     ret = []
     for cover in cover_links['images']:
-        desc = cover.get('comment', "")
+        desc = cover.get('comment', '')
         cover_type = cover['types'][0]
         if cover_type in mb_imagetypes:
             cover_type = imagetypes[mb_imagetypes[cover_type]]
         else:
-            cover_type = imagetypes["Other"]
+            cover_type = imagetypes['Other']
         thumbnails = cover['thumbnails']
         if size == SMALL:
             image_url = thumbnails.get('250') or thumbnails['small']
@@ -395,16 +390,14 @@ def retrieve_covers(cover_links, size=LARGE):
         else:
             image_url = cover['image']
 
-        write_log(translate('MusicBrainz', "Retrieving image {}").format(image_url))
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieving image %s'), image_url)
         try:
             image_data = urlopen(image_url)
         except RetrievalError as e:
-            write_log(translate('MusicBrainz',
-                                "Error retrieving image: {}").format(str(e)))
+            write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving image: %s'), e)
             continue
 
-        ret.append({'desc': desc, 'mime': get_mime(image_data),
-                    "imagetype": cover_type, "data": image_data})
+        ret.append({'desc': desc, 'mime': get_mime(image_data), 'imagetype': cover_type, 'data': image_data})
 
     return ret
 
@@ -422,8 +415,7 @@ def retrieve_front_cover(album_id, size=ORIG):
 
 def search_album(album=None, artist=None, limit=25, offset=0, own=False):
     if own:
-        return SERVER + 'release/?query=' + urllib.parse.quote_plus(album) + \
-               '&limit=%d&offset=%d' % (limit, offset)
+        return SERVER + 'release/?query=' + urllib.parse.quote_plus(album) + '&limit=%d&offset=%d' % (limit, offset)
 
     if artist:
         query = 'artistname:' + urllib.parse.quote_plus(solr_escape(artist))
@@ -432,13 +424,11 @@ def search_album(album=None, artist=None, limit=25, offset=0, own=False):
         if isinstance(album, str):
             album = solr_escape(album)
         if artist:
-            query = 'release:' + urllib.parse.quote_plus(album) + \
-                    '%20AND%20' + query
+            query = 'release:' + urllib.parse.quote_plus(album) + '%20AND%20' + query
         else:
             query = 'release:' + urllib.parse.quote_plus(album)
 
-    return SERVER + 'release/?query=' + query.replace('%3A', '') + \
-           '&limit=%d&offset=%d' % (limit, offset)
+    return SERVER + 'release/?query=' + query.replace('%3A', '') + '&limit=%d&offset=%d' % (limit, offset)
 
 
 def to_list(v, arg=None):
@@ -450,56 +440,71 @@ def to_list(v, arg=None):
         return [v, arg] if arg is not None else [v]
 
 
-class MusicBrainz:
+class MusicBrainz(object):
     name = 'MusicBrainz'
 
     group_by = ['album', 'artist']
-    tooltip = translate('MusicBrainz', """<p>Enter search parameters here. If empty, the selected files are used.</p>
+    tooltip = translate(
+        'MusicBrainz',
+        """<p>Enter search parameters here. If empty, the selected files are used.</p>
         <ul><li><b>artist;album</b> searches for a specific artist/album pair.</li>
         <li>To list the albums of an artist leave off the album part, but keep the semicolon (eg. <b>Ratatat;</b>).</li>
         <li>For an album only leave off the artist part, as in <b>;Resurrection</b>.</li>
         <li><b>:a &lt;MusicBrainz Artist ID&gt;</b> lists the albums of the artist with that MusicBrainz Artist ID.</li>
         <li><b>:b &lt;MusicBrainz Album ID&gt;</b> retrieves the album with that MusicBrainz Album ID.</li>
-        <li>Anything else is searched as an album title.</li></ul>""")
+        <li>Anything else is searched as an album title.</li></ul>""",
+    )
 
     def __init__(self):
-        super().__init__()
+        super(MusicBrainz, self).__init__()
         self.__image_size = ORIG
         self.__num_images = 0
         self.__get_images = True
 
         self.preferences = [
-            [translate('MusicBrainz', 'Retrieve Cover'), CHECKBOX, True],
-            [translate('MusicBrainz', 'Cover size to retrieve:'), COMBO,
-             [[translate('MusicBrainz', 'Small'),
-               translate('MusicBrainz', 'Large'),
-               translate('MusicBrainz', 'Original Size')], 2]],
-            [translate('MusicBrainz', 'Amount of images to retrieve:'), COMBO,
-             [[translate('MusicBrainz', 'Just the front cover'),
-               translate('MusicBrainz', 'All (can take a while)')], 0]],
+            [translate('MusicBrainz', 'Retrieve Cover'), CHECKBOX, True, 'Retrieve Cover'],
+            [
+                translate('MusicBrainz', 'Cover size to retrieve:'),
+                COMBO,
+                [
+                    [
+                        translate('MusicBrainz', 'Small'),
+                        translate('MusicBrainz', 'Large'),
+                        translate('MusicBrainz', 'Original Size'),
+                    ],
+                    2,
+                ],
+                'Cover size to retrieve:',
+            ],
+            [
+                translate('MusicBrainz', 'Amount of images to retrieve:'),
+                COMBO,
+                [
+                    [
+                        translate('MusicBrainz', 'Just the front cover'),
+                        translate('MusicBrainz', 'All (can take a while)'),
+                    ],
+                    0,
+                ],
+                'Amount of images to retrieve:',
+            ],
         ]
 
     def keyword_search(self, s):
         if s.startswith(':a'):
-            artist_id = s[len(':a'):].strip()
+            artist_id = s[len(':a') :].strip()
             try:
                 url = search_album('arid:' + artist_id, limit=100, own=True)
                 return parse_album_search(mb_urlopen(url))
             except RetrievalError as e:
-                msg = translate('MusicBrainz',
-                                "<b>Error:</b> While retrieving {}: {}"
-                                ).format(artist_id, escape(str(e)))
-                write_log(msg)
+                write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving %s: %s'), artist_id, e)
                 raise
         elif s.startswith(':b'):
-            r_id = s[len(':b'):].strip()
+            r_id = s[len(':b') :].strip()
             try:
                 return [self.retrieve(r_id)]
             except RetrievalError as e:
-                msg = translate('MusicBrainz',
-                                "<b>Error:</b> While retrieving Album ID {} ({})"
-                                ).format(r_id, escape(str(e)))
-                write_log(msg)
+                write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving Album ID %s (%s)'), r_id, e)
                 raise
         else:
             try:
@@ -519,30 +524,26 @@ class MusicBrainz:
             artist = 'Various Artists'
         elif artists:
             if hasattr(artists, 'items'):
-                artist = next(iter(artists.keys()))
+                artist = list(artists.keys())[0]
             else:
                 artist = artists[0]
 
         if not album and not artist:
             raise RetrievalError(translate('MusicBrainz', 'Album or Artist required.'))
 
-        write_log(f'Searching for {album}')
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Searching for %s'), album)
 
-        if hasattr(artists, "items"):
-            album_id = find_id(chain(*list(artists.values())), "mbrainz_album_id")
+        if hasattr(artists, 'items'):
+            album_id = find_id(chain(*list(artists.values())), 'mbrainz_album_id')
             if album_id:
                 try:
-                    write_log(translate('MusicBrainz',
-                                        "Found album id {} in tracks. Retrieving").format(album_id))
+                    write_log(QT_TRANSLATE_NOOP('Messages', 'Found album id %s in tracks. Retrieving'), album_id)
                     return [self.retrieve(album_id)]
                 except RetrievalError as e:
-                    msg = translate('MusicBrainz',
-                                    "<b>Error:</b> While retrieving Album ID {} ({})"
-                                    ).format(album_id, escape(str(e)))
-                    write_log(msg)
+                    write_log(QT_TRANSLATE_NOOP('Messages', 'Error: While retrieving Album ID %s (%s)'), album_id, e)
 
         xml = mb_urlopen(search_album(album, artist, limit))
-        write_log('Retrieved search results.')
+        write_log(QT_TRANSLATE_NOOP('Messages', 'Retrieved search results.'))
         return parse_album_search(xml)
 
     def retrieve(self, albuminfo):
@@ -565,11 +566,9 @@ class MusicBrainz:
                 if image:
                     return [image]
             else:
-                return retrieve_covers(retrieve_cover_links(album_id),
-                                       self.__image_size)
+                return retrieve_covers(retrieve_cover_links(album_id), self.__image_size)
         except RetrievalError as e:
-            write_log(translate('MusicBrainz',
-                                "Error retrieving image: {}").format(str(e)))
+            write_log(QT_TRANSLATE_NOOP('Messages', 'Error retrieving image: %s'), e)
             return []
 
     def applyPrefs(self, args):
