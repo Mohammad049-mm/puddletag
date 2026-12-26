@@ -50,14 +50,9 @@ from .audioinfo import encode_fn, tag_versions
 from .puddleobjects import fnmatch, natural_sort_key, safe_name
 from .translations import translate
 
-PATH = audioinfo.PATH
-DIRPATH = audioinfo.DIRPATH
-
-true = '1'
-false = '0'
-path = os.path
-
-D = decimal.Decimal
+# What the scripts' functions return for False and True.
+_FALSE = '0'
+_TRUE = '1'
 
 
 def _plain(value):
@@ -70,23 +65,14 @@ def _compare(op, text, text1):
         text, text1 = float(text), float(text1)
     except TypeError, ValueError:
         pass
-    return true if op(text, text1) else false
+    return _TRUE if op(text, text1) else _FALSE
 
 
 def add(text, text1):
     try:
-        return _plain(D(str(text)) + D(str(text1)))
+        return _plain(decimal.Decimal(str(text)) + decimal.Decimal(str(text1)))
     except decimal.InvalidOperation:
         return
-
-
-_padding = '0'
-
-
-def _pad(text, numlen):
-    if len(text) < numlen:
-        text = _padding * ((numlen - len(text)) // len(_padding)) + text
-    return text
 
 
 def autonumbering(r_tags, minimum=1, restart=False, padding=1, state=None):
@@ -105,12 +91,7 @@ def autonumbering(r_tags, minimum=1, restart=False, padding=1, state=None):
     else:
         counter = int(state.get('__counter', 1))
 
-    tracknum = str(minimum + counter - 1)
-
-    if padding > 1:
-        return _pad(tracknum, padding)
-    else:
-        return tracknum
+    return str(minimum + counter - 1).rjust(padding, '0')
 
 
 def check_truth(text):
@@ -126,6 +107,9 @@ def and_(text, text1):
 def caps(text):
     # Capitalizes the first letter of each word in string and
     # converts the rest to lower case.
+    # Not titleCase itself in the functions dict: $caps would take
+    # titleCase's other parameters too, and the Functions window, which lists
+    # each function with a docstring, would list Case conversion twice.
     return titleCase(text)
 
 
@@ -143,7 +127,7 @@ def caps3(text):
         start = re.search(r'\w', text, re.U).start(0)
     except AttributeError:
         return text
-    return text[:start] + text[start].upper() + text[start + 1 :].lower()
+    return f'{text[:start]}{text[start].upper()}{text[start + 1 :].lower()}'
 
 
 def ceiling(n_value):
@@ -160,11 +144,11 @@ def char(text):
 def div(n_numerator, n_divisor):
     if n_divisor == 0:
         raise FuncError(translate('Functions', 'Cannot divide by zero.'))
-    return _plain(D(n_numerator) / D(n_divisor))
+    return _plain(decimal.Decimal(n_numerator) / decimal.Decimal(n_divisor))
 
 
 def eql(text, text1):
-    return true if text == text1 else false
+    return _TRUE if text == text1 else _FALSE
 
 
 # Contributed by Stjujsckij Nickolaj
@@ -190,7 +174,7 @@ euc_jp, cp932, euc_jis_2004, shift_jis, johab, big5, big5hkscs, gb2312, gb18030,
 def filenametotag(m_tags, p_pattern):
     """Filename to Tag, File->Tag '$1'
     &Pattern, text"""
-    return findfunc.filenametotag(p_pattern, m_tags[PATH], True)
+    return findfunc.filenametotag(p_pattern, m_tags[audioinfo.PATH], True)
 
 
 def floor(n_value):
@@ -227,8 +211,8 @@ def hasformat(tags, p_pat, text=None):
     if text is None:
         text = tags.get(audioinfo.FILENAME, '')
     if findfunc.filenametotag(p_pat, text):
-        return true
-    return false
+        return _TRUE
+    return _FALSE
 
 
 def if_(text, text1, z):
@@ -263,9 +247,9 @@ def import_text(m_tags, p_pattern, r_tags):
 def isdigit(text):
     try:
         decimal.Decimal(text)
-        return true
+        return _TRUE
     except decimal.InvalidOperation:
-        return false
+        return _FALSE
 
 
 def left(text, n):
@@ -413,10 +397,8 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None, is_dir=False)
         state = {}
 
     tags = m_tags
-    tf = findfunc.parsefunc
-    path_join = os.path.join
 
-    path_seps, text = tf(pattern, tags, state=state, path_sep='/')
+    path_seps, text = findfunc.parsefunc(pattern, tags, state=state, path_sep='/')
 
     start_pos = 0
     new_dirs = []
@@ -440,7 +422,7 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None, is_dir=False)
     new_dirs = new_dirs[:1] + [d for d in new_dirs[1:] if d != '.']
 
     if os.path.isabs(pattern):
-        return add_extension('/' + '/'.join(map(safe_name, new_dirs)), tags, ext)
+        return add_extension(f'/{"/".join(map(safe_name, new_dirs))}', tags, ext)
     else:
         subdirs = new_dirs
         # One level up per folder made, not per separator: a folder left out
@@ -449,16 +431,16 @@ def tag_to_filename(pattern, m_tags, r_tags, ext=True, state=None, is_dir=False)
 
         dirpath = r_tags.dirpath
 
-        new_fn = encode_fn(path_join(*new_dirs))
+        new_fn = encode_fn(os.path.join(*new_dirs))
 
         if new_fn.startswith('./'):
-            return add_extension(path_join(dirpath, new_fn[len('./') :]), tags, ext)
+            return add_extension(os.path.join(dirpath, new_fn[len('./') :]), tags, ext)
         elif new_fn.startswith('../'):
             parent = dirpath
             while new_fn.startswith('../'):
                 parent = os.path.dirname(parent)
                 new_fn = new_fn[len('../') :]
-            return add_extension(path_join(parent, new_fn), tags, ext)
+            return add_extension(os.path.join(parent, new_fn), tags, ext)
         elif count and '..' not in subdirs:
             subdirs = dirpath.split('/')
             if count >= len(subdirs):
@@ -482,7 +464,8 @@ def add_extension(fn, tags, addext=None):
     if not addext:
         return fn
     else:
-        return fn + os.path.extsep + encode_fn(tags['__ext'])
+        # The s: an extension of two values stays an error, never a file name.
+        return f'{fn}{os.path.extsep}{encode_fn(tags["__ext"]):s}'
 
 
 def move(m_tags, p_pattern, r_tags, ext=True, state=None):
@@ -496,22 +479,21 @@ def move(m_tags, p_pattern, r_tags, ext=True, state=None):
 
 
 def mul(n_x, n_y):
-    D = decimal.Decimal
-    return _plain(D(n_x) * D(n_y))
+    return _plain(decimal.Decimal(n_x) * decimal.Decimal(n_y))
 
 
 def neql(text, text1):
     if text == text1:
-        return false
+        return _FALSE
     else:
-        return true
+        return _TRUE
 
 
 def not_(text):
-    return false if check_truth(text) else true
+    return _FALSE if check_truth(text) else _TRUE
 
 
-def num(text, n_len, add_sep=false):
+def num(text, n_len, add_sep=_FALSE):
     if not text:
         return ''
     n_len = int(n_len)
@@ -528,17 +510,17 @@ def num(text, n_len, add_sep=false):
     tracknum = tracknum.lstrip('0')
 
     if total and check_truth(add_sep):
-        return '%s/%s' % (tracknum.zfill(n_len), total)
+        return f'{tracknum.zfill(n_len)}/{total}'
     else:
         return tracknum.zfill(n_len)
 
 
 def odd(n_number):
-    return true if (n_number % 2 != 0) else false
+    return _TRUE if (n_number % 2 != 0) else _FALSE
 
 
 def or_(text, text1):
-    return true if (check_truth(text) or check_truth(text1)) else false
+    return _TRUE if (check_truth(text) or check_truth(text1)) else _FALSE
 
 
 def rand():
@@ -549,21 +531,17 @@ def rand():
 
 def _round(n_value):
     # The docs promise x.5 rounds up; round() would round half to even.
-    return str(n_value.quantize(D(1), rounding=decimal.ROUND_HALF_UP))
+    return str(n_value.quantize(decimal.Decimal(1), rounding=decimal.ROUND_HALF_UP))
 
 
 def re_escape(rex, chars=r'^$[]\+*?.(){},|'):
     escaped = ''
     for ch in rex:
         if ch in chars:
-            escaped = escaped + '\\' + ch
+            escaped += f'\\{ch}'
         else:
-            escaped = escaped + ch
+            escaped += ch
     return escaped
-
-
-def pat_escape(p_pat):
-    return re_escape(p_pat, '$%\\')
 
 
 def remove_fields():
@@ -601,7 +579,7 @@ def replace(text, word, replaceword, matchcase=False, whole=False, chars=None):
         chars = r'\,\.\(\) \!\[\]'
 
     if whole:
-        pat = re.compile(r'(?<![^%s])%s(?![^%s])' % (chars, word, chars), matchcase)
+        pat = re.compile(rf'(?<![^{chars}]){word}(?![^{chars}])', matchcase)
     else:
         pat = re.compile(word, matchcase)
 
@@ -761,7 +739,7 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
         extension = '.jpg'
         for form in 'gif', 'png':
             if form in mime.lower():
-                extension = '.' + form
+                extension = f'.{form}'
 
         new_state['img_mime'] = mime
         new_state['img_counter'] = str(i + 1)
@@ -772,13 +750,13 @@ def save_artwork(m_tags, pattern, r_tags, state=None, write=True):
 
         if data not in state['artwork_data']:
             state['artwork_data'].add(data)
-        elif path.exists(fn):
+        elif os.path.exists(fn):
             continue
 
-        name = path.splitext(fn)[0]
+        name = os.path.splitext(fn)[0]
         i = 1
-        while path.exists(fn):
-            fn = name + '_' + str(i) + extension
+        while os.path.exists(fn):
+            fn = f'{name}_{i}{extension}'
             i += 1
 
         if write:
@@ -845,7 +823,7 @@ def tag_dir(m_tags, pattern, r_tags, state=None):
     filename = tag_to_filename(pattern, m_tags, r_tags, False, state, True)
     if filename:
         state['tag_dir'].add(encode_fn(filename))
-        return {DIRPATH: filename}
+        return {audioinfo.DIRPATH: filename}
 
 
 def texttotag(tags, input_text, p_pattern, output, state=None):
@@ -857,9 +835,17 @@ def texttotag(tags, input_text, p_pattern, output, state=None):
     input_text = findfunc.parsefunc(input_text, tags, state=state)
     d = findfunc.tagtotag(p_pattern, input_text, tagpattern)
     if d:
-        for key in d:
-            output = output.replace('%' + str(key), pat_escape(str(d[key])))
-        return findfunc.parsefunc(output, tags, state=state)
+        # A mark stands for each token until parsefunc has read the output, so
+        # that nothing in the text is read as script. The longest number first:
+        # %10 starts with %1.
+        texts = {}
+        for mark, token in zip(findfunc.GROUP_MARKS, sorted(d, key=len, reverse=True)):
+            # parsefunc drops the space before an argument: the text's own stays
+            # outside the mark, so that $num(%2,2) still gives 05 for " 5".
+            texts[mark] = d[token].lstrip()
+            space = d[token].removesuffix(texts[mark])
+            output = output.replace(f'%{token}', f'{space}{mark}')
+        return findfunc.parsefunc(output, tags, state=state, extra=texts)
     return None
 
 

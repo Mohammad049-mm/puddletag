@@ -13,6 +13,22 @@ announces each new release.
 
 ## [Unreleased]
 
+### Added
+
+- WAV files open and save, with an ID3 tag as in AIFF files: most
+  players read it, some don't. The LIST INFO fields some programs
+  write instead aren't shown, and stay as they are. A folder you
+  already load lists its WAV files too; to leave them out, list the
+  kinds you want in Edit → Preferences → Tags → **Restrict incoming
+  files to** (#644).
+
+### Changed
+
+- For packagers: building puddletag needs setuptools 77 or later. Its
+  metadata moved from `setup.py` to `pyproject.toml`, so a patch to
+  `setup.py` has to move there too; `python3 setup.py install` still
+  works and installs the same files.
+
 ### Fixed
 
 - A cover added, changed or removed in the Artwork window is no longer
@@ -28,6 +44,11 @@ announces each new release.
   after an edit in an editor set to another encoding. It goes on without
   that file, keeps it with `.bad-` and the date added to its name, and
   names it in Messages.
+- Text to Tag puts the text a token stands for in its output as it is.
+  `%10` was read as `%1` and a 0, and a comma, a quote, a backslash, a
+  `%` or a `$` in the text as part of the script: `$upper(%1)` gave
+  `EARTH` for `Earth, Wind & Fire`, and `A$AP(Rocky)` stopped the action
+  with an error.
 
 ## [3.0.0] - 2026-12-24
 

@@ -1,3 +1,4 @@
+import os
 from collections import defaultdict
 from copy import deepcopy
 from functools import partial
@@ -8,33 +9,24 @@ from mutagen.aiff import _IFFID3, AIFF
 from mutagen.dsdiff import DSDIFF
 from mutagen.dsf import DSF
 from mutagen.id3 import APIC, PairedTextFrame, TextFrame, TimeStampTextFrame, UrlFrame
+from mutagen.wave import WAVE, _WaveFile
 
 from . import util
 from ._compatid3 import CompatID3, update_to_v23
 from .constants import DEFAULT_COVER, MODES
 from .util import (
-    FILENAME,
-    PATH,
     CaselessDict,
-    MockTag,
-    cover_info,
-    del_deco,
     fn_hash,
     get_mime,
     get_total,
     getdeco,
     info_to_dict,
     isempty,
-    keys_deco,
-    parse_image,
     set_total,
     setdeco,
-    str_filesize,
     unicode_list,
     usertags,
 )
-
-TagBase = MockTag
 
 
 # Placed here to prohibit the circular import from tag_versions.
@@ -49,7 +41,7 @@ def handle(audio):
     methods. Some frames will also have a 'frames' attributes.
     """
 
-    # See the comment in for 'Tag.__tags' in 'Tag.__init__' for more info.
+    # See the docstring of 'Tag' in 'tag_factory' for more info.
     handlers = defaultdict(lambda: [])
 
     for frame in audio.values():
@@ -351,7 +343,7 @@ def userurl_handler(frames):
     for frame in frames:
         frame.get_value = get_factory(get_url, frame)
         frame.set_value = set_factory(set_url, frame)
-        d['www:' + frame.desc] = frame
+        d[f'www:{frame.desc}'] = frame
     return d
 
 
@@ -404,7 +396,7 @@ def create_comment(desc, value):
     frame = id3.COMM(encoding, 'XXX', desc, value)
     frame.get_value = lambda: get_text(frame)
     frame.set_value = partial(set_text, frame)
-    return {'comment:' + frame.desc: frame}
+    return {f'comment:{frame.desc}': frame}
 
 
 def set_commentattrs(frame):
@@ -419,7 +411,7 @@ def comment_handler(frames):
         if not frame.desc and 'comment' not in d:
             d['comment'] = frame
         else:
-            d['comment:' + frame.desc] = frame
+            d[f'comment:{frame.desc}'] = frame
     return d
 
 
@@ -527,7 +519,7 @@ def create_ufid(key, value):
     frame = id3.UFID(owner, value)
     frame.get_value = partial(get_ufid, frame)
     frame.set_value = partial(set_ufid, frame)
-    return {'ufid:' + frame.owner: frame}
+    return {f'ufid:{frame.owner}': frame}
 
 
 def set_ufid(frame, value):
@@ -554,7 +546,7 @@ def ufid_handler(frames):
             continue
         frame.get_value = get_factory(get_ufid, frame)
         frame.set_value = set_factory(set_ufid, frame)
-        d['ufid:' + frame.owner] = frame
+        d[f'ufid:{frame.owner}'] = frame
     return d
 
 
@@ -584,7 +576,7 @@ def create_rgain(key, value):
     frame.get_value = get_factory(get_rgain, frame)
     frame.set_value = set_factory(set_rgain, frame)
 
-    return {'rgain:' + desc: frame}
+    return {f'rgain:{desc}': frame}
 
 
 def set_rgain(frame, value):
@@ -606,7 +598,7 @@ def rgain_handler(frames):
     for f in frames:
         f.get_value = get_factory(get_rgain, f)
         f.set_value = set_factory(set_rgain, f)
-        d['rgain:' + f.desc] = f
+        d[f'rgain:{f.desc}'] = f
     return d
 
 
@@ -662,7 +654,7 @@ def get_uslt(frames):
         ret = getattr(f, attr, '')
         return ret if isinstance(ret, str) else str(ret, 'utf8', 'replace')
 
-    ret = ['%s|%s|%s' % (text(frame, 'lang'), text(frame, 'desc'), text(frame, 'text')) for frame in frames]
+    ret = [f'{text(frame, "lang")}|{text(frame, "desc")}|{text(frame, "text")}' for frame in frames]
     return lambda: ret
 
 
@@ -781,6 +773,54 @@ class DSDIFFFileType(DSDIFF):
         return DSDIFF.load(self, filename, **kwargs)
 
 
+class WAVFileType(WAVE):
+    """See ID3 class."""
+
+    @staticmethod
+    def score(filename, fileobj, header):
+        # mutagen 1.48.1 takes every RIFF file for a WAV, a WebP picture too.
+        return 2 * (header[:4] == b'RIFF' and header[8:12] == b'WAVE')
+
+    def load(self, filename, **kwargs):
+        super().load(filename, **kwargs)
+        if self.info.bitrate:
+            # The header of a WAV written to a pipe gives no real size.
+            longest = os.path.getsize(self.filename) * 8 / self.info.bitrate
+            self.info.length = min(self.info.length, longest)
+
+
+def _fit_sizes(filename):
+    """Sets the sizes in a WAV's headers to what the file holds: mutagen
+    adds the tag at the end they give, and doesn't find it again when that
+    isn't the file's end. ffmpeg writes no size to a pipe, a recording may be
+    cut short, and some programs leave out the byte after an odd-sized chunk.
+    Raises, with nothing written, when the tag would land in the sound."""
+    with open(filename, 'rb+') as f:
+        wav = _WaveFile(f)
+        root, last = wav.root, wav.root.subchunks()[-1]
+        size = f.seek(0, os.SEEK_END)
+        end = last.offset + last.size
+        if end > size:
+            fits = last.id in ('data', 'id3') or end == size + 1
+        else:
+            # What follows the end the header gives, such as an ID3v1 tag, stays.
+            fits = end == size or 'id3' in wav or (last.data_size and end == root.offset + root.size)
+        if not fits:
+            raise OSError(None, 'its header gives wrong sizes, so the tag would land in its sound', filename)
+        if end > size:
+            last.data_size = size - last.data_offset
+            if last.data_size % 2:
+                f.write(b'\0')
+                size += 1
+            f.seek(last.offset + 4)
+            last.write_size()
+            end = size
+        if end == size:
+            root.data_size = size - 8
+            f.seek(4)
+            root.write_size()
+
+
 def _save_v23(tags, filename):
     """Save a copy of tags converted to ID3v2.3: mutagen writes frames as
     they are, and only update_to_v23 turns TDRC into TYER and so on."""
@@ -791,60 +831,21 @@ def _save_v23(tags, filename):
 
 
 def tag_factory(id3_filetype):
-    class Tag(TagBase):
-        IMAGETAGS = (util.MIMETYPE, util.DESCRIPTION, util.DATA, util.IMAGETYPE)
-        mapping = {}
-        revmapping = {}
+    class Tag(util.FormatTag):
+        """Each value in _tags is a mutagen.id3.Frame with two methods more:
+        get_value returns its values as a list of text, and set_value takes
+        such a list, or one text, and parses it into the frame.
 
-        def __init__(self, filename=None):
-            self.__images = []
-
-            self.__tags = CaselessDict()  # Used as storage.
-            # Each key as the is the field as used by puddletag, eg. 'artist'
-            # Each value contains an mutagen.id3.Frame object
-            # that have two methods, get_value and set_value.
-            # get_value returns the value stored by the frame as
-            # text/unicode list.
-            # set_value should take text/unicode list in parse it into
-            # it understands.
-
-            # When saving the frame stored will be used. If it has a 'frames'
-            # attributes, those frames will be used instead.
-
-            util.MockTag.__init__(self, filename)
-
-        @property
-        def filepath(self):
-            return util.MockTag.get_filepath(self)
-
-        @filepath.setter
-        def filepath(self, val):
-            self.__tags.update(util.MockTag.set_filepath(self, val))
-
-        @property
-        def images(self):
-            return self.__images
-
-        @images.setter
-        def images(self, images):
-            if images:
-                self.__images = [parse_image(i, self.IMAGETAGS) for i in images]
-            else:
-                self.__images = []
-            cover_info(images, self.__tags)
+        A save writes that frame, or those in its frames attribute if it has
+        one."""
 
         @property
         def info(self):
             info = self.mut_obj.info
-            fileinfo = [
-                ('Path', self[PATH]),
-                ('Size', str_filesize(int(self.size))),
-                ('Filename', self[FILENAME]),
-                ('Modified', self.modified),
-            ]
+            fileinfo = self._file_rows()
             try:
-                version = self.mut_obj.tags.version
-                version = ('ID3 Version', 'ID3v%d.%d' % version[:2])
+                major, minor = self.mut_obj.tags.version[:2]
+                version = ('ID3 Version', f'ID3v{major}.{minor}')
             except AttributeError:
                 version = ('ID3 Version', 'No tags in file.')
             fileinfo.append(version)
@@ -855,8 +856,10 @@ def tag_factory(id3_filetype):
                 mpginfo = [('Type', 'DSDIFF')]
             elif isinstance(self.mut_obj, AIFFFileType):
                 mpginfo = [('Type', 'AIFF')]
+            elif isinstance(self.mut_obj, WAVFileType):
+                mpginfo = [('Type', 'WAV')]
             elif isinstance(self.mut_obj, ID3FileType):
-                mpginfo = [('Version', 'MPEG %i Layer %i' % (info.version, info.layer))]
+                mpginfo = [('Version', f'MPEG {info.version} Layer {info.layer}')]
             else:
                 mpginfo = []
 
@@ -882,28 +885,13 @@ def tag_factory(id3_filetype):
 
             return [('File', fileinfo), (mpginfo[0][0], mpginfo)]
 
-        def __contains__(self, key):
-            if key == '__image':
-                return bool(self.images)
-
-            elif key == '__total':
-                try:
-                    return bool(get_total(self))
-                except KeyError, ValueError:
-                    return False
-
-            if self.revmapping:
-                key = self.revmapping.get(key, key)
-
-            return key in self.__tags
-
         def __deepcopy__(self, memo=None):
             cls = Tag()
             tags = CaselessDict()
             frames = []
             [
                 frames.append(frame) if not hasattr(frame, 'frames') else frames.extend(frame.frames)
-                for key, frame in self.__tags.items()
+                for key, frame in self._tags.items()
                 if not key.startswith('__')
             ]
             funcs = []
@@ -921,21 +909,12 @@ def tag_factory(id3_filetype):
                     frame.get_value = get_value
                 if set_value is not None:
                     frame.set_value = set_value
-            for key, value in self.__tags.items():
+            for key, value in self._tags.items():
                 if key not in tags:
                     tags[key] = deepcopy(value)
             cls.set_fundamentals(tags, self.mut_obj, deepcopy(self.images))
             cls.filepath = self.filepath
             return cls
-
-        @del_deco
-        def __delitem__(self, key):
-            if key == '__image':
-                self.images = []
-            elif key.startswith('__'):
-                return
-            else:
-                del self.__tags[key]
 
         @getdeco
         def __getitem__(self, key):
@@ -947,16 +926,16 @@ def tag_factory(id3_filetype):
                 elif key == '__total':
                     return get_total(self)
                 else:
-                    return self.__tags[key]
+                    return self._tags[key]
             elif not isinstance(key, str):
-                return self.__tags[key]
+                return self._tags[key]
             else:
-                return self.__tags[key].get_value()
+                return self._tags[key].get_value()
 
         @setdeco
         def __setitem__(self, key, value):
             if not isinstance(key, str):
-                self.__tags[key] = value
+                self._tags[key] = value
                 return
             if key.startswith('__'):
                 if key == '__image':
@@ -978,48 +957,38 @@ def tag_factory(id3_filetype):
                 # 1 or 0, as Picard and Mp3tag write TCMP and MP4's flags read.
                 value = [{'no': '0', 'yes': '1'}.get(v.strip().lower(), v) for v in value]
 
-            if key in self.__tags:
-                self.__tags[key].set_value(value)
+            if key in self._tags:
+                self._tags[key].set_value(value)
             else:
                 if key in write_frames:
-                    self.__tags.update(write_frames[key](value))
+                    self._tags.update(write_frames[key](value))
                 elif key == 'comment':
                     frame = {'comment': create_comment('', value)['comment:']}
-                    self.__tags.update(frame)
+                    self._tags.update(frame)
                 elif key.startswith('comment:'):
-                    self.__tags.update(create_comment(key[len('comment:') :], value))
+                    self._tags.update(create_comment(key[len('comment:') :], value))
                 elif key.startswith('www:'):
-                    self.__tags.update(create_userurl(key, value))
+                    self._tags.update(create_userurl(key, value))
                 elif key.startswith('ufid:'):
-                    self.__tags.update(create_ufid(key, value))
+                    self._tags.update(create_ufid(key, value))
                 elif key.startswith('rgain:'):
-                    self.__tags.update(create_rgain(key, value))
+                    self._tags.update(create_rgain(key, value))
                 else:
-                    self.__tags.update(create_usertext(key, value))
-
-        def delete(self):
-            self.mut_obj.delete()
-            for key in self.usertags:
-                del self.__tags[self.revmapping.get(key, key)]
-            self.images = []
-
-        @keys_deco
-        def keys(self):
-            return list(self.__tags.keys())
+                    self._tags.update(create_usertext(key, value))
 
         def link(self, filename):
             """Links the audio, filename
             returns self if successful, None otherwise."""
-            self.__images = []
+            self._images = []
             # Linked again (by the Tag Tools), it holds what the file holds.
-            self.__tags = CaselessDict()
+            self._tags = CaselessDict()
             tags, audio = self.load(filename, id3_filetype)
             if audio is None:
                 return
 
             if audio.tags:  # Not empty
                 audio.tags.update_to_v24()
-                self.__tags.update(handle(audio))
+                self._tags.update(handle(audio))
 
                 # Get the image data.
                 apics = audio.tags.getall('APIC')
@@ -1030,20 +999,21 @@ def tag_factory(id3_filetype):
             else:
                 self.images = []  # __num_images is 0 without a tag too
 
-            self.__tags.update(tags)
-            self.__tags.update(info_to_dict(audio.info))
+            self._tags.update(tags)
+            self._tags.update(info_to_dict(audio.info))
 
             if self.ext.lower() == 'mp3':
-                self.__tags['__filetype'] = 'MP3'
+                self._tags['__filetype'] = 'MP3'
             else:
-                self.__tags['__filetype'] = 'ID3'
+                self._tags['__filetype'] = 'ID3'
 
-            self.set_attrs(ATTRIBUTES, self.__tags)
+            self.set_attrs(ATTRIBUTES, self._tags)
 
             try:
-                self.__tags['__tag_read'] = 'ID3v%s.%s' % audio.tags.version[:2]
+                major, minor = audio.tags.version[:2]
+                self._tags['__tag_read'] = f'ID3v{major}.{minor}'
             except AttributeError:
-                self.__tags['__tag_read'] = ''
+                self._tags['__tag_read'] = ''
             self.mut_obj = audio
             # A frame whose values another frame shows (TXXX:YEAR, under
             # year) is shown too.
@@ -1074,9 +1044,9 @@ def tag_factory(id3_filetype):
             audio.update(hashes)
 
             old_apics = [z for z in audio if z.startswith('APIC')]
-            if self.__images:
+            if self._images:
                 newimages = []
-                for image in [_f for _f in map(pic_to_bin, self.__images) if _f]:
+                for image in [_f for _f in map(pic_to_bin, self._images) if _f]:
                     i = 0
                     while image.HashKey in newimages:
                         i += 1
@@ -1098,23 +1068,14 @@ def tag_factory(id3_filetype):
             v1 = v1_option if v1 is None else v1
             v2 = v2_option if v2 is None else v2
 
-            if id3_filetype is AIFFFileType:
+            if id3_filetype is not ID3FileType:
+                # The tag is in a chunk, and there's no ID3v1 tag.
+                if id3_filetype is WAVFileType:
+                    _fit_sizes(self.filepath)
                 if v2 == 3:
-                    _save_v23(audio.tags, self.filepath)  # AIFF doesn't support id3v1
+                    _save_v23(audio.tags, self.filepath)
                 else:
-                    audio.tags.save()  # AIFF doesn't support id3v1
-
-            elif id3_filetype is DSFFileType:
-                if v2 == 3:
-                    _save_v23(audio.tags, self.filepath)  # DSF doesn't support id3v1
-                else:
-                    audio.tags.save()  # DSF doesn't support id3v1
-
-            elif id3_filetype is DSDIFFFileType:
-                if v2 == 3:
-                    _save_v23(audio.tags, self.filepath)  # DSDIFF doesn't support id3v1
-                else:
-                    audio.tags.save()  # DSDIFF doesn't support id3v1
+                    audio.tags.save()
             else:
                 if v2 == 4:
                     audio.tags.update_to_v24()
@@ -1126,7 +1087,7 @@ def tag_factory(id3_filetype):
                     c.update_to_v23()
                     c.save(v1=v1, v2_version=3)
 
-            self.__tags['__tag_read'] = 'ID3v2.4' if v2 == 4 else 'ID3v2.3'
+            self._tags['__tag_read'] = 'ID3v2.4' if v2 == 4 else 'ID3v2.3'
             self.update_tag_list()
             self._originaltags = list(hashes)
 
@@ -1134,12 +1095,12 @@ def tag_factory(id3_filetype):
             """The frames of the fields puddletag shows, by hash key: the only
             ones a save may remove, when their field is gone."""
             frames = []
-            for frame in usertags(self.__tags).values():
+            for frame in usertags(self._tags).values():
                 frames.extend(getattr(frame, 'frames', [frame]))
             return dict((frame.HashKey, frame) for frame in frames)
 
         def set_fundamentals(self, tags, mut_obj, images=None):
-            self.__tags = tags
+            self._tags = tags
             self.mut_obj = mut_obj
             if images:
                 self.images = images
@@ -1160,16 +1121,16 @@ def tag_factory(id3_filetype):
                 raise
 
         def update_tag_list(self):
-            tag = self.__tags['__tag_read']
+            tag = self._tags['__tag_read']
             known_v2 = tag if (tag and tag.startswith('ID3v2')) else None
             l = tag_versions.tags_in_file(self.filepath, known_v2=known_v2)
             if l:
                 if tag and tag in l:
                     l.remove(tag)
                     l.insert(0, tag)
-                self.__tags['__tag'] = ', '.join(l)
+                self._tags['__tag'] = ', '.join(l)
             else:
-                self.__tags['__tag'] = tag
+                self._tags['__tag'] = tag
 
     return Tag
 
@@ -1185,3 +1146,4 @@ filetypes = [
 filetypes.append((AIFFFileType, tag_factory(AIFFFileType), 'ID3', 'aiff'))
 filetypes.append((DSFFileType, tag_factory(DSFFileType), 'ID3', 'dsf'))
 filetypes.append((DSDIFFFileType, tag_factory(DSDIFFFileType), 'ID3', 'dff'))
+filetypes.append((WAVFileType, tag_factory(WAVFileType), 'ID3', 'wav'))

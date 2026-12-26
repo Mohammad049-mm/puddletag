@@ -16,7 +16,7 @@ desc = translate(
 
 <br /><br />Features include: Batch editing of tags, renaming files using tags, retrieving tags from filenames, using Actions to automate repetitive tasks, importing your music library and loads of other awesome stuff. <br /><br />
 
-Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF and DSDIFF files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma). <br /><br />
+Supported formats: ID3v1, ID3v2 (mp3, and in AIFF, DSF, DSDIFF and WAV files), MP4 (mp4, m4a, etc.), VorbisComments (ogg, opus, flac), APEv2 (Musepack mpc, Monkey's Audio ape, WavPack wv) and Windows Media (wma). <br /><br />
 
 Visit the puddletag website (<a href="https://docs.puddletag.net">https://docs.puddletag.net</a>) for help and updates.<br /><br />
 &copy; 2008-2026 concentricpuddle and the puddletag developers <br />
@@ -111,7 +111,7 @@ class AboutPuddletag(QDialog):
         self.setWindowTitle(translate('About', 'About puddletag'))
         icon = QLabel()
         icon.setPixmap(QPixmap('icons:appicon.svg').scaled(48, 48))
-        lib_versions = '<br />'.join(['%s: %s' % (lib, version) for (lib, version) in versions().items()])
+        lib_versions = '<br />'.join([f'{lib}: {version}' for (lib, version) in versions().items()])
 
         if changeset:
             version = translate('About', '<h2>puddletag {}</h2>Changeset {}').format(version_string, changeset)

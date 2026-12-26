@@ -28,6 +28,7 @@ FORMATS = {
     'mpc': 'APEv2',
     'ogg': 'VorbisComment',
     'opus': 'VorbisComment',
+    'wav': 'ID3v2.4',
     'wma': 'ASF',
     'wv': 'APEv2',
 }
@@ -70,7 +71,7 @@ def test_length_past_an_hour():
 def test_bitrate(song):
     # "a string with kb/s appended as in '213 kb/s'"; __bitrate_num: "in
     # whole kb/s, as a number: 213 for '213 kb/s'"
-    assert song['__bitrate'] == '{} kb/s'.format(song['__bitrate_num'])
+    assert song['__bitrate'] == f'{song["__bitrate_num"]} kb/s'
 
 
 def test_bitrate_num(song):
@@ -81,7 +82,7 @@ def test_sizes(song):
     size = os.path.getsize(song['__path'])
     assert song['__size'] == song['__file_size_bytes'] == str(size)
     assert re.fullmatch(r'\d+ KB', song['__file_size_kb'])
-    assert song['__file_size_mb'] == '{:.2f} MB'.format(size / 1024**2)  # "to two decimal places"
+    assert song['__file_size_mb'] == f'{size / 1024**2:.2f} MB'  # "to two decimal places"
     assert re.fullmatch(r'\d+(\.\d+)? (B|KB|MB|GB)', song['__file_size'])  # "human-readable"
 
 
@@ -112,6 +113,13 @@ def test_tags(song):
     assert re.fullmatch(r'puddletag v\d+\.\d+.*', song['__app'])  # "puddletag v0.10.4"
 
 
+@pytest.mark.parametrize('ext, name', [('flac', 'FLAC'), ('ogg', 'Ogg Vorbis'), ('opus', 'Ogg Opus')])
+def test_vorbiscomment_filetype(make_audio, tmp_path, ext, name):
+    # tags.txt, __filetype: "The format of the file."
+    tag = audioinfo.Tag(str(make_audio('song.' + ext, tmp_path, title='Song')))
+    assert tag['__filetype'] == name
+
+
 # The fields only some formats have (tags.txt, "Fields of some formats"),
 # and the ones each synthetic file has.
 FORMAT_ONLY = ['__albumgain', '__bitspersample', '__layer', '__md5sig', '__titlegain', '__vendorstring', '__version']
@@ -126,6 +134,7 @@ FORMAT_FIELDS = {
     'mpc': {'__version'},
     'ogg': {'__vendorstring'},
     'opus': {'__vendorstring'},
+    'wav': {'__bitspersample'},
     'wma': set(),
     'wv': {'__bitspersample', '__version'},
 }
@@ -163,14 +172,14 @@ def test_fields_of_some_formats(make_audio, tmp_path, ext):
     assert {field for field in FORMAT_ONLY if field in tag} == FORMAT_FIELDS[ext]
 
 
-@pytest.mark.parametrize('ext', ['aiff', 'ape', 'dff', 'dsf', 'flac', 'm4a', 'wv'])
+@pytest.mark.parametrize('ext', ['aiff', 'ape', 'dff', 'dsf', 'flac', 'm4a', 'wav', 'wv'])
 def test_bits_per_sample(make_audio, tmp_path, ext):
     # tags.txt: "The number of bits per sample the file's stream header gives:
-    # 16 for CD audio, 1 for DSD." Synthetic: AIFF is pcm_s16be; the APE
-    # fixture's header says 16; DSD is 1 bit; ffmpeg's FLAC is 16-bit; MP4's
-    # sample entry gives 16 for AAC; ffmpeg's WavPack encoder stores silence
-    # in fewer bits (8 today), so the test asks ffprobe, which reads the same
-    # stream.
+    # 16 for CD audio, 1 for DSD." Synthetic: AIFF is pcm_s16be and WAV
+    # pcm_s16le; the APE fixture's header says 16; DSD is 1 bit; ffmpeg's FLAC
+    # is 16-bit; MP4's sample entry gives 16 for AAC; ffmpeg's WavPack encoder
+    # stores silence in fewer bits (8 today), so the test asks ffprobe, which
+    # reads the same stream.
     path = make_audio('song.' + ext, tmp_path, title='Song')
     expected = ffprobe_bits(path) if ext == 'wv' else {'dff': '1', 'dsf': '1'}.get(ext, '16')
     assert audioinfo.Tag(str(path))['__bitspersample'] == expected
@@ -205,7 +214,7 @@ def test_md5_signature(make_audio, tmp_path):
     # tags.txt: "The MD5 signature of a FLAC file's audio, from its STREAMINFO
     # block, as 32 hexadecimal digits (as metaflac --show-md5sum prints it)."
     path = make_audio('song.flac', tmp_path, title='Song')
-    assert audioinfo.Tag(str(path))['__md5sig'] == '%032x' % mutagen.File(path).info.md5_signature
+    assert audioinfo.Tag(str(path))['__md5sig'] == f'{mutagen.File(path).info.md5_signature:032x}'
 
 
 def test_total_mp4(make_audio, tmp_path):
@@ -276,6 +285,25 @@ def test_info_panel(song):
     [(_, _), (_, rows)] = song.info
     rows = dict(rows)
     assert (rows['Frequency'], rows['Length']) == (song['__frequency'], song['__length'])
+
+
+def test_file_group(song):
+    # menus.txt, Properties: "Shows the first selected file's format
+    # information like filetype, version, etc."; tags.txt: __path "The
+    # absolute filename of a file including directories", __filename,
+    # __file_size "human-readable", __modified.
+    title, rows = song.info[0]
+    group = dict(rows)
+    group.pop('ID3 Version', None)  # the ID3 formats add it
+    assert (title, group) == (
+        'File',
+        {
+            'Filename': song['__filename'],
+            'Modified': song['__modified'],
+            'Path': song['__path'],
+            'Size': song['__file_size'],
+        },
+    )
 
 
 def test_link_file_info(make_audio, tmp_path):

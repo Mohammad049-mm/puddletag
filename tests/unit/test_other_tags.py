@@ -16,6 +16,14 @@ from puddlestuff.audioinfo import tag_versions
 from puddlestuff.findfunc import Function, apply_actions
 
 
+def ape_with_id3v1(make_audio):
+    """A Monkey's Audio file with an ID3v1 tag after its APEv2 one."""
+    path = make_audio('song.ape', title='Own title')
+    with open(path, 'ab') as f:
+        f.write(mutagen.id3.MakeID3v1({'TIT2': mutagen.id3.TIT2(encoding=3, text=['ID3 title'])}))
+    return path
+
+
 def mp3_with_apev2(make_audio):
     """An MP3 with ID3v2.4 and ID3v1 tags, as puddletag saves it, and an
     APEv2 tag before the ID3v1 one, which ends the file."""
@@ -38,13 +46,38 @@ def flac_with_id3(make_audio):
     return path
 
 
-FILES = {'mp3': mp3_with_apev2, 'flac': flac_with_id3}
+def ending_in_apev2(name):
+    """Makes a file with its format's own tag and an APEv2 tag at its end."""
+
+    def make(make_audio):
+        path = make_audio(name, title='Own title')
+        apev2 = mutagen.apev2.APEv2()
+        apev2.update({'Title': 'APE title'})
+        apev2.save(str(path))
+        return path
+
+    return make
+
+
+FILES = {
+    'ape': ape_with_id3v1,
+    'flac': flac_with_id3,
+    'm4a': ending_in_apev2('song.m4a'),
+    'mp3': mp3_with_apev2,
+    'wma': ending_in_apev2('song.wma'),
+}
 
 
 @pytest.mark.parametrize(
     'kind, tags',
-    [('mp3', ['ID3v2.4', 'ID3v1.1', 'APEv2']), ('flac', ['VorbisComment', 'ID3v2.4'])],
-    ids=['mp3', 'flac'],
+    [
+        ('ape', ['APEv2', 'ID3v1.1']),
+        ('flac', ['VorbisComment', 'ID3v2.4']),
+        ('m4a', ['MP4', 'APEv2']),
+        ('mp3', ['ID3v2.4', 'ID3v1.1', 'APEv2']),
+        ('wma', ['ASF', 'APEv2']),
+    ],
+    ids=['ape', 'flac', 'm4a', 'mp3', 'wma'],
 )
 def test_tag_lists_every_tag(make_audio, kind, tags):
     # tags.txt: "Comma-Separated list of tags found in file. Eg.
@@ -69,8 +102,8 @@ def test_stored_tags(make_audio, kind, tag, values):
 
 
 def test_remove_tag_leaves_the_apev2_tag(make_audio):
-    # menus.txt, Remove Tag: "For MP3, AIFF, DSF and DSDIFF files those are
-    # the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays".
+    # menus.txt, Remove Tag: "For MP3, AIFF, DSF, DSDIFF and WAV files those
+    # are the ID3 tags (ID3v2 and ID3v1); an APEv2 tag in an MP3 stays".
     path = mp3_with_apev2(make_audio)
     audioinfo.Tag(str(path)).delete()
     assert tag_versions.tags_in_file(str(path)) == ['APEv2']
