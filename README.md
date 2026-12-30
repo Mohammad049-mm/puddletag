@@ -28,15 +28,6 @@ After installing or launching puddletag:
 
 ---
 
-## 📦 Installation
-
-  ### Install AcoustID support:
-  
-   ```
-   
-   sudo dnf install python3-acoustid
-   
-   ```
 
 ###  Run from Source (Fedora, Debian/Ubuntu, Arch, etc.)
 
