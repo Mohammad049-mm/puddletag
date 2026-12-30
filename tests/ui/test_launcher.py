@@ -1071,6 +1071,59 @@ def test_copy_left_by_a_write_cut_short_is_named_at_start(tmp_path):
     assert shown['messages_open']
 
 
+NEXT_START = 'The theme picked in Preferences shows the next time you start puddletag'
+
+
+def test_theme_the_desktop_ignores_is_said_at_one_start_only(tmp_path):
+    # preferences.txt, Theme and Colours: "Where Qt can't change the colours while
+    # puddletag runs, they change the next time you start puddletag, and
+    # Messages says so." Synthetic: Dark, as picked on another desktop;
+    # offscreen, Qt ignores it.
+    PuddleConfig().set('colours', 'theme', 'dark')
+    shown, _ = start(tmp_path)
+    assert [text for level, text in shown['messages'] if level == 'WARNING'] == [NEXT_START]
+    assert shown['messages_open']
+    shown, _ = start(tmp_path)
+    assert [text for level, text in shown['messages'] if level == 'WARNING'] == []
+
+
+DARK_STEPS = """
+palette = QApplication.palette()
+print('DARK', palette.window().color().lightness() < palette.windowText().color().lightness())
+"""
+
+
+# Qt knows KDE's desktop and changes its colours when asked; it doesn't know
+# COSMIC, where it takes another start. Each start is (dark, warnings).
+@pytest.mark.parametrize(
+    ('desktop', 'session', 'starts'),
+    [
+        pytest.param('COSMIC', {}, [(False, [NEXT_START]), (True, [])], id='COSMIC'),
+        pytest.param('KDE', {'KDE_FULL_SESSION': 'true', 'KDE_SESSION_VERSION': '6'}, [(True, [])], id='KDE'),
+    ],
+)
+def test_dark_on_a_real_x_server(tmp_path, x_server, desktop, session, starts):
+    # preferences.txt, Theme and Colours: "**Light** and **Dark** take Qt's own light or
+    # dark colours instead, whatever your desktop's". Synthetic desktop
+    # sessions: the variables each sets, on a private X server.
+    PuddleConfig().set('colours', 'theme', 'dark')
+    unset = ('QT_QPA_PLATFORMTHEME', 'QT_STYLE_OVERRIDE', 'WAYLAND_DISPLAY')
+    env = {key: value for key, value in os.environ.items() if key not in unset}
+    env.update(
+        session,
+        DBUS_SESSION_BUS_ADDRESS='disabled:',
+        DISPLAY=x_server,
+        QT_QPA_PLATFORM='xcb',
+        THEN=DARK_STEPS,
+        XDG_CURRENT_DESKTOP=desktop,
+        XDG_SESSION_TYPE='x11',
+    )
+    for dark, warnings in starts:
+        shown, out = start(tmp_path, env=env)
+        assert f'DARK {dark}' in out.splitlines()
+        assert [text for level, text in shown['messages'] if level == 'WARNING'] == warnings
+
+
 DESKTOP_FILE_STEPS = "print('DESKTOP ' + QApplication.desktopFileName(), flush=True)"
 
 

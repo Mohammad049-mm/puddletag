@@ -28,9 +28,10 @@ tested on 3.15).
 
 Each start writes a log of every level to `~/.local/state/puddletag/`
 (Help → Messages shows it). A few tests also need ffmpeg, mpcenc,
-fpcalc, appstreamcli, desktop-file-validate and groff (on Debian and
-Ubuntu: `ffmpeg musepack-tools libchromaprint-tools appstream
-desktop-file-utils groff-base`); without them, those tests are skipped.
+fpcalc, appstreamcli, desktop-file-validate, groff and Xvfb (on Debian
+and Ubuntu: `ffmpeg musepack-tools libchromaprint-tools appstream
+desktop-file-utils groff-base xvfb`); without them, those tests are
+skipped.
 
 ## Running the tests
 
@@ -48,6 +49,12 @@ network, so they never touch your settings or your music. Most make
 their own audio files. Expected values come from the docs or from real
 reports, not from what the code happens to do; a known bug is a strict
 `xfail` that says what differs.
+
+`venv/bin/python tests/benchmark.py 20000` makes 20,000 silent files
+(1,000 without a number; `--covers` gives each a cover) and prints how
+long their folder takes to load, the memory a file takes and how long
+Select All takes. It never touches your settings or your music either.
+To see what a change does, run it a few times before and after.
 
 `make lint` runs codespell and ruff, both set up in `pyproject.toml`. A
 word that is right but flagged (a name, an ID3 frame) goes in

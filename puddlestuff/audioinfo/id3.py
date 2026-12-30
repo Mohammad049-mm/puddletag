@@ -912,7 +912,8 @@ def tag_factory(id3_filetype):
             for key, value in self._tags.items():
                 if key not in tags:
                     tags[key] = deepcopy(value)
-            cls.set_fundamentals(tags, self.mut_obj, deepcopy(self.images))
+            cls.set_fundamentals(tags)
+            self._give_covers(cls)
             cls.filepath = self.filepath
             return cls
 
@@ -1041,6 +1042,9 @@ def tag_factory(id3_filetype):
             hashes = self._shown_frames()
             # The frames it doesn't show, chapters or PRIV, stay.
             toremove = [z for z in self._originaltags if z in audio and z not in hashes and not z.startswith('APIC')]
+            # Until the save succeeds: if it fails, the next one removes what
+            # this one added.
+            self._originaltags = list({*self._originaltags, *hashes})
             audio.update(hashes)
 
             old_apics = [z for z in audio if z.startswith('APIC')]
@@ -1099,11 +1103,8 @@ def tag_factory(id3_filetype):
                 frames.extend(getattr(frame, 'frames', [frame]))
             return dict((frame.HashKey, frame) for frame in frames)
 
-        def set_fundamentals(self, tags, mut_obj, images=None):
+        def set_fundamentals(self, tags):
             self._tags = tags
-            self.mut_obj = mut_obj
-            if images:
-                self.images = images
             self._originaltags = list(tags.keys())
             self.set_attrs(ATTRIBUTES, tags)
 

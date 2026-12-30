@@ -301,6 +301,10 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
         <source>{}/{}</source>
         <translation>{}/{}</translation>
     </message>
+    <message>
+        <source>Can&apos;t read the covers</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Autonumbering Wizard</name>
@@ -440,6 +444,22 @@ Polish by &lt;b&gt;Tomasz &quot;Ludvick&quot; Niedzielski&lt;/b&gt;
     </message>
     <message>
         <source>&amp;Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Theme:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2545,6 +2565,10 @@ Chcete pokračovat?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Couldn&apos;t read %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Retrieving cover: %s</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2725,6 +2749,10 @@ Chcete pokračovat?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Couldn&apos;t read the covers of %s: %s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>puddletag stopped while it was writing %s: the file as it was before is kept as %s</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2766,6 +2794,14 @@ Chcete pokračovat?</translation>
     </message>
     <message>
         <source>%s is busy (%s): trying once more in a few seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The theme picked in Preferences shows the next time you start puddletag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qt %s can&apos;t show the theme picked in Preferences here; puddletag keeps its colours as they are</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3430,8 +3466,8 @@ Chcete pokračovat?</translation>
         <translation>Seznam skladeb</translation>
     </message>
     <message>
-        <source>Colours</source>
-        <translation>Barvy</translation>
+        <source>Theme and Colours</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Genres</source>
