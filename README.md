@@ -30,20 +30,15 @@ After installing or launching puddletag:
 
 ## 📦 Installation
 
-### Option 1: Fedora (RPM Package — Recommended)
-
-1. Download the latest **`.rpm`** package from the [Releases page](https://github.com/Mohammad049-mm/puddletag/releases).
-2. Install or upgrade using `dnf` (all required dependencies like Qt6 and `chromaprint-tools` are resolved automatically):
-   ```bash
-   sudo dnf install ./puddletag-*.x86_64.rpm
+  ### Install AcoustID support:
+  
    ```
-
-   *(Optional)* Install AcoustID support:
-   ```bash
+   
    sudo dnf install python3-acoustid
+   
    ```
 
-### Option 2: Run from Source (Fedora, Debian/Ubuntu, Arch, etc.)
+###  Run from Source (Fedora, Debian/Ubuntu, Arch, etc.)
 
 1. **Install the required dependencies:**
    - **Fedora:**
