@@ -1,3 +1,0 @@
-[console_scripts]
-spotapi = spotapi.cli:main
-spotapi-mcp = spotapi.mcp:main
