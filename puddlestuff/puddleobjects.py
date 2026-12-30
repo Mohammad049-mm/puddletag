@@ -48,7 +48,7 @@ from PyQt6.QtCore import (
     QTimer,
     pyqtSignal,
 )
-from PyQt6.QtGui import QAction, QIcon, QImage, QKeySequence, QPalette, QPixmap
+from PyQt6.QtGui import QAction, QIcon, QImage, QKeySequence, QPainter, QPalette, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtSvgWidgets import QGraphicsSvgItem
 from PyQt6.QtWidgets import (
@@ -2180,7 +2180,18 @@ class PicWidget(QWidget):
 
     def pasteImage(self):
         clipboard = QApplication.clipboard()
+        mimedata = clipboard.mimeData()
         image = clipboard.image()
+        if image.isNull() and mimedata and mimedata.hasUrls():
+            exts = ('.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif')
+            files = [
+                u.toLocalFile() for u in mimedata.urls() if u.isLocalFile() and u.toLocalFile().lower().endswith(exts)
+            ]
+            if files:
+                pics = self.loadPics(*files)
+                if pics:
+                    self.addImages(pics)
+                return
         if not image.isNull():
             data = None
             mimedata = clipboard.mimeData()
@@ -2190,7 +2201,16 @@ class PicWidget(QWidget):
                     if get_mime(raw) == mime and QImage.fromData(raw).size() == image.size():
                         data = raw
                         break
+            if data is not None and image.hasAlphaChannel():
+                data = None
             if data is None:
+                if image.hasAlphaChannel():
+                    clean_image = QImage(image.size(), QImage.Format.Format_RGB888)
+                    clean_image.fill(Qt.GlobalColor.white)
+                    painter = QPainter(clean_image)
+                    painter.drawImage(0, 0, image)
+                    painter.end()
+                    image = clean_image
                 ba = QByteArray()
                 buffer = QBuffer(ba)
                 buffer.open(QIODevice.OpenModeFlag.WriteOnly)
@@ -2448,6 +2468,25 @@ class PicWidget(QWidget):
                 )
                 continue
 
+            if not image.loadFromData(data):
+                try:
+                    import io
+
+                    from PIL import Image
+
+                    with Image.open(io.BytesIO(data)) as pil_img:
+                        if pil_img.mode in ('RGBA', 'LA') or (pil_img.mode == 'P' and 'transparency' in pil_img.info):
+                            bg = Image.new('RGB', pil_img.size, (255, 255, 255))
+                            bg.paste(pil_img.convert('RGBA'), mask=pil_img.convert('RGBA').split()[3])
+                            pil_img = bg
+                        elif pil_img.mode != 'RGB':
+                            pil_img = pil_img.convert('RGB')
+                        out = io.BytesIO()
+                        pil_img.save(out, format='PNG')
+                        data = out.getvalue()
+                except Exception:  # noqa: BLE001
+                    pass
+
             if image.loadFromData(data):
                 pic = {
                     'data': data,
@@ -2489,8 +2528,15 @@ class PicWidget(QWidget):
 
     def clipboardChange(self):
         """Test if clipboard has a valid image, and enable menu according it."""
-        image = QApplication.clipboard().image()
-        self.pastepic.setEnabled(not image.isNull())
+        clipboard = QApplication.clipboard()
+        image = clipboard.image()
+        has_img = not image.isNull()
+        if not has_img:
+            mimedata = clipboard.mimeData()
+            if mimedata and mimedata.hasUrls():
+                exts = ('.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif')
+                has_img = any(u.isLocalFile() and u.toLocalFile().lower().endswith(exts) for u in mimedata.urls())
+        self.pastepic.setEnabled(has_img)
 
 
 class PicWin(QDialog):

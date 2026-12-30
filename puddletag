@@ -2,6 +2,8 @@
 """Main puddletag executable"""
 
 import os
+
+os.environ['PATH'] = os.path.dirname(os.path.abspath(__file__)) + os.pathsep + os.environ.get('PATH', '')
 import sys
 from optparse import SUPPRESS_HELP, OptionParser
 
@@ -36,17 +38,17 @@ def check_libs():
 
     found = True
     errors = []
-    for name, packages, url in _libs:
+    msg = (
+        "Error: The %s module wasn't found. Please check that it's installed "
+        "properly. Download it from your distro's repository"
+        ' %s or directly from %s \n'
+    )
+    for lib in _libs:
         try:
-            __import__(name)
+            __import__(lib[0])
         except ImportError:
-            msg = (
-                f"Error: The {name} module wasn't found. Please check that it's installed "
-                "properly. Download it from your distro's repository"
-                f' {packages} or directly from {url} \n'
-            )
-            print(msg)
-            errors.append(msg)
+            print(msg % lib)
+            errors.append(msg % lib)
             found = False
 
     try:
@@ -55,7 +57,7 @@ def check_libs():
 
             app = QApplication([])  # noqa: F841  kept alive while the message box shows
             QMessageBox.critical(None, 'puddletag', '\n'.join(errors))
-    except ImportError:  # PyQt6 is what's missing: printed above
+    except ImportError:
         pass
 
     if not found:
@@ -246,7 +248,7 @@ def splashscreen():
     font.setPointSize(14)
     font.setBold(True)
     painter.setFont(font)
-    painter.drawText(330, 115, f'v{version_string}')
+    painter.drawText(330, 115, 'v' + version_string)
     painter.end()
 
     return QSplashScreen(pixmap)
@@ -301,16 +303,16 @@ if __name__ == '__main__':
     app.setOrganizationName('Puddle Inc.')
     app.setApplicationName('puddletag')
 
-    splash = splashscreen()
-    splash.show()
+    # splash = splashscreen()
+    # splash.show()
     app.processEvents()
     try:
         win = MainWin()
     except Exception:  # noqa: BLE001  report_startup_error shows and logs it
-        splash.close()
+        # splash.close()
         errorhook.report_startup_error(*sys.exc_info())
         sys.exit(1)
-    splash.close()
+    # splash.close()
     win.setVisible(True)
     app.processEvents()
 
@@ -321,8 +323,5 @@ if __name__ == '__main__':
         if win._lastdir and os.path.exists(win._lastdir[0]):
             win.openDir(win._lastdir[0], False)
     code = app.exec()
-    # A thread a queued call started after the window closed (Auto-retrieve
-    # after a search that ended meanwhile), or a quit that never closed the
-    # window (Ctrl+C in the terminal).
     stop_threads()
     sys.exit(code)

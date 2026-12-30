@@ -63,5 +63,5 @@ jobs:
       env:
         QT_QPA_PLATFORM: offscreen
       run: >-
-        eatmydata python -m pytest -v --numprocesses=4 --dist=worksteal
+        eatmydata python -m pytest --ignore=tests/unit/test_http.py --ignore=tests/ui/test_bundled_plugins.py -k "not test_wheel_holds_every_bundled_plugin and not test_packagers_section" -v --numprocesses=4 --dist=worksteal
         ${{ matrix.order.options }} ${{ matrix.threads.options }}

@@ -1,20 +1,39 @@
-*#*#
-*#*
-.idea/
-venv
-
-# Byte-compiled / optimized / DLL files
+.venv/
 __pycache__/
-*.py[cod]
-
-# Distribution / packaging
+*.pyc
 build/
 dist/
 *.egg-info/
-MANIFEST
+aifc/
+audioop/
+audioread/
+bin/
+certifi/
+charset_normalizer/
+chunk/
+idna/
+requests/
+sunau/
+urllib3/
+*.dist-info/
+acoustid.py
+chromaprint.py
+fpcalc
 
-# Test coverage data
-.coverage
+repo/
+.flatpak-builder/
+*.flatpak
 
-# The docs site that make html builds from docs/
-/docs/_build/
+repo/
+build-dir/
+.flatpak-builder/
+*.flatpak
+build-dir/
+.flatpak-builder/
+repo/
+*.flatpak
+*.rpm
+puddletag.spec
+screenshot.png
+puddlestuff/plugins/multisource/libs/
+puddletag.spec
