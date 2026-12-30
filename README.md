@@ -18,6 +18,9 @@ A customized fork of [puddletag](https://github.com/Mohammad049-mm/puddletag/tre
 ---
 
 ## 🚀 How to Activate MultiStream Tags
+``` bash
+pip install --user ytmusicapi spotapi
+```  
 
 After installing or launching puddletag:
 
