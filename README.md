@@ -27,27 +27,6 @@ After installing or launching puddletag:
 4. The new sources (**Apple Music / iTunes**, **YouTube Music**, **Deezer**, **Spotify**, and **LRCLIB**) will now be available under **Tag Sources** (and in *Preferences → Tag Sources* to configure cover sizes and options).
 ## Multisource Plugin (YouTube Music & Spotify)
 
-Damit das **Multisource-Plugin** funktioniert, müssen die benötigten Python-Bibliotheken (`ytmusicapi` und `spotapi`) lokal in den Plugin-Ordner installiert werden.
-
-### 1. Bei Ausführung direkt aus dem Quellcode
-Wechsle in das Hauptverzeichnis des Repositories und führe folgenden Befehl aus:
-
-```bash
-pip install --target=puddlestuff/plugins/multisource/libs ytmusicapi spotapi
-```
-
-### 2. Bei fest installiertem Puddletag (z. B. via RPM / Paketmanager)
-Kopiere den Ordner `puddlestuff/plugins/multisource` in dein lokales Plugin-Verzeichnis und installiere die Abhängigkeiten dort hinein:
-
-```bash
-mkdir -p ~/.local/share/puddletag/plugins
-cp -r puddlestuff/plugins/multisource ~/.local/share/puddletag/plugins/
-pip install --target=~/.local/share/puddletag/plugins/multisource/libs ytmusicapi spotapi
-```
-
-*(Hinweis: Falls `pip` auf neueren Linux-Systemen eine `externally-managed-environment`-Warnung ausgibt, ergänze den Befehl einfach um `--break-system-packages`.)*
-
----
 
 
 ###  Run from Source (Fedora, Debian/Ubuntu, Arch, etc.)
