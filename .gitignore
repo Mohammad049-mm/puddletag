@@ -37,3 +37,4 @@ puddletag.spec
 screenshot.png
 puddlestuff/plugins/multisource/libs/
 puddletag.spec
+.env
