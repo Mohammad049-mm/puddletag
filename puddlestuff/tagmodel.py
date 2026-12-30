@@ -7,6 +7,7 @@ from collections import defaultdict
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from copy import copy, deepcopy
+from itertools import groupby
 from os import path
 from subprocess import Popen
 
@@ -222,10 +223,41 @@ def has_typed_text(files=None):
 
 def model_tag(model, base=audioinfo.AbstractTag):
     class ModelTag(base):
+        _linking = False
+
         def __init__(self, *args, **kwargs):
             self.preview = CaselessDict()
             self.edited = None
             super().__init__(*args, **kwargs)
+
+        def link(self, filename):
+            # What the file has is no preview.
+            self._linking = True
+            try:
+                ret = super().link(filename)
+            finally:
+                self._linking = False
+            if self._digests is not None:
+                self.release_covers()
+            return ret
+
+        def save(self, *args, **kwargs):
+            super().save(*args, **kwargs)
+            if self._digests is not None:
+                self.release_covers()
+
+        def _file_class(self):
+            return base
+
+        def image_digests(self):
+            if model.previewMode and '__image' in self.preview:
+                return self.preview['__image']
+            return super().image_digests()
+
+        def read_images(self):
+            if model.previewMode and '__image' in self.preview:
+                return self.preview['__image']
+            return super().read_images()
 
         @property
         def images(self):
@@ -240,7 +272,7 @@ def model_tag(model, base=audioinfo.AbstractTag):
         def images(self, value):
             if not self.IMAGETAGS:
                 return
-            if model.previewMode:
+            if model.previewMode and not self._linking:
                 self.preview['__image'] = value
             else:
                 base.images.fset(self, value)
@@ -366,6 +398,14 @@ def model_tag(model, base=audioinfo.AbstractTag):
                 super().update(dictionary)
 
     return ModelTag
+
+
+def _load_tag(filename):
+    """gettag for the table, which keeps no covers in memory."""
+    tag = gettag(filename)
+    if tag is not None:
+        tag.release_covers()
+    return tag
 
 
 def _Tag(model):
@@ -873,7 +913,7 @@ class TagModel(QAbstractTableModel):
                 audio = self.taginfo[row]
                 tag = self.headerdata[index.column()][1]
                 val = self._toString(audio[tag])
-            except KeyError, IndexError:
+            except KeyError, IndexError, OSError:
                 return None
 
             if role == Qt.ItemDataRole.ToolTipRole:
@@ -923,9 +963,12 @@ class TagModel(QAbstractTableModel):
             tags['__image'] = audio['__image']
         except KeyError:
             pass
+        # What the undo writes differs from the file, then, even when the
+        # fields and the covers stayed (an ID3v1 tag removed).
+        tags['__tag'] = audio.get('__tag', '')
         if delete:
             with kept_copy(audio.filepath):
-                audio.delete()
+                (audio.delete if delete is True else delete)()
         self._addUndo(audio, tags)
 
     def flags(self, index):
@@ -955,11 +998,12 @@ class TagModel(QAbstractTableModel):
         self._prevhighlight = rows[::]
         rows.extend(nolight)
         taginfo = self.taginfo
+        colored = set(map(id, self._colored))
 
         def set_color(row):
             if row < len(taginfo):
                 if row in nolight:
-                    if taginfo[row] in self._colored:
+                    if id(taginfo[row]) in colored:
                         taginfo[row].color = 'highlight'
                     else:
                         taginfo[row].color = None
@@ -1064,19 +1108,11 @@ class TagModel(QAbstractTableModel):
             f.color = None
         for tag in tags:
             tag.color = 'highlight'
-        index = self.taginfo.index
-
-        def row_index(tag):
-            try:
-                return index(tag)
-            except ValueError:
-                return len(self.taginfo)
-
-        rows = list(map(row_index, tags + self._colored))
+        # A file the Filter hides, or no longer listed, has no row.
+        changed = set(map(id, tags + self._colored))
+        rows = [row for row, audio in enumerate(self.taginfo) if id(audio) in changed]
         if rows:
-            top = self.index(min(rows), 0)
-            bottom = self.index(max(rows), self.columnCount() - 1)
-            self.dataChanged.emit(top, bottom)
+            self.updateTable(rows)
         self._colored = tags
 
     def removeFolders(self, folders, v=True):
@@ -1084,13 +1120,8 @@ class TagModel(QAbstractTableModel):
             f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath not in folders and not tag.library]
         else:
             f = [i for i, tag in enumerate(self.taginfo) if tag.dirpath in folders and not tag.library]
-        while f:
-            try:
-                self.removeRows(f[0])
-                del f[0]
-                f = [z - 1 for z in f]
-            except IndexError:
-                break
+        for row in reversed(f):
+            self.removeRows(row)
 
     @pyqtSlot(int, result=bool)
     def removeRows(self, position, rows=1, index=QModelIndex()):
@@ -1180,11 +1211,16 @@ class TagModel(QAbstractTableModel):
         oldpath = audio.dirpath
 
         if self.previewMode:
+            # Covers: None is "the file's own", which aren't read for this.
             if temporary:
                 for field in tags:
                     if field not in audio._temp:
-                        audio._temp[field] = audio.get(field, '')
-            undo_val = dict([(tag, copy(audio[tag])) if tag in audio else (tag, []) for tag in tags])
+                        audio._temp[field] = audio.preview.get(field) if field == '__image' else audio.get(field, '')
+            undo_val = dict(
+                [(tag, copy(audio[tag])) if tag in audio else (tag, []) for tag in tags if tag != '__image']
+            )
+            if '__image' in tags:
+                undo_val['__image'] = copy(audio.preview.get('__image'))
             audio.update(tags)
             if undo:
                 if audio._temp:
@@ -1216,29 +1252,27 @@ class TagModel(QAbstractTableModel):
 
         rows is the rows that you want to change
         previews -> is the tags that are to be shown."""
+        if not rows or not self.previewMode:
+            return
         taginfo = self.taginfo
-        if rows and (not previews):
-            index = taginfo.index
-            tags = rows
-            previews = []
-            rows = []
-            for audio, preview in tags.items():
-                rows.append(index(audio))
-                previews.append(preview)
-        if not rows:
-            return
-        if not self.previewMode:
-            return
-        unsetrows = rows[len(previews) :]
-
-        if unsetrows:
-            self.unSetTestData(rows=unsetrows)
-        for row, preview in zip(rows, previews):
-            taginfo[row].preview.clear()
-            taginfo[row].update(preview)
-        firstindex = self.index(min(rows), 0)
-        lastindex = self.index(max(rows), self.columnCount() - 1)
-        self.dataChanged.emit(firstindex, lastindex)
+        if previews:
+            unsetrows = rows[len(previews) :]
+            if unsetrows:
+                self.unSetTestData(rows=unsetrows)
+            changes = zip([taginfo[row] for row in rows], previews)
+        else:
+            # Hidden by the Filter, loaded again or gone since: see undo().
+            loaded = {audio.filepath: audio for audio in taginfo + self._filtered}
+            changes = [(loaded[key.filepath], preview) for key, preview in rows.items() if key.filepath in loaded]
+            changed = {id(audio) for audio, preview in changes}
+            rows = [row for row, audio in enumerate(taginfo) if id(audio) in changed]
+        for audio, preview in changes:
+            audio.preview.clear()
+            audio.update(preview)
+        if rows:
+            firstindex = self.index(min(rows), 0)
+            lastindex = self.index(max(rows), self.columnCount() - 1)
+            self.dataChanged.emit(firstindex, lastindex)
         self.fileChanged.emit()
 
     def sort(self, column, order=Qt.SortOrder.DescendingOrder):
@@ -1326,7 +1360,8 @@ class TagModel(QAbstractTableModel):
             if self.previewMode:
                 audio.update(undo_tags)
                 for k, v in undo_tags.items():
-                    if v == [] and k in audio.preview:
+                    # Nothing was staged: [] for a field, None for covers, where [] is their staged removal.
+                    if v == (None if k == '__image' else []) and k in audio.preview:
                         del audio.preview[k]
             else:
                 try:
@@ -1653,12 +1688,9 @@ class TagTable(QTableView):
         if not self.selectedRows:
             raise IndexError
 
-        get_index = self.model().index
-        isselected = self.selectionModel().isSelected
-
         field_mapping = self.model().columns
         row = min(self.selectedRows)
-        fields = [field_mapping[c] for c in range(self.columnCount()) if isselected(get_index(row, c))]
+        fields = [field_mapping[c] for rows, columns in self._selectedRanges() if row in rows for c in columns]
 
         audio = self.model().taginfo[row]
 
@@ -1816,6 +1848,7 @@ class TagTable(QTableView):
         selected = [self.model().taginfo[row] for row in rows]
         curindex = self.currentIndex()
         last = max(rows) - len(rows) + 1, curindex.column()
+        self.clearSelection()  # or each row removed would be a change of selection
         for row in sorted(rows, reverse=True):
             self.model().removeRows(row)
         self.model().removeFromUndo(selected)
@@ -1851,6 +1884,7 @@ class TagTable(QTableView):
         curindex = self.currentIndex()
         last = max(selectedRows) - len(selectedRows) + 1, curindex.column()
         saved = self.saveSelection()
+        self.clearSelection()  # or each row removed would be a change of selection
         libtags = []
         deleted = []
         no_trash = {}  # disk -> [the first file's error, its files in table order]
@@ -2180,7 +2214,7 @@ class TagTable(QTableView):
                 for fname in filenames:
                     if cancel_event.is_set():
                         break
-                    tag = gettag(fname)
+                    tag = _load_tag(fname)
                     if tag is not None:
                         tags.append(tag)
                     yield None
@@ -2196,7 +2230,7 @@ class TagTable(QTableView):
                 def _read_tag(filename):
                     if cancel_event.is_set():
                         return None
-                    return gettag(filename)
+                    return _load_tag(filename)
 
                 try:
                     for _ in range(min(window_size, num_files)):
@@ -2461,7 +2495,7 @@ class TagTable(QTableView):
         return self.model().taginfo[row]
 
     def selectCurrentColumn(self):
-        if self.selectedIndexes():
+        if self.selectedRows:
             col = self.currentIndex().column()
             model = self.model()
             topLeft = model.index(0, col)
@@ -2510,13 +2544,43 @@ class TagTable(QTableView):
         Each key contains a list with the selected columns of that row.
 
         {} is returned if nothing is selected."""
-        x = {}
-        for z in self.selectedIndexes():
-            try:
-                x[z.row()].append(z.column())
-            except KeyError:
-                x[z.row()] = [z.column()]
-        return x
+        cells = {}
+        for rows, columns in self._selectedRanges():
+            for row in rows:
+                cells.setdefault(row, []).extend(columns)
+        return cells
+
+    def _selectedRanges(self):
+        """Yields the rows and the columns of each range of selected cells,
+        without the hidden ones: the cells selectedIndexes() gives, in its
+        order. That makes an index of each cell and asks the model for its
+        flags, which takes long for many rows."""
+        shown = [column for column in range(self.columnCount()) if not self.isColumnHidden(column)]
+        for cells in self.selectionModel().selection():
+            columns = [column for column in shown if cells.left() <= column <= cells.right()]
+            rows = range(cells.top(), cells.bottom() + 1)
+            if self.verticalHeader().sectionsHidden():
+                rows = [row for row in rows if not self.isRowHidden(row)]
+            if columns and rows:
+                yield rows, columns
+
+    def _cells(self, columns_of):
+        """The selection of these cells, {row: its columns}, in as few ranges
+        as it takes: Qt looks through every range for each cell it draws, and
+        compares each with each when the selection changes."""
+        index = self.model().index
+        selection = QItemSelection()
+        for columns, rows in groupby(range(self.rowCount()), columns_of.get):
+            rows = list(rows)
+            runs = []
+            for column in columns or ():
+                if runs and column == runs[-1][1] + 1:
+                    runs[-1][1] = column
+                else:
+                    runs.append([column, column])
+            for left, right in runs:
+                selection.select(index(rows[0], left), index(rows[-1], right))
+        return selection
 
     @property
     def selectedTags(self):
@@ -2575,13 +2639,13 @@ class TagTable(QTableView):
         selectedRows = set()
         selectedColumns = set()
 
-        indexes = self.selectedIndexes()
-        for z in indexes:
-            selectedRows.add(z.row())
-            selectedColumns.add(z.column())
-        self.selectedRows = sorted(list(selectedRows))
-        self.selectedColumns = sorted(list(selectedColumns))
-        if len(indexes) > 1 or indexes and self.selectedTags[0].filepath != self._loaded_file:
+        for rows, columns in self._selectedRanges():
+            selectedRows.update(rows)
+            selectedColumns.update(columns)
+        self.selectedRows = sorted(selectedRows)
+        self.selectedColumns = sorted(selectedColumns)
+        cells = len(selectedRows) * len(selectedColumns)
+        if cells > 1 or cells and self.selectedTags[0].filepath != self._loaded_file:
             self._loaded_file = None
 
         if self._select:
@@ -2607,9 +2671,10 @@ class TagTable(QTableView):
     def saveSelection(self):
         taginfo = self.model().taginfo
         fields = [field for title, field in self.model().headerdata]
-        filenames = defaultdict(lambda: set())
+        filenames = {}
         for row, columns in self.currentRowSelection().items():
-            filenames[taginfo[row].filepath] = set(fields[c] for c in columns)
+            # In the order they were clicked, each once: two columns can show the same field.
+            filenames[taginfo[row].filepath] = list(dict.fromkeys(fields[c] for c in columns))
         self.__savedSelection = filenames
         return filenames
 
@@ -2617,27 +2682,14 @@ class TagTable(QTableView):
         if data is None:
             data = self.__savedSelection
 
-        get_index = self.model().index
-        selection = QItemSelection()
-
-        def select_index(row, col):
-            model_index = get_index(row, col)
-            selection.select(model_index, model_index)
-
         columns = dict((field[1], i) for i, field in enumerate(self.model().headerdata))
-
+        cells = {}
         for row, fn in enumerate(z.filepath for z in self.model().taginfo):
-            selected_fields = data.get(fn)
-            if not selected_fields:
-                continue
-
-            for field in selected_fields:
-                column = columns.get(field)
-                if column is not None:
-                    select_index(row, column)
+            if fn in data:
+                cells[row] = [columns[field] for field in data[fn] if field in columns]
 
         self.selectionModel().clear()
-        self.selectionModel().select(selection, QItemSelectionModel.SelectionFlag.SelectCurrent)
+        self.selectionModel().select(self._cells(cells), QItemSelectionModel.SelectionFlag.SelectCurrent)
         self.model().highlight(self.selectedRows)
 
     def removeFolders(self, dirs, valid=True):
@@ -2647,7 +2699,12 @@ class TagTable(QTableView):
                 loaded = {tag.dirpath for tag in self.model().taginfo}
                 dirs = set(dirs).union(z for z in loaded if any(issubfolder(d, z, None) for d in dirs))
             self.dirs = list(set(self.dirs).difference(dirs))
-            self.model().removeFolders(dirs, valid)
+            self._select = False  # shown once, not for each row removed
+            try:
+                self.model().removeFolders(dirs, valid)
+            finally:
+                self._select = True
+            self.selectionChanged()
 
     def columns(self):
         """The user's columns and a header holding their order and the
@@ -2739,17 +2796,11 @@ class TagTable(QTableView):
     def selectDir(self, previous=False):
         model = self.model()
         modelindex = model.index
-        selection = QItemSelection()
-        merge = selection.merge
         taginfo = model.taginfo
 
         selected = defaultdict(lambda: [])
-        selected_rows = set()
-
-        for index in self.selectedIndexes():
-            if index.row() not in selected_rows:
-                selected[taginfo[index.row()].dirpath].append(index.column())
-                selected_rows.add(index.row())
+        for row, columns in self.currentRowSelection().items():
+            selected[taginfo[row].dirpath].append(columns[0])
 
         dirpaths = defaultdict(lambda: set())
 
@@ -2773,15 +2824,23 @@ class TagTable(QTableView):
                 for row in dirpaths[d]:
                     to_select[row] = columns[-1]
 
-        for row, column in to_select.items():
-            index = modelindex(row, column)
-            merge(QItemSelection(index, index), QItemSelectionModel.SelectionFlag.Select)
-
-        self.selectionModel().select(selection, QItemSelectionModel.SelectionFlag.Select)
+        cells = self._cells({row: [column] for row, column in to_select.items()})
+        self.selectionModel().select(cells, QItemSelectionModel.SelectionFlag.Select)
 
     def showProperties(self):
         f = self.selectedTags[0]
-        win = Properties(f.info, self.parentWidget())
+        try:
+            info = f.info
+        except OSError as e:
+            logging.error(
+                QT_TRANSLATE_NOOP('Messages', "Couldn't read %s: %s"),
+                f.filepath,
+                messages.reason(e),
+                exc_info=e,
+                extra={'expected': messages.expected(e)},
+            )
+            return
+        win = Properties(info, self.parentWidget())
         win.show()
 
     def setTestData(self, data):

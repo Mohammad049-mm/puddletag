@@ -217,7 +217,8 @@ def pic_to_bin(image):
     data = image[util.DATA]
     format = MIME_FORMATS.get(get_mime(data))
     if format is None:
-        return
+        # Not a kind MP4 has a number for, or damaged: the file keeps its own.
+        return data if isinstance(data, MP4Cover) else None
     return MP4Cover(data, format)
 
 
@@ -242,11 +243,10 @@ class Tag(util.FormatTag):
         cls.revmapping = self.revmapping
         cls.set_fundamentals(
             deepcopy(self._tags),
-            deepcopy(self.images),
-            self.mut_obj,
             deepcopy(self.__freeform),
             deepcopy(self.__errors),
         )
+        self._give_covers(cls)
         cls.set_attrs(ATTRIBUTES, cls._tags)
         cls.filetype = self.filetype
         cls.filepath = self.filepath
@@ -464,12 +464,10 @@ class Tag(util.FormatTag):
         audio.update(newtag)
         audio.save()
 
-    def set_fundamentals(self, tags, images, mut_obj, freeform=None, errors=None):
+    def set_fundamentals(self, tags, freeform=None, errors=None):
         self.__freeform = CaselessDict() if freeform is None else freeform
         self.__errors = {} if errors is None else errors
         self._tags = tags
-        self.mut_obj = mut_obj
-        self.images = images
 
 
 filetype = (MP4, Tag, 'MP4', ['m4a', 'mp4', 'm4v'])

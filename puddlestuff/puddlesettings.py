@@ -1,10 +1,14 @@
 import os
+import unicodedata
+from collections import Counter
 
 from PyQt6.QtCore import (
     QT_TRANSLATE_NOOP,
     QAbstractListModel,
+    QEvent,
     QItemSelection,
     QItemSelectionModel,
+    QLocale,
     QModelIndex,
     Qt,
     pyqtSignal,
@@ -32,7 +36,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from . import audioinfo, colours, confirmations, genres
+from . import audioinfo, colours, confirmations, genres, theme
 from .constants import TRANSDIR
 from .helperwin import RefusalLabel
 from .pluginloader import PluginConfig
@@ -42,6 +46,7 @@ from .puddleobjects import (
     PuddleConfig,
     create_buddy,
     get_languages,
+    language_locale,
     saved_language,
     savewinsize,
     settings_not_saved,
@@ -133,6 +138,40 @@ class SettingsLineEdit(QWidget):
         return self._desc, str(self._text.text())
 
 
+def language_name(code):
+    """What the language of a translation's code calls itself; the code
+    when it names no language."""
+    locale = language_locale(code)
+    if locale is None:
+        return code
+    # Qt's own name for es_ES is "español de España": the name most of the
+    # language's locales have leaves the country out.
+    names = Counter(
+        other.nativeLanguageName()
+        for other in QLocale.matchingLocales(locale.language(), locale.script(), QLocale.Country.AnyTerritory)
+    )
+    [(name, _)] = names.most_common(1)
+    # title(), unlike upper(), leaves Georgian's first letter as it is written;
+    # Qt 6.4 has no name at all for some languages, such as Latin.
+    return name[:1].title() + name[1:] or code
+
+
+def language_names(codes):
+    """(name, code) for each translation, in alphabetical order. Those with
+    the same name show their country too or, for the same country, their
+    code."""
+    places = {code: (language_name(code), QLocale(code).nativeTerritoryName()) for code in codes}
+    named = Counter(name for name, _ in places.values())
+    placed = Counter(places.values())
+    rows = []
+    for code, (name, country) in places.items():
+        if named[name] > 1:
+            name = f'{name} ({country if country and placed[name, country] == 1 else code})'
+        rows.append((name, code))
+    # Without the accents, Čeština sorts by its C, in every locale.
+    return sorted(rows, key=lambda row: unicodedata.normalize('NFD', row[0]).casefold())
+
+
 class GeneralSettings(QWidget):
     def __init__(self, controls, parent=None):
         QWidget.__init__(self, parent)
@@ -158,22 +197,15 @@ class GeneralSettings(QWidget):
         edit_sort_options = QPushButton(translate('GenSettings', '&Edit sort options'))
 
         self._lang_combo = QComboBox()
-        self._lang_combo.addItems([translate('GenSettings', '<Autodetect>'), translate('GenSettings', 'Default')])
-        self._lang_combo.setCurrentIndex(0)
+        self._lang_combo.addItem(translate('GenSettings', '<Autodetect>'), 'auto')
+        self._lang_combo.addItem(translate('GenSettings', 'Default'), 'default')
+        langs = get_languages([TRANSDIR])
+        for name, code in language_names(langs):
+            self._lang_combo.addItem(name, code)
 
         lang = PuddleConfig().get('main', 'lang', 'auto')
-        langs = get_languages([TRANSDIR])
-        self._lang_combo.addItems(list(langs))
-
-        # Default's text is translated with the window: row 1 stands for it
-        if lang == 'default':
-            self._lang_combo.setCurrentIndex(1)
-        elif lang != 'auto':
-            i = self._lang_combo.findText(lang, Qt.MatchFlag.MatchFixedString)
-            if i < 0:
-                i = self._lang_combo.findText(saved_language(lang, langs) or '', Qt.MatchFlag.MatchFixedString)
-            if i > 1:
-                self._lang_combo.setCurrentIndex(i)
+        row = self._lang_combo.findData(saved_language(lang, langs) or lang)
+        self._lang_combo.setCurrentIndex(max(row, 0))
 
         edit_sort_options.clicked.connect(self.editSortOptions)
 
@@ -212,13 +244,7 @@ class GeneralSettings(QWidget):
             previews.set_sort_options(self._sort_options)
             cparser.set('table', 'sortoptions', self._sort_options)
         if self._lang_combo.count() > 2:
-            index = self._lang_combo.currentIndex()
-            if index > 1:
-                cparser.set('main', 'lang', str(self._lang_combo.currentText()))
-            elif index == 0:
-                cparser.set('main', 'lang', 'auto')
-            elif index == 1:
-                cparser.set('main', 'lang', 'default')
+            cparser.set('main', 'lang', self._lang_combo.currentData())
 
         vals = dict([c.settingValue for c in self._controls])
         for c in controls:
@@ -555,10 +581,7 @@ class ColorEdit(QWidget):
         self._picked = {}  # row -> the colour picked in this window
         self._reset = set()  # rows put back to the theme's colour
         self.listbox = QTableWidget(0, 1, self)
-        colors = [
-            colours.saved(cparser, section, key) or colours.derived(kind, self.listbox.palette())
-            for section, key, kind in self.ROWS
-        ]
+        colors = [self._colour(cparser, row) for row in range(len(self.ROWS))]
 
         text = translate(
             'Colour Settings',
@@ -593,12 +616,48 @@ class ColorEdit(QWidget):
             lambda: self.default.setEnabled(self.listbox.currentRow() >= 0 and bool(self.listbox.selectedItems()))
         )
 
+        self._theme = QComboBox()
+        self._theme.addItem(translate('Colour Settings', 'System'), 'system')
+        self._theme.addItem(translate('Colour Settings', 'Light'), 'light')
+        self._theme.addItem(translate('Colour Settings', 'Dark'), 'dark')
+        self._theme.setCurrentIndex(self._theme.findData(theme.saved()))
+        self._theme.activated.connect(self._preview)
+        self._theme_before = None  # what Cancel goes back to, once one is picked
+
         vbox = QVBoxLayout()
+        vbox.addLayout(create_buddy(translate('Colour Settings', '&Theme:'), self._theme))
         vbox.addWidget(label)
         vbox.addWidget(self.listbox)
         vbox.addWidget(self.default)
         self.setLayout(vbox)
         self.listbox.cellDoubleClicked.connect(self.edit)
+        self.listbox.installEventFilter(self)
+
+    def _colour(self, cparser, row):
+        """The colour picked for the row, here or earlier; else the theme's."""
+        section, key, kind = self.ROWS[row]
+        if row in self._picked:
+            return self._picked[row]
+        picked = None if row in self._reset else colours.saved(cparser, section, key)
+        return picked or colours.derived(kind, self.listbox.palette())
+
+    def eventFilter(self, obj, event):
+        # Not changeEvent: the list gets its new palette after this widget does.
+        if event.type() == QEvent.Type.PaletteChange:
+            cparser = PuddleConfig()
+            for row in range(len(self.ROWS)):
+                self._paint(row, self._colour(cparser, row))
+        return super().eventFilter(obj, event)
+
+    def _preview(self):
+        if self._theme_before is None:
+            self._theme_before = theme.asked()
+        theme.preview(self._theme.currentData())
+
+    def cancelSettings(self):
+        if self._theme_before is not None:
+            theme.restore(self._theme_before)
+            self._theme_before = None
 
     def _paint(self, row, color):
         """The row on its colour, with the text in black or white where the
@@ -649,6 +708,12 @@ class ColorEdit(QWidget):
         model.selectionBackground = colours.saved(cparser, 'table', 'selected_color')
         model.previewBackground = colours.saved(cparser, 'table', 'preview_color')
 
+        if self._theme.currentData() != theme.saved():
+            theme.change(self._theme.currentData())
+        elif self._theme_before is not None:
+            theme.restore(self._theme.currentData())
+        self._theme_before = None  # kept: nothing for Cancel to put back
+
 
 SETTINGSWIN = 'settingsdialog'
 
@@ -666,7 +731,7 @@ class SettingsDialog(QDialog):
             (translate('Settings', 'Confirmations'), confirmations.Settings(), None),
             (translate('Settings', 'Mappings'), TagMappings(), None),
             (translate('Settings', 'Playlist'), Playlist(), None),
-            (translate('Settings', 'Colours'), ColorEdit(), status['table']),
+            (translate('Settings', 'Theme and Colours'), ColorEdit(), status['table']),
             (translate('Settings', 'Genres'), genres.Genres(status=status), None),
             (translate('Settings', 'Tags'), Tags(status=status), status['table']),
             (translate('Settings', 'Plugins'), PluginConfig(), None),
@@ -728,6 +793,10 @@ class SettingsDialog(QDialog):
             self.setMinimumWidth(self.sizeHint().width())
 
     def reject(self):
+        # Cancel, Esc and the close button, and the close() after OK.
+        for _, widget, _ in self._widgets.values():
+            if hasattr(widget, 'cancelSettings'):
+                widget.cancelSettings()
         savewinsize('settingswin', self)
         super().reject()
 

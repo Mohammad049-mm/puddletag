@@ -21,6 +21,11 @@ announces each new release.
   already load lists its WAV files too; to leave them out, list the
   kinds you want in Edit → Preferences → Tags → **Restrict incoming
   files to** (#644).
+- Edit → Preferences → Theme and Colours, called Colours before, has a
+  **Theme**: Light or Dark show puddletag in Qt's own light or dark
+  colours, whatever the desktop's or where puddletag didn't follow its dark
+  theme. System, the default, follows the desktop as before. Needs Qt 6.10
+  or later (#1047).
 
 ### Changed
 
@@ -32,9 +37,43 @@ announces each new release.
   requests (HTTP errors 503 and 429), as MusicBrainz does at times, is
   asked once more after a few seconds, before the search ends with that
   error.
+- Edit → Preferences → General lists the languages by their own names
+  (Deutsch, Français, Svenska) instead of their files' codes (`de`,
+  `fr`, `sv`).
+- puddletag no longer keeps the covers of the listed files in memory: 1,000
+  files with a cover of 150 KB each take about 30 MB instead of 180 MB. It
+  reads the covers from the file when the Artwork window or Extended Tags
+  shows them and when the file is saved. A cover another program changed
+  since the file was loaded is shown, and no longer written over. If the
+  file can't be read any more, the window says so and Messages says why.
+- Removing many files from the list, or moving them to the trash, takes
+  much less time: 500 of 1,000 files leave the list in 0.03 seconds
+  instead of 16.
+- Selecting many files is quicker: Select All on 20,000 files takes 0.3
+  seconds instead of 2.7, and each key typed in the pattern box with that
+  many selected no longer takes a second. Selecting all of them again
+  after sorting or filtering could freeze puddletag for minutes.
 
 ### Fixed
 
+- In Preview Mode, `<keep>` typed in the Tag Panel over other text could
+  change the files. If Preferences names the field with other capitals than
+  the files (`Artist`), Write Previews removed the field from them; in a
+  `__filename` field, it renamed the file.
+- After you unselected a folder in the Filesystem window, Save could write
+  what the Tag Panel showed to another file than the selected one.
+- Paste Onto Selection and Copy Selection go by the order you clicked the
+  cells in also after you sort, filter or refresh the files. Before, the
+  order was then random, and so were the fields the values went to.
+- Undo Last Clear brings back the previews that Clear Selected Cells
+  cleared, and works when the Filter hides one of the files.
+- Files opened, added or refreshed in Preview Mode were listed without
+  their covers, and writing any change to them removed the covers from
+  the files.
+- Saving any field of an M4A file removed a cover that isn't a BMP, GIF,
+  JPEG or PNG picture, such as a WebP.
+- Undo brings back the ID3v1 tag that Remove ID3v1 Tag took out of an MP3
+  with a cover.
 - A cover added, changed or removed in the Artwork window is no longer
   thrown away when you select other files, load or refresh a folder, or
   exit without saving it: puddletag asks whether to save it, in one
@@ -60,6 +99,9 @@ announces each new release.
 - A regular expression in an Mp3tag tag source no longer freezes the window
   while it searches a page. After 10 seconds it's stopped, and the lookup
   ends with an error that names its line in the tag source.
+- The Extended Tags plugin's window kept the colours of its added, edited
+  and removed fields when the desktop switched between light and dark,
+  which left their text unreadable.
 
 ### Security
 
