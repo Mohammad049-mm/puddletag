@@ -17,18 +17,30 @@ A customized fork of [puddletag](https://github.com/Mohammad049-mm/puddletag/tre
 
 ---
 
-## 🚀 How to Activate MultiStream Tags
-``` bash
+## 🚀 How to Activate MultiStream Tags (Multisource Plugin)
+
+Both **YouTube Music** and **Spotify** require the `ytmusicapi` and `spotapi` Python libraries to work. Install them using one of the following methods:
+
+### Option A: User Installation (Recommended for RPM / System-Wide Installs)
+```bash
 pip install --user ytmusicapi spotapi
-```  
+```
+*(Note: If your system blocks pip with an `externally-managed-environment` error, add `--break-system-packages`.)*
 
-After installing or launching puddletag:
+### Option B: Local Plugin `libs` Folder (When Running from Source)
+Run this from the root `puddletag` directory:
+```bash
+pip install --target=puddlestuff/plugins/multisource/libs ytmusicapi spotapi
+```
 
+---
+
+### Enable the Plugin in puddletag
 1. Open **Edit → Preferences → Plugins** (or *Bearbeiten → Einstellungen → Plugins*).
 2. Check the box next to **MultiStream Tags**.
 3. Click **OK** and **restart puddletag**.
 4. The new sources (**Apple Music / iTunes**, **YouTube Music**, **Deezer**, **Spotify**, and **LRCLIB**) will now be available under **Tag Sources** (and in *Preferences → Tag Sources* to configure cover sizes and options).
-## Multisource Plugin (YouTube Music & Spotify)
+
 
 
 
